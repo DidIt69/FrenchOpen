@@ -184,7 +184,8 @@ app.MapMethods("/api/auth/login", ["GET", "POST"], async (HttpContext httpContex
         }
     }
 
-    // Support connexions rapides par paramètre query (ex: ?quick=admin)
+#if DEBUG
+    // Support connexions rapides par paramètre query (ex: ?quick=admin) uniquement en Debug
     string quick = httpContext.Request.Query["quick"].ToString();
     if (!string.IsNullOrWhiteSpace(quick))
     {
@@ -209,6 +210,7 @@ app.MapMethods("/api/auth/login", ["GET", "POST"], async (HttpContext httpContex
             _ => password
         };
     }
+#endif
 
     var session = authService.Authenticate(username, password);
     if (session == null)

@@ -58,57 +58,60 @@
                                     <input type="password" name="password" class="form-control form-control-lg" placeholder="••••••••" required />
                                 </div>
 
-                                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-@(IsDebugMode ? "4" : "0")">
                                     Se connecter
                                 </button>
                             </form>
 
-                            <hr />
+                            @if (IsDebugMode)
+                            {
+                                <hr />
 
-                            <!-- Connexions rapides pour faciliter l'accès le jour de la compétition -->
-                            <div class="text-center mb-3">
-                                <small class="text-uppercase text-secondary fw-bold">
-                                    ⚡ Connexion Rapide par Rôle
-                                </small>
-                            </div>
+                                <!-- Connexions rapides pour faciliter l'accès en développement -->
+                                <div class="text-center mb-3">
+                                    <small class="text-uppercase text-secondary fw-bold">
+                                        ⚡ Connexion Rapide par Rôle
+                                    </small>
+                                </div>
 
-                            <div class="d-grid gap-2">
-                                <a href="@($"/api/auth/login?quick=admin&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
-                                   class="btn btn-outline-dark d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                    <span>👑 <strong>Administrateur</strong></span>
-                                    <span class="badge bg-dark" style="width:90px;">admin</span>
-                                </a>
+                                <div class="d-grid gap-2">
+                                    <a href="@($"/api/auth/login?quick=admin&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
+                                       class="btn btn-outline-dark d-flex justify-content-between align-items-center py-2 text-decoration-none">
+                                        <span>👑 <strong>Administrateur</strong></span>
+                                        <span class="badge bg-dark" style="width:90px;">admin</span>
+                                    </a>
 
-                                <a href="@($"/api/auth/login?quick=table&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
-                                   class="btn btn-outline-primary d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                    <span>⏱️ <strong>Table</strong></span>
-                                    <span class="badge bg-primary" style="width:90px;">table</span>
-                                </a>
+                                    <a href="@($"/api/auth/login?quick=table&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
+                                       class="btn btn-outline-primary d-flex justify-content-between align-items-center py-2 text-decoration-none">
+                                        <span>⏱️ <strong>Table</strong></span>
+                                        <span class="badge bg-primary" style="width:90px;">table</span>
+                                    </a>
 
-                                <a href="@($"/api/auth/login?quick=tv&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
-                                   class="btn btn-outline-info d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                    <span>📺 <strong>Écran</strong></span>
-                                    <span class="badge bg-info text-dark" style="width:90px;">tv</span>
-                                </a>
+                                    <a href="@($"/api/auth/login?quick=tv&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
+                                       class="btn btn-outline-info d-flex justify-content-between align-items-center py-2 text-decoration-none">
+                                        <span>📺 <strong>Écran</strong></span>
+                                        <span class="badge bg-info text-dark" style="width:90px;">tv</span>
+                                    </a>
 
-                                <a href="@($"/api/auth/login?quick=streamer&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
-                                   class="btn btn-outline-warning d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                    <span>🎬 <strong>Streamer</strong></span>
-                                    <span class="badge bg-warning text-dark" style="width:90px;">streamer</span>
-                                </a>
+                                    <a href="@($"/api/auth/login?quick=streamer&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
+                                       class="btn btn-outline-warning d-flex justify-content-between align-items-center py-2 text-decoration-none">
+                                        <span>🎬 <strong>Streamer</strong></span>
+                                        <span class="badge bg-warning text-dark" style="width:90px;">streamer</span>
+                                    </a>
 
-                                <a href="@($"/api/auth/login?quick=collector&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
-                                   class="btn btn-outline-success d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                    <span>🏃 <strong>Collector</strong></span>
-                                    <span class="badge bg-success" style="width:90px;">collector</span>
-                                </a>
+                                    <a href="@($"/api/auth/login?quick=collector&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
+                                       class="btn btn-outline-success d-flex justify-content-between align-items-center py-2 text-decoration-none">
+                                        <span>🏃 <strong>Collector</strong></span>
+                                        <span class="badge bg-success" style="width:90px;">collector</span>
+                                    </a>
 
-                                <a href="@($"/api/auth/login?quick=pesee&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
-                                   class="btn btn-outline-warning d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                    <span>⚖️ <strong>Pesée</strong></span>
-                                    <span class="badge bg-warning text-dark" style="width:90px;">pesee</span>
-                                </a>
-                            </div>
+                                    <a href="@($"/api/auth/login?quick=pesee&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
+                                       class="btn btn-outline-warning d-flex justify-content-between align-items-center py-2 text-decoration-none">
+                                        <span>⚖️ <strong>Pesée</strong></span>
+                                        <span class="badge bg-warning text-dark" style="width:90px;">pesee</span>
+                                    </a>
+                                </div>
+                            }
                         </NotAuthorized>
                     </AuthorizeView>
                 </div>
@@ -132,6 +135,18 @@
 
     [SupplyParameterFromQuery]
     private bool? logout { get; set; }
+
+    private static bool IsDebugMode
+    {
+        get
+        {
+#if DEBUG
+            return true;
+#else
+            return false;
+#endif
+        }
+    }
 
     protected override void OnInitialized()
     {
