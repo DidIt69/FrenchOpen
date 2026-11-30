@@ -220,7 +220,7 @@ public class LanguageService : ILanguageService
 
 
         // General / Nav
-        ["AppTitle"] = new() { ["fr"] = "Kyokushin Open", ["en"] = "Kyokushin Open" },
+        ["AppTitle"] = new() { ["fr"] = "Open de France", ["en"] = "French Open" },
         ["NavPublicLive"] = new() { ["fr"] = "🥋 Direct Public (Tatamis)", ["en"] = "🥋 Public Live (Tatamis)" },
         ["NavBrackets"] = new() { ["fr"] = "🏆 Tirages & Tableaux", ["en"] = "🏆 Brackets & Draws" },
         ["NavScoreboards"] = new() { ["fr"] = "Tables de Marque", ["en"] = "Scoreboards" },

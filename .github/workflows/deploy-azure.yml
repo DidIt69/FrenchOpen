@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  AZURE_WEBAPP_NAME: "open-de-france"      # ← Remplacer par le nom EXACT de votre App Service Azure
+  AZURE_WEBAPP_NAME: "french-open"      # ← Remplacer par le nom EXACT de votre App Service Azure
   DOTNET_VERSION: "10.0.x"
   PROJECT_PATH: "src/FrenchOpen.Web/FrenchOpen.Web.csproj"
   TEST_PROJECT: "tests/FrenchOpen.Tests"
