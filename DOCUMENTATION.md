@@ -57,14 +57,14 @@ Cette application a été conçue sur-mesure pour répondre aux contraintes rée
 
 ```text
 Open-De-France/
-├── OpenDeFrance.sln
+├── FrenchOpen.sln
 ├── Dockerfile                           # Image de conteneur optimisée pour le Cloud
 ├── docker-compose.yml                   # Lancement multi-conteneurs local
 ├── README.md                            # Fiche récapitulative
 ├── DOCUMENTATION.md                     # Documentation complète
 │
 ├── src/
-│   ├── OpenDeFrance.Core/               # Bibliothèque de Domaine (Entities, Enums, Interfaces)
+│   ├── FrenchOpen.Core/               # Bibliothèque de Domaine (Entities, Enums, Interfaces)
 │   │   ├── Enums/
 │   │   │   └── TournamentEnums.cs       # BeltGrade, MatchStatus, CornerColor, MatchWinnerReason
 │   │   ├── Models/
@@ -82,14 +82,14 @@ Open-De-France/
 │   │       ├── IExcelTournamentService.cs
 │   │       └── ITournamentService.cs
 │   │
-│   ├── OpenDeFrance.Infrastructure/     # Données, Fichiers & Services d'Infrastructure
+│   ├── FrenchOpen.Infrastructure/     # Données, Fichiers & Services d'Infrastructure
 │   │   ├── Data/
 │   │   │   └── TournamentDbContext.cs   # Contexte Entity Framework Core
 │   │   └── Services/
 │   │       ├── ExcelTournamentService.cs# Import/Export Excel via ClosedXML
 │   │       └── TournamentService.cs     # Moteur d'état temps réel & horloge d'arrière-plan
 │   │
-│   └── OpenDeFrance.Web/                # Application Web Blazor
+│   └── FrenchOpen.Web/                # Application Web Blazor
 │       ├── Components/
 │       │   ├── Layout/
 │       │   │   ├── MainLayout.razor
@@ -106,7 +106,7 @@ Open-De-France/
 │       └── Program.cs                   # Injection de dépendances et configuration HTTP
 │
 └── tests/
-    └── OpenDeFrance.Tests/              # Suite de tests unitaires xUnit
+    └── FrenchOpen.Tests/              # Suite de tests unitaires xUnit
         ├── KumiteBracketTests.cs        # Tests de séparation de club & arbres
         ├── KataTournamentTests.cs       # Tests de calcul des notes olympiques & qualifications
         └── ExcelTournamentTests.cs      # Tests de génération et lecture Excel
@@ -148,7 +148,7 @@ L'ensemble des tirages et passages de la compétition suit une numérotation con
 - Un sélecteur de langue interactif (`LanguageSwitcher`) présent dans la barre supérieure et dans le menu latéral permet de basculer instantanément l'affichage entre le **Français 🇫🇷** et l'**Anglais 🇬🇧** sans rechargement de page.
 
 > *Ce séquencement garantit à la fois que les épreuves techniques (Katas) ont lieu en début de compétition, et que les combattants bénéficient d'un temps de repos équitable et régulier entre chaque tour éliminatoire.*
-L'algorithme implémenté dans [`KumiteBracketGenerator`](file:///C:/Works/Open-De-France/src/OpenDeFrance.Core/Services/KumiteBracketGenerator.cs) applique trois principes essentiels :
+L'algorithme implémenté dans [`KumiteBracketGenerator`](file:///C:/Works/Open-De-France/src/FrenchOpen.Core/Services/KumiteBracketGenerator.cs) applique trois principes essentiels :
 1. **Éloignement maximal des combattants du même pays et du même club :**
    - Une matrice de distance arborescente pénalise au maximum toute proximité entre compétiteurs d'une même nation ou d'un même club.
    - Deux combattants d'un même pays ou d'un même club ne peuvent **jamais s'affronter au 1er tour** (sauf impossibilité mathématique absolue) et sont dirigés en priorité vers des demi-tableaux opposés afin de ne se rencontrer qu'en finale.
@@ -338,7 +338,7 @@ dotnet build
 dotnet test
 
 # Démarrer l'application web
-dotnet run --project src/OpenDeFrance.Web
+dotnet run --project src/FrenchOpen.Web
 ```
 L'application démarre et affiche les URL d'écoute (par défaut `http://localhost:5000` ou `https://localhost:5001`).
 
@@ -404,7 +404,7 @@ Comme vous disposez de **crédits Azure** ou souhaitez bénéficier des **niveau
 5. **Publication et déploiement Zip :**
    ```powershell
    # Générer les fichiers de production
-   dotnet publish src/OpenDeFrance.Web/OpenDeFrance.Web.csproj -c Release -o ./publish
+   dotnet publish src/FrenchOpen.Web/FrenchOpen.Web.csproj -c Release -o ./publish
 
    # Créer l'archive zip
    Compress-Archive -Path ./publish/* -DestinationPath ./app.zip -Force

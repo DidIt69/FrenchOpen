@@ -9,8 +9,8 @@ on:
 env:
   AZURE_WEBAPP_NAME: "open-de-france"      # ← Remplacer par le nom EXACT de votre App Service Azure
   DOTNET_VERSION: "10.0.x"
-  PROJECT_PATH: "src/OpenDeFrance.Web/OpenDeFrance.Web.csproj"
-  TEST_PROJECT: "tests/OpenDeFrance.Tests"
+  PROJECT_PATH: "src/FrenchOpen.Web/FrenchOpen.Web.csproj"
+  TEST_PROJECT: "tests/FrenchOpen.Tests"
   PUBLISH_DIR: "./publish"
 
 jobs:

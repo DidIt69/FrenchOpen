@@ -174,7 +174,7 @@ git push origin main
 
 ```bash
 # Modifier le workflow : remplacer la commande publish par :
-dotnet publish src/OpenDeFrance.Web/OpenDeFrance.Web.csproj \
+dotnet publish src/FrenchOpen.Web/FrenchOpen.Web.csproj \
   --configuration Release \
   --runtime linux-x64 \
   --self-contained true \
@@ -204,12 +204,12 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish src/OpenDeFrance.Web/OpenDeFrance.Web.csproj -c Release -o /app/publish
+RUN dotnet publish src/FrenchOpen.Web/FrenchOpen.Web.csproj -c Release -o /app/publish
 
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "OpenDeFrance.Web.dll"]
+ENTRYPOINT ["dotnet", "FrenchOpen.Web.dll"]
 ```
 
 **Coût Container Apps** : ~0-5 €/mois selon le trafic (facturation à l'usage).
@@ -242,7 +242,7 @@ ENTRYPOINT ["dotnet", "OpenDeFrance.Web.dll"]
 > Ce warning est **bénin** si Long Polling fonctionne — mais il génère une latence plus élevée pour les mises à jour temps-réel.
 
 ### Option A — Rester en Long Polling (simple, sans action Azure)
-Le code actuel force `transport = 4` (Long Polling uniquement) dans [`App.razor`](file:///C:/Works/FrenchOpen/src/OpenDeFrance.Web/Components/App.razor). **Aucune action requise.** La mise à jour des scores a ~1-2 sec de délai, acceptable pour une compétition.
+Le code actuel force `transport = 4` (Long Polling uniquement) dans [`App.razor`](file:///C:/Works/FrenchOpen/src/FrenchOpen.Web/Components/App.razor). **Aucune action requise.** La mise à jour des scores a ~1-2 sec de délai, acceptable pour une compétition.
 
 ### Option B — Activer les WebSockets (meilleures performances)
 
@@ -259,7 +259,7 @@ az webapp config set \
   --web-sockets-enabled true
 ```
 
-**Puis dans [`App.razor`](file:///C:/Works/FrenchOpen/src/OpenDeFrance.Web/Components/App.razor), changer :**
+**Puis dans [`App.razor`](file:///C:/Works/FrenchOpen/src/FrenchOpen.Web/Components/App.razor), changer :**
 ```js
 // Avant (Long Polling uniquement)
 var transport = 4;

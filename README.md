@@ -62,7 +62,7 @@ Solution complète en **C# / .NET 10 & Blazor Interactive Server** conçue pour 
 ```bash
 git clone <repo-url>
 cd Open-De-France
-dotnet run --project src/OpenDeFrance.Web
+dotnet run --project src/FrenchOpen.Web
 ```
 
 L'application est accessible sur :
@@ -96,7 +96,7 @@ Vous pouvez héberger cette application soit gratuitement, soit en utilisant vos
 
 2. **Déployer le code :**
    ```bash
-   dotnet publish src/OpenDeFrance.Web/OpenDeFrance.Web.csproj -c Release -o ./publish
+   dotnet publish src/FrenchOpen.Web/FrenchOpen.Web.csproj -c Release -o ./publish
    cd publish
    zip -r ../app.zip .
    az webapp deployment source config-zip --resource-group rg-kyokushin --name kyokushin-tournament --src ../app.zip

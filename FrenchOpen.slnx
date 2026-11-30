@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FrenchOpen.Core/FrenchOpen.Core.csproj" />
+    <Project Path="src/FrenchOpen.Infrastructure/FrenchOpen.Infrastructure.csproj" />
+    <Project Path="src/FrenchOpen.Web/FrenchOpen.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FrenchOpen.Tests/FrenchOpen.Tests.csproj" />
+  </Folder>
+</Solution>

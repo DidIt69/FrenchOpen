@@ -1,5 +1,5 @@
 services:
-  opendefrance:
+  FrenchOpen:
     build:
       context: .
       dockerfile: Dockerfile
