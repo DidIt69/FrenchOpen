@@ -883,7 +883,7 @@
                             </div>
 
                             <!-- Category Multi-Select Dropdown -->
-                            <div class="dropdown position-relative">
+                            <div class="dropdown position-relative category-filter-dropdown">
                                 <button 
                                     class="btn btn-sm @(selectedCategoryIds.Count > 0 ? "btn-warning text-dark fw-bold" : "btn-outline-light") dropdown-toggle d-flex align-items-center gap-1"
                                     type="button"
@@ -896,8 +896,7 @@
                                 @if (isCategoryDropdownOpen)
                                 {
                                     <div 
-                                        class="dropdown-menu show shadow-lg p-2 border position-absolute"
-                                        style="min-width: 340px; max-height: 420px; overflow-y: auto; right: 0; left: auto; z-index: 1060;"
+                                        class="dropdown-menu show shadow-lg p-2 border category-filter-dropdown-menu"
                                     >
                                         <div class="d-flex justify-content-between align-items-center mb-2 px-1">
                                             <span class="fw-bold text-dark small">📂 @Lang["FilterByCategory"]</span>
@@ -947,21 +946,21 @@
                                                         @onchange="() => ToggleCategorySelection(cat.Id)" 
                                                     />
                                         
-                                                    <div class="d-flex align-items-center gap-1 flex-grow-1 text-truncate">
-                                                        <span class="badge @(cat.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")" style="font-size: 0.65rem;">
+                                                    <div class="d-flex align-items-center gap-1 flex-grow-1" style="min-width: 0;">
+                                                        <span class="badge flex-shrink-0 @(cat.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")" style="font-size: 0.65rem;">
                                                             @(cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")
                                                         </span>
-                                                        <span class="badge bg-light text-dark border" style="font-size: 0.65rem;">J@(cat.CompetitionDay)</span>
-                                                        <span class="text-truncate @(catFinished ? "text-decoration-line-through text-muted" : "")" title="@cat.Name">@cat.Name</span>
+                                                        <span class="badge bg-light text-dark border flex-shrink-0" style="font-size: 0.65rem;">J@(cat.CompetitionDay)</span>
+                                                        <span class="text-break @(catFinished ? "text-decoration-line-through text-muted" : "")" title="@cat.Name">@cat.Name</span>
                                                     </div>
                                                     
-                                                    <span class="badge bg-secondary-subtle text-secondary-emphasis" style="font-size: 0.65rem;" title="@($"{compCount} compétiteur(s)")">
-                                                        @compCount @(compCount > 1 ? "inscrits" : "inscrit")
+                                                    <span class="badge bg-secondary-subtle text-secondary-emphasis flex-shrink-0" style="font-size: 0.65rem;" title="@($"{compCount} compétiteur(s)")">
+                                                        @compCount
                                                     </span>
                                                     
                                                     @if (catFinished)
                                                     {
-                                                        <span class="badge bg-success-subtle text-success-emphasis" style="font-size: 0.6rem;">✅ Terminé</span>
+                                                        <span class="badge bg-success-subtle text-success-emphasis flex-shrink-0" style="font-size: 0.6rem;">✅</span>
                                                     }
                                                 </label>
                                             }
@@ -1515,5 +1514,33 @@
     .tatami-toggle-btn:focus:not(:focus-visible) {
         box-shadow: none !important;
         outline: none !important;
+    }
+
+    /* Dropdown des catégories dans la modale de filtres : responsive sur mobile */
+    .category-filter-dropdown-menu {
+        position: absolute;
+        left: 0;
+        right: auto;
+        min-width: 340px;
+        max-width: min(440px, 90vw);
+        max-height: 420px;
+        overflow-y: auto;
+        z-index: 1060;
+    }
+
+    @@media (max-width: 575.98px) {
+        .category-filter-dropdown {
+            position: static !important;
+            width: 100%;
+        }
+
+        .category-filter-dropdown-menu {
+            position: static !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            max-height: 55vh !important;
+            margin-top: 0.5rem;
+        }
     }
 </style>
