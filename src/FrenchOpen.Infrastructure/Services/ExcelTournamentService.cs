@@ -591,7 +591,7 @@ public class ExcelTournamentService : IExcelTournamentService
         {
             // Seniors
             cat.KumiteRegularDurationSeconds = 120; // 2 min (ou 3 min elite)
-            cat.KumiteExtensionDurationSeconds = 120; // 2 min encho-sen
+            cat.KumiteExtensionDurationSeconds = 120; // 2 min
             cat.HasBronzeMatch = true; // Petite finale pour la 3e place en seniors
             cat.KataRound1MandatoryKata = "Gekisai Dai";
             cat.KataRound2MandatoryKata = "Saifa";

@@ -1208,7 +1208,7 @@ public class TournamentService : ITournamentService, IHostedService
     }
 
     /// <summary>
-    /// Ajoute dynamiquement une prolongation (Encho-sen) en cas d'égalité en Kyokushin
+    /// Ajoute dynamiquement une prolongation en cas d'égalité en Kyokushin
     /// </summary>
     public void AddExtension(int tatamiId)
     {

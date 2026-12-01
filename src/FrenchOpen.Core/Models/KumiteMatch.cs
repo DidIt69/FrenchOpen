@@ -38,11 +38,11 @@ public class KumiteMatch
     public Competitor? WinnerCompetitor { get; set; }
     public MatchWinnerReason WinnerReason { get; set; } = MatchWinnerReason.None;
 
-    // Chronomètre & Prolongations (Encho-sen)
+    // Chronomètre & Prolongations
     public int TotalDurationSeconds { get; set; } = 120;
     public int RemainingSeconds { get; set; } = 120;
     public bool IsTimerRunning { get; set; } = false;
-    public int ExtensionsCount { get; set; } = 0; // 0 = Temps réglementaire, 1 = 1ère prolongation (Encho-sen), 2 = Sai-encho-sen
+    public int ExtensionsCount { get; set; } = 0; // 0 = Temps réglementaire, 1 = 1ère prolongation, 2 = Prolongation
 
     // Arbre éliminatoire
     public int? NextMatchId { get; set; }
@@ -65,8 +65,8 @@ public class KumiteMatch
     public string CurrentPeriodName => ExtensionsCount switch
     {
         0 => "Temps Réglementaire",
-        1 => "1ère Prolongation (Encho-sen)",
-        2 => "2ème Prolongation (Sai-encho-sen)",
+        1 => "1ère Prolongation",
+        2 => "2ème Prolongation",
         _ => $"Prolongation #{ExtensionsCount}"
     };
 }

@@ -253,7 +253,7 @@ public class LanguageService : ILanguageService
         ["InProgress"] = new() { ["fr"] = "En cours", ["en"] = "In Progress" },
         ["Finished"] = new() { ["fr"] = "Terminé", ["en"] = "Finished" },
         ["RegularTime"] = new() { ["fr"] = "Temps Réglementaire", ["en"] = "Regular Time" },
-        ["Extension"] = new() { ["fr"] = "Prolongation (Encho-sen)", ["en"] = "Extension (Encho-sen)" },
+        ["Extension"] = new() { ["fr"] = "Prolongation", ["en"] = "Extension" },
 
         // Admin
         ["AdminTitle"] = new() { ["fr"] = "⚙️ Administration & Tirages au Sort", ["en"] = "⚙️ Administration & Draws" },

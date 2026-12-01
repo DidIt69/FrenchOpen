@@ -21,8 +21,8 @@ public class Category
 
     // Paramètres Kumite (dépendant de la catégorie d'âge)
     public int KumiteRegularDurationSeconds { get; set; } = 120; // 2 minutes standard Kyokushin (ou 1m30 pour jeunes, 3m pour élite)
-    public int KumiteExtensionDurationSeconds { get; set; } = 120; // 2 min ou 1 min de prolongation (Encho-sen)
-    public int MaxExtensionsAllowed { get; set; } = 2; // Prolongation standard + Sai-encho-sen (poids/décision)
+    public int KumiteExtensionDurationSeconds { get; set; } = 120; // 2 min ou 1 min de prolongation
+    public int MaxExtensionsAllowed { get; set; } = 2; // Prolongation standard (poids/décision)
     public bool HasBronzeMatch { get; set; } = false; // Petite finale pour la 3e place (les perdants des demi-finales se rencontrent)
 
     // Paramètres Kata (katas imposés suivant les âges et les tours)

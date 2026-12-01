@@ -61,7 +61,7 @@ public interface ITournamentService
     void ToggleTimer(int tatamiId);
     void ResetTimer(int tatamiId);
     void AdjustTimer(int tatamiId, int deltaSeconds);
-    void AddExtension(int tatamiId); // Encho-sen / prolongation dynamique
+    void AddExtension(int tatamiId); // prolongation dynamique
     void AddScore(int matchId, CornerColor corner, string type); // wazaari, ippon, chui, genten
     void DeclareWinner(int matchId, CornerColor winnerCorner, MatchWinnerReason reason);
 
