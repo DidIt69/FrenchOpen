@@ -82,11 +82,12 @@ public class MultiDayAndTatamiTests
         Assert.NotEmpty(matchesDay1);
         Assert.NotEmpty(matchesDay2);
 
-        // Tous les MatchNumber du Jour 1 doivent être strictement inférieurs aux MatchNumber du Jour 2
-        int maxDay1Number = matchesDay1.Max(m => m.MatchNumber);
+        // La numérotation doit repartir à 1 à chaque changement de jour sur un même tatami
+        int minDay1Number = matchesDay1.Min(m => m.MatchNumber);
         int minDay2Number = matchesDay2.Min(m => m.MatchNumber);
 
-        Assert.True(maxDay1Number < minDay2Number, $"Max J1 ({maxDay1Number}) doit être < Min J2 ({minDay2Number})");
+        Assert.Equal(1, minDay1Number);
+        Assert.Equal(1, minDay2Number);
     }
 
     [Fact]

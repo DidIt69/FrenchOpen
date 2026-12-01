@@ -56,6 +56,7 @@ public class KumiteMatch
     public CornerColor? BronzeMatchCorner { get; set; }
 
     public bool IsBye => (AkaCompetitorId.HasValue && !ShiroCompetitorId.HasValue) || (!AkaCompetitorId.HasValue && ShiroCompetitorId.HasValue);
+    public bool IsFirstRoundBye => BracketRound == 1 && (!AkaCompetitorId.HasValue || !ShiroCompetitorId.HasValue);
     public string AkaDisplayName => AkaCompetitor != null 
         ? $"{(AkaCompetitor.BibNumber.HasValue ? $"#{AkaCompetitor.BibNumber.Value} " : "")}{AkaCompetitor.FullName}"
         : (IsBye ? (AkaCompetitorId.HasValue ? "-" : "(Exempt)") : "En attente...");

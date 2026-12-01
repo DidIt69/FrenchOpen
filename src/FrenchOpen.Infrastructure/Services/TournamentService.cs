@@ -518,10 +518,10 @@ public class TournamentService : ITournamentService, IHostedService
 
         foreach (var tatamiId in tatamiIds)
         {
-            int tatamiNumber = 1;
-
             foreach (var day in allDays)
             {
+                int tatamiNumber = 1;
+
                 // 1. Katas : Pour chaque catégorie Kata, on termine ses 2 tours (Tour 1 puis Finale) avant de passer à la suivante
                 var dayKataCategoryIds = _kataPerformances
                     .Where(p => p.TatamiId == tatamiId && p.CompetitionDay == day)
@@ -581,7 +581,14 @@ public class TournamentService : ITournamentService, IHostedService
 
                         foreach (var match in matchesInThisRound)
                         {
-                            match.MatchNumber = tatamiNumber++;
+                            if (match.IsFirstRoundBye)
+                            {
+                                match.MatchNumber = 0;
+                            }
+                            else
+                            {
+                                match.MatchNumber = tatamiNumber++;
+                            }
                         }
                     }
                 }
@@ -620,7 +627,7 @@ public class TournamentService : ITournamentService, IHostedService
             {
                 targetTatami.AssignedKumiteMatches.Add(match);
             }
-            targetTatami.AssignedKumiteMatches = targetTatami.AssignedKumiteMatches.OrderBy(m => m.MatchNumber).ToList();
+            targetTatami.AssignedKumiteMatches = targetTatami.AssignedKumiteMatches.OrderBy(m => m.CompetitionDay).ThenBy(m => m.MatchNumber).ToList();
 
             if (targetTatami.CurrentKumiteMatchId == null)
             {
@@ -1414,15 +1421,18 @@ public class TournamentService : ITournamentService, IHostedService
                 var tatami = _tatamis.FirstOrDefault(t => t.Id == match.TatamiId.Value);
                 if (tatami != null)
                 {
-                    // Liste des combats restants non terminés assignés à ce tatami (hors combat actuel et exempts)
+                    // Liste des combats restants non terminés assignés à ce tatami (hors combat actuel et exempts du 1er tour)
                     var remainingMatches = _matches
-                        .Where(m => m.TatamiId == tatami.Id && m.Id != matchId && m.Status != MatchStatus.Finished && !m.IsBye)
-                        .OrderBy(m => m.MatchNumber)
+                        .Where(m => m.TatamiId == tatami.Id && m.Id != matchId && m.Status != MatchStatus.Finished && !m.IsFirstRoundBye)
+                        .OrderBy(m => m.CompetitionDay)
+                        .ThenBy(m => m.MatchNumber)
                         .ToList();
 
-                    // Priorité 1 : Prochain combat dans l'ordre chronologique dont les 2 combattants sont prêts
+                    // Priorité 1 : Prochain combat dans l'ordre chronologique (même jour après ce numéro, ou jour suivant) dont les 2 combattants sont prêts
                     var nextMatch = remainingMatches
-                        .FirstOrDefault(m => m.MatchNumber > match.MatchNumber && m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue);
+                        .FirstOrDefault(m =>
+                            (m.CompetitionDay > match.CompetitionDay || (m.CompetitionDay == match.CompetitionDay && m.MatchNumber > match.MatchNumber))
+                            && m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue);
 
                     // Priorité 2 : Si aucun combat postérieur n'est prêt, chercher parmi les combats antérieurs du tatami
                     if (nextMatch == null)
@@ -1434,7 +1444,7 @@ public class TournamentService : ITournamentService, IHostedService
                     // Priorité 3 : S'il reste des combats mais qu'au moins un adversaire est en attente
                     if (nextMatch == null)
                     {
-                        nextMatch = remainingMatches.FirstOrDefault(m => m.MatchNumber > match.MatchNumber)
+                        nextMatch = remainingMatches.FirstOrDefault(m => m.CompetitionDay > match.CompetitionDay || (m.CompetitionDay == match.CompetitionDay && m.MatchNumber > match.MatchNumber))
                                  ?? remainingMatches.FirstOrDefault();
                     }
 
@@ -1763,8 +1773,8 @@ public class TournamentService : ITournamentService, IHostedService
 
         foreach (var t in _tatamis)
         {
-            t.AssignedKumiteMatches = _matches.Where(m => m.TatamiId == t.Id && !m.IsBye).OrderBy(m => m.MatchNumber).ToList();
-            t.AssignedKataPerformances = _kataPerformances.Where(p => p.TatamiId == t.Id).OrderBy(p => p.PerformanceOrder).ToList();
+            t.AssignedKumiteMatches = _matches.Where(m => m.TatamiId == t.Id && !m.IsFirstRoundBye).OrderBy(m => m.CompetitionDay).ThenBy(m => m.MatchNumber).ToList();
+            t.AssignedKataPerformances = _kataPerformances.Where(p => p.TatamiId == t.Id).OrderBy(p => p.CompetitionDay).ThenBy(p => p.PerformanceOrder).ToList();
 
             if (t.CurrentKumiteMatch == null && t.AssignedKumiteMatches.Count > 0)
             {
@@ -1991,8 +2001,8 @@ public class TournamentService : ITournamentService, IHostedService
             // Trier les combats et katas sur chaque tatami par ordre chronologique
             foreach (var t in _tatamis)
             {
-                t.AssignedKumiteMatches = t.AssignedKumiteMatches.OrderBy(m => m.MatchNumber).ToList();
-                t.AssignedKataPerformances = t.AssignedKataPerformances.OrderBy(p => p.PerformanceOrder).ToList();
+                t.AssignedKumiteMatches = t.AssignedKumiteMatches.OrderBy(m => m.CompetitionDay).ThenBy(m => m.MatchNumber).ToList();
+                t.AssignedKataPerformances = t.AssignedKataPerformances.OrderBy(p => p.CompetitionDay).ThenBy(p => p.PerformanceOrder).ToList();
 
                 if (t.CurrentKumiteMatch != null && !t.AssignedKumiteMatches.Any(m => m.Id == t.CurrentKumiteMatch.Id))
                 {

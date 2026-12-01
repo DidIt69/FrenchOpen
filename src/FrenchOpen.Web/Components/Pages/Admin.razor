@@ -686,103 +686,154 @@
             <div class="card-body p-4 bg-light">
                 <!-- Tableau complet des rencontres avec filtre -->
                 <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom">
+                        <div class="d-flex align-items-center gap-2 flex-wrap small text-muted">
+                            <span>Tri actif :</span>
+                            @for (int i = 0; i < encounterSortCriteria.Count; i++)
+                            {
+                                var c = encounterSortCriteria[i];
+                                int orderNum = i + 1;
+                                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+                                    @(encounterSortCriteria.Count > 1 ? $"{orderNum}. " : "")@GetSortColumnLabel(c.Column) @(c.Descending ? "▼" : "▲")
+                                </span>
+                            }
+                            @if (encounterSortCriteria.Count == 0)
+                            {
+                                <span class="badge bg-light text-dark border">Aucun</span>
+                            }
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button"
+                                    class="btn btn-xs @(isMultiSortMode ? "btn-primary" : "btn-outline-secondary") py-0 px-2"
+                                    style="font-size: 0.78rem;"
+                                    title="Cumuler plusieurs colonnes au clic (ou maintenez Shift + Clic sur une colonne)"
+                                    @onclick="() => isMultiSortMode = !isMultiSortMode">
+                                🔀 Multi-tri @(isMultiSortMode ? "ON" : "OFF")
+                            </button>
+                            <button type="button"
+                                    class="btn btn-xs btn-outline-secondary py-0 px-2"
+                                    style="font-size: 0.78rem;"
+                                    @onclick="ResetEncounterSort">
+                                ↺ Tri par défaut
+                            </button>
+                        </div>
+                    </div>
                     <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light sticky-top">
                                 <tr>
-                                    <th>#</th>
-                                    <th>📅 Jour</th>
-                                    <th>Discipline</th>
-                                    <th>Catégorie</th>
-                                    <th>Tour</th>
-                                    <th>Match</th>
-                                    <th>Statut</th>
-                                    <th style="width:120px;">Tatami</th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Number, e)">
+                                        # @RenderSortIndicator(EncounterSortColumn.Number)
+                                    </th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Day, e)">
+                                        📅 Jour @RenderSortIndicator(EncounterSortColumn.Day)
+                                    </th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Discipline, e)">
+                                        Discipline @RenderSortIndicator(EncounterSortColumn.Discipline)
+                                    </th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Category, e)">
+                                        Catégorie @RenderSortIndicator(EncounterSortColumn.Category)
+                                    </th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Round, e)">
+                                        Tour @RenderSortIndicator(EncounterSortColumn.Round)
+                                    </th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Match, e)">
+                                        Match @RenderSortIndicator(EncounterSortColumn.Match)
+                                    </th>
+                                    <th role="button" class="user-select-none" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Status, e)">
+                                        Statut @RenderSortIndicator(EncounterSortColumn.Status)
+                                    </th>
+                                    <th role="button" class="user-select-none" style="width:120px;" @onclick="(e) => ToggleEncounterSort(EncounterSortColumn.Tatami, e)">
+                                        Tatami @RenderSortIndicator(EncounterSortColumn.Tatami)
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var m in FilteredMatches)
+                                @foreach (var item in FilteredEncounters)
                                 {
-                                    <tr class="@(m.IsBronzeMatch ? "table-warning-subtle" : "")">
-                                        <td><strong>#@m.MatchNumber</strong></td>
-                                        <td>
-                                            <select 
-                                                class="form-select form-select-sm fw-bold border-warning py-0" style="width: 110px;"
-                                                value="@m.CompetitionDay"
-                                                @onchange="(e) => HandleChangeMatchDay(m.Id, e)"
-                                            >
-                                                @for (int d = 1; d <= tournamentDaysCount; d++)
+                                    @if (item.Match is { } m)
+                                    {
+                                        <tr class="@(m.IsBronzeMatch ? "table-warning-subtle" : "")">
+                                            <td><strong>#@m.MatchNumber</strong></td>
+                                            <td>
+                                                <select 
+                                                    class="form-select form-select-sm fw-bold border-warning py-0" style="width: 110px;"
+                                                    value="@m.CompetitionDay"
+                                                    @onchange="(e) => HandleChangeMatchDay(m.Id, e)"
+                                                >
+                                                    @for (int d = 1; d <= tournamentDaysCount; d++)
+                                                    {
+                                                        <option value="@d">📅 Jour @d</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-danger">Kumite</span>
+                                                @if (m.IsBronzeMatch)
                                                 {
-                                                    <option value="@d">📅 Jour @d</option>
+                                                    <span class="badge bg-warning text-dark ms-1">🥉 Petite Finale</span>
                                                 }
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-danger">Kumite</span>
-                                            @if (m.IsBronzeMatch)
-                                            {
-                                                <span class="badge bg-warning text-dark ms-1">🥉 Petite Finale</span>
-                                            }
-                                        </td>
-                                        <td><span class="badge bg-warning text-dark ms-1">@Lang[m.Category?.Name]</span></td>
-                                        <td><span class="badge bg-warning text-dark ms-1">@Lang[m.RoundName]</span></td>
-                                        <td class="d-flex row">
-                                            <span class="text-danger fw-bold">🔴 @m.AkaDisplayName</span>
-                                            <span class="fw-bold">⚪ @m.ShiroDisplayName</span>
-                                        </td>
-                                        <td>
-                                            <span class="badge @(m.Status == MatchStatus.Finished ? "bg-success" : (m.Status == MatchStatus.InProgress ? "bg-primary" : "bg-light text-dark border"))">
-                                                @Lang[m.Status.ToString()]
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <select 
-                                                class="form-select form-select-sm border-primary"
-                                                value="@m.TatamiId"
-                                                @onchange="(e) => OnChangeMatchTatami(m.Id, e)"
-                                            >
-                                                @foreach (var t in tatamis)
-                                                {
-                                                    <option value="@t.Id">@t.Name</option>
-                                                }
-                                            </select>
-                                        </td>
-                                    </tr>
-                                }
-                                @foreach (var p in FilteredKataPerformances)
-                                {
-                                    <tr>
-                                        <td><strong>P#@p.PerformanceOrder</strong></td>
-                                        <td>
-                                            <select class="form-select form-select-sm fw-bold border-warning py-0" style="width: 90px;"
-                                                    value="@p.CompetitionDay"
-                                                    @onchange="(e) => HandleChangeKataDay(p.Id, e)">
-                                                @for (int d = 1; d <= tournamentDaysCount; d++)
-                                                {
-                                                    <option value="@d">📅 J@d</option>
-                                                }
-                                            </select>
-                                        </td>
-                                        <td><span class="badge bg-primary">Kata</span></td>
-                                        <td>@p.Category?.Name</td>
-                                        <td>@p.Round</td>
-                                        <td><strong>🥋 @p.CompetitorDisplayName</strong></td>
-                                        <td>
-                                            <span class="badge @(p.Status == MatchStatus.Finished ? "bg-success" : "bg-light text-dark border")">
-                                                @p.Status
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <select class="form-select form-select-sm border-primary"
-                                                    value="@p.TatamiId"
-                                                    @onchange="(e) => OnChangeKataTatami(p.Id, e)">
-                                                @foreach (var t in tatamis)
-                                                {
-                                                    <option value="@t.Id">@t.Name</option>
-                                                }
-                                            </select>
-                                        </td>
-                                    </tr>
+                                            </td>
+                                            <td><span class="badge bg-warning text-dark ms-1">@Lang[m.Category?.Name]</span></td>
+                                            <td><span class="badge bg-warning text-dark ms-1">@Lang[m.RoundName]</span></td>
+                                            <td class="d-flex row">
+                                                <span class="text-danger fw-bold">🔴 @m.AkaDisplayName</span>
+                                                <span class="fw-bold">⚪ @m.ShiroDisplayName</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge @(m.Status == MatchStatus.Finished ? "bg-success" : (m.Status == MatchStatus.InProgress ? "bg-primary" : "bg-light text-dark border"))">
+                                                    @Lang[m.Status.ToString()]
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <select 
+                                                    class="form-select form-select-sm border-primary"
+                                                    value="@m.TatamiId"
+                                                    @onchange="(e) => OnChangeMatchTatami(m.Id, e)"
+                                                >
+                                                    @foreach (var t in tatamis)
+                                                    {
+                                                        <option value="@t.Id">@t.Name</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    }
+                                    else if (item.Kata is { } p)
+                                    {
+                                        <tr>
+                                            <td><strong>#@p.PerformanceOrder</strong></td>
+                                            <td>
+                                                <select class="form-select form-select-sm fw-bold border-warning py-0" style="width: 110px;"
+                                                        value="@p.CompetitionDay"
+                                                        @onchange="(e) => HandleChangeKataDay(p.Id, e)">
+                                                    @for (int d = 1; d <= tournamentDaysCount; d++)
+                                                    {
+                                                        <option value="@d">📅 Jour @d</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td><span class="badge bg-primary">Kata</span></td>
+                                            <td>@p.Category?.Name</td>
+                                            <td>@p.Round</td>
+                                            <td><strong>🥋 @p.CompetitorDisplayName</strong></td>
+                                            <td>
+                                                <span class="badge @(p.Status == MatchStatus.Finished ? "bg-success" : "bg-light text-dark border")">
+                                                    @p.Status
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <select class="form-select form-select-sm border-primary"
+                                                        value="@p.TatamiId"
+                                                        @onchange="(e) => OnChangeKataTatami(p.Id, e)">
+                                                    @foreach (var t in tatamis)
+                                                    {
+                                                        <option value="@t.Id">@t.Name</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    }
                                 }
                             </tbody>
                         </table>
@@ -1492,7 +1543,6 @@
     <!-- TAB : PUBLICITES & PAUSES                  -->
     <!-- ========================================== -->
     @if (activeTab == "ads")
-    @if (activeTab == "ads")
     {
         <!-- Boutons pause globale -->
         <div class="d-flex gap-2 flex-wrap mb-4">
@@ -1688,7 +1738,6 @@
     private int selectedDayFilter = 0; // 0 = Tous, 1 = Jour 1, 2 = Jour 2...
     private int selectedBoardDayFilter = 0;
     private int selectedBoardTatamiFilter = 0;
-    private int selectedEncounterDayFilter = 0;
     private int tournamentDaysCount = 2;
     private int? tournamentActiveDay = null; // Jour actif défini par l'admin
 
@@ -2526,36 +2575,208 @@
         }
     }
 
-    private IEnumerable<KumiteMatch> FilteredMatches
+    private enum EncounterSortColumn
     {
-        get
-        {
-            var list = allMatches.Where(m => !m.IsBye && (selectedBoardDayFilter == 0 || m.CompetitionDay == selectedBoardDayFilter) && (selectedBoardTatamiFilter == 0 || m.Tatami.Number == selectedBoardTatamiFilter));
+        Number,
+        Day,
+        Discipline,
+        Category,
+        Round,
+        Match,
+        Status,
+        Tatami
+    }
 
-            if (string.IsNullOrWhiteSpace(encounterSearchFilter)) 
-                return list;
-            
-            string term = encounterSearchFilter.Trim().ToLowerInvariant();
-            
-            return list.Where(m =>
-                m.AkaDisplayName.ToLowerInvariant().Contains(term) ||
-                m.ShiroDisplayName.ToLowerInvariant().Contains(term) ||
-                (m.Category?.Name.ToLowerInvariant().Contains(term) ?? false) ||
-                m.MatchNumber.ToString().Contains(term));
+    private sealed record SortCriterion(EncounterSortColumn Column, bool Descending);
+
+    private bool isMultiSortMode = false;
+
+    private List<SortCriterion> encounterSortCriteria = new()
+    {
+        new(EncounterSortColumn.Tatami, false),
+        new(EncounterSortColumn.Day, false),
+        new(EncounterSortColumn.Number, false)
+    };
+
+    private void ResetEncounterSort()
+    {
+        encounterSortCriteria = new()
+        {
+            new(EncounterSortColumn.Tatami, false),
+            new(EncounterSortColumn.Day, false),
+            new(EncounterSortColumn.Number, false)
+        };
+    }
+
+    private void ToggleEncounterSort(EncounterSortColumn column, MouseEventArgs e)
+    {
+        bool multi = isMultiSortMode || e.ShiftKey || e.CtrlKey;
+        int existingIdx = encounterSortCriteria.FindIndex(c => c.Column == column);
+
+        if (multi)
+        {
+            if (existingIdx >= 0)
+            {
+                var existing = encounterSortCriteria[existingIdx];
+                if (!existing.Descending)
+                {
+                    encounterSortCriteria[existingIdx] = existing with { Descending = true };
+                }
+                else
+                {
+                    encounterSortCriteria.RemoveAt(existingIdx);
+                }
+            }
+            else
+            {
+                encounterSortCriteria.Add(new SortCriterion(column, false));
+            }
+        }
+        else
+        {
+            if (encounterSortCriteria.Count == 1 && existingIdx == 0)
+            {
+                encounterSortCriteria[0] = encounterSortCriteria[0] with { Descending = !encounterSortCriteria[0].Descending };
+            }
+            else
+            {
+                encounterSortCriteria = new() { new SortCriterion(column, false) };
+            }
         }
     }
 
-    private IEnumerable<KataPerformance> FilteredKataPerformances
+    private static string GetSortColumnLabel(EncounterSortColumn col) => col switch
+    {
+        EncounterSortColumn.Number => "#",
+        EncounterSortColumn.Day => "Jour",
+        EncounterSortColumn.Discipline => "Discipline",
+        EncounterSortColumn.Category => "Catégorie",
+        EncounterSortColumn.Round => "Tour",
+        EncounterSortColumn.Match => "Match",
+        EncounterSortColumn.Status => "Statut",
+        EncounterSortColumn.Tatami => "Tatami",
+        _ => ""
+    };
+
+    private string RenderSortIndicator(EncounterSortColumn col)
+    {
+        int idx = encounterSortCriteria.FindIndex(c => c.Column == col);
+        if (idx < 0) return "";
+        var arrow = encounterSortCriteria[idx].Descending ? "▼" : "▲";
+        return encounterSortCriteria.Count > 1 ? $"{idx + 1}{arrow}" : arrow;
+    }
+
+    private sealed record EncounterItem(
+        int Number,
+        int TatamiNumber,
+        int Day,
+        string Discipline,
+        string CategoryName,
+        string RoundName,
+        string MatchLabel,
+        int StatusOrder,
+        KumiteMatch? Match,
+        KataPerformance? Kata);
+
+    private int GetTatamiNumber(int? tatamiId, Tatami? tatami) =>
+        tatami?.Number ?? (tatamiId.HasValue ? tatamis.FirstOrDefault(t => t.Id == tatamiId.Value)?.Number : null) ?? int.MaxValue;
+
+    private static IOrderedEnumerable<EncounterItem> ApplySortCriterion(
+        IOrderedEnumerable<EncounterItem>? ordered,
+        IEnumerable<EncounterItem> source,
+        SortCriterion criterion)
+    {
+        return criterion.Column switch
+        {
+            EncounterSortColumn.Number => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.Number) : source.OrderBy(e => e.Number))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.Number) : ordered.ThenBy(e => e.Number)),
+            EncounterSortColumn.Day => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.Day) : source.OrderBy(e => e.Day))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.Day) : ordered.ThenBy(e => e.Day)),
+            EncounterSortColumn.Discipline => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.Discipline, StringComparer.OrdinalIgnoreCase) : source.OrderBy(e => e.Discipline, StringComparer.OrdinalIgnoreCase))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.Discipline, StringComparer.OrdinalIgnoreCase) : ordered.ThenBy(e => e.Discipline, StringComparer.OrdinalIgnoreCase)),
+            EncounterSortColumn.Category => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.CategoryName, StringComparer.OrdinalIgnoreCase) : source.OrderBy(e => e.CategoryName, StringComparer.OrdinalIgnoreCase))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.CategoryName, StringComparer.OrdinalIgnoreCase) : ordered.ThenBy(e => e.CategoryName, StringComparer.OrdinalIgnoreCase)),
+            EncounterSortColumn.Round => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.RoundName, StringComparer.OrdinalIgnoreCase) : source.OrderBy(e => e.RoundName, StringComparer.OrdinalIgnoreCase))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.RoundName, StringComparer.OrdinalIgnoreCase) : ordered.ThenBy(e => e.RoundName, StringComparer.OrdinalIgnoreCase)),
+            EncounterSortColumn.Match => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.MatchLabel, StringComparer.OrdinalIgnoreCase) : source.OrderBy(e => e.MatchLabel, StringComparer.OrdinalIgnoreCase))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.MatchLabel, StringComparer.OrdinalIgnoreCase) : ordered.ThenBy(e => e.MatchLabel, StringComparer.OrdinalIgnoreCase)),
+            EncounterSortColumn.Status => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.StatusOrder) : source.OrderBy(e => e.StatusOrder))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.StatusOrder) : ordered.ThenBy(e => e.StatusOrder)),
+            EncounterSortColumn.Tatami => ordered == null
+                ? (criterion.Descending ? source.OrderByDescending(e => e.TatamiNumber) : source.OrderBy(e => e.TatamiNumber))
+                : (criterion.Descending ? ordered.ThenByDescending(e => e.TatamiNumber) : ordered.ThenBy(e => e.TatamiNumber)),
+            _ => ordered == null
+                ? source.OrderBy(e => e.TatamiNumber)
+                : ordered.ThenBy(e => e.TatamiNumber)
+        };
+    }
+
+    private IEnumerable<EncounterItem> FilteredEncounters
     {
         get
         {
-            var list = allKataPerformances.Where(p => selectedEncounterDayFilter == 0 || p.CompetitionDay == selectedEncounterDayFilter);
-            if (string.IsNullOrWhiteSpace(encounterSearchFilter)) return list;
-            string term = encounterSearchFilter.Trim().ToLowerInvariant();
-            return list.Where(p =>
-                p.CompetitorDisplayName.ToLowerInvariant().Contains(term) ||
-                (p.Category?.Name.ToLowerInvariant().Contains(term) ?? false) ||
-                p.PerformanceOrder.ToString().Contains(term));
+            string? term = string.IsNullOrWhiteSpace(encounterSearchFilter)
+                ? null
+                : encounterSearchFilter.Trim().ToLowerInvariant();
+
+            var kumites = allMatches
+                .Where(m => !m.IsFirstRoundBye
+                    && (selectedBoardDayFilter == 0 || m.CompetitionDay == selectedBoardDayFilter)
+                    && (selectedBoardTatamiFilter == 0 || GetTatamiNumber(m.TatamiId, m.Tatami) == selectedBoardTatamiFilter)
+                    && (term == null
+                        || m.AkaDisplayName.ToLowerInvariant().Contains(term)
+                        || m.ShiroDisplayName.ToLowerInvariant().Contains(term)
+                        || (m.Category?.Name.ToLowerInvariant().Contains(term) ?? false)
+                        || m.MatchNumber.ToString().Contains(term)))
+                .Select(m => new EncounterItem(
+                    m.MatchNumber,
+                    GetTatamiNumber(m.TatamiId, m.Tatami),
+                    m.CompetitionDay,
+                    "Kumite",
+                    m.Category?.Name ?? "",
+                    m.RoundName ?? "",
+                    $"{m.AkaDisplayName} vs {m.ShiroDisplayName}",
+                    (int)m.Status,
+                    m,
+                    null));
+
+            var katas = allKataPerformances
+                .Where(p => (selectedBoardDayFilter == 0 || p.CompetitionDay == selectedBoardDayFilter)
+                    && (selectedBoardTatamiFilter == 0 || GetTatamiNumber(p.TatamiId, p.Tatami) == selectedBoardTatamiFilter)
+                    && (term == null
+                        || p.CompetitorDisplayName.ToLowerInvariant().Contains(term)
+                        || (p.Category?.Name.ToLowerInvariant().Contains(term) ?? false)
+                        || p.PerformanceOrder.ToString().Contains(term)))
+                .Select(p => new EncounterItem(
+                    p.PerformanceOrder,
+                    GetTatamiNumber(p.TatamiId, p.Tatami),
+                    p.CompetitionDay,
+                    "Kata",
+                    p.Category?.Name ?? "",
+                    p.Round.ToString(),
+                    p.CompetitorDisplayName,
+                    (int)p.Status,
+                    null,
+                    p));
+
+            var combined = kumites.Concat(katas);
+
+            if (encounterSortCriteria.Count == 0)
+                return combined.OrderBy(e => e.TatamiNumber).ThenBy(e => e.Day).ThenBy(e => e.Number);
+
+            IOrderedEnumerable<EncounterItem>? ordered = null;
+            foreach (var criterion in encounterSortCriteria)
+            {
+                ordered = ApplySortCriterion(ordered, combined, criterion);
+            }
+            return ordered ?? combined.OrderBy(e => e.TatamiNumber).ThenBy(e => e.Day).ThenBy(e => e.Number);
         }
     }
 

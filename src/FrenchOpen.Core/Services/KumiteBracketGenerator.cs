@@ -179,7 +179,7 @@ public class KumiteBracketGenerator : IKumiteBracketGenerator
             for (int i = 0; i < matchesInRound; i++)
             {
                 var match = roundMatches[(r, i)];
-                match.MatchNumber = currentMatchNum++;
+                match.MatchNumber = match.IsFirstRoundBye ? 0 : currentMatchNum++;
                 matches.Add(match);
             }
         }

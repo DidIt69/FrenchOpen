@@ -205,7 +205,8 @@ public class AdminDrawAndTatamiTests
             var tatami = service.GetTatami(1)!;
             var assigned = tatami.AssignedKumiteMatches
                 .Where(m => !m.IsBye && m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue && m.Status != MatchStatus.Finished)
-                .OrderBy(m => m.MatchNumber)
+                .OrderBy(m => m.CompetitionDay)
+                .ThenBy(m => m.MatchNumber)
                 .ToList();
 
             Assert.True(assigned.Count >= 2, "Le tatami 1 doit avoir au moins 2 combats prêts pour le test.");
