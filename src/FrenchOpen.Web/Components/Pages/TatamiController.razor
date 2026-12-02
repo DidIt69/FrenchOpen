@@ -22,10 +22,8 @@
                 </h2>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <button 
-                    class="btn @(tatami.IsPaused ? "btn-success fw-bold" : "btn-warning fw-bold")"
-                    @onclick="TogglePause"
-                >
+                <button class="btn @(tatami.IsPaused ? "btn-success fw-bold" : "btn-warning fw-bold")"
+                        @onclick="TogglePause">
                     @(tatami.IsPaused ? "▶ REPRENDRE" : "⏸ PAUSE")
                 </button>
             </div>
@@ -36,11 +34,9 @@
             <div class="alert alert-warning border-warning d-flex align-items-center gap-3 mb-3 flex-wrap">
                 <span class="fs-5">⏸ <strong>TATAMI EN PAUSE</strong> — L'écran TV affiche la publicité/pause.</span>
                 <div class="d-flex align-items-center gap-2 flex-grow-1">
-                    <input 
-                        type="text" class="form-control form-control-sm"
-                        placeholder="Message de pause (optionnel, affiché si aucune pub)"
-                        @bind="pauseMessage" @bind:event="oninput" style="max-width: 320px;" 
-                    />
+                    <input type="text" class="form-control form-control-sm"
+                           placeholder="Message de pause (optionnel, affiché si aucune pub)"
+                           @bind="pauseMessage" @bind:event="oninput" style="max-width: 320px;" />
                     <button class="btn btn-sm btn-outline-dark" @onclick="UpdatePauseMessage">Mettre à jour</button>
                 </div>
             </div>
@@ -50,16 +46,12 @@
         {
             <div class="alert alert-light border shadow-sm py-2 px-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="btn-group">
-                    <button 
-                        class="btn @(tatami.CurrentDiscipline == CompetitionType.Kata ? "btn-primary fw-bold active" : "btn-outline-primary")"
-                        @onclick="() => SwitchDiscipline(CompetitionType.Kata)"
-                    >
+                    <button class="btn @(tatami.CurrentDiscipline == CompetitionType.Kata ? "btn-primary fw-bold active" : "btn-outline-primary")"
+                            @onclick="() => SwitchDiscipline(CompetitionType.Kata)">
                         🥋 Kata (@RemainingKataCount)
                     </button>
-                    <button 
-                        class="btn @(tatami.CurrentDiscipline == CompetitionType.Kumite ? "btn-danger fw-bold active" : "btn-outline-danger")"
-                        @onclick="() => SwitchDiscipline(CompetitionType.Kumite)"
-                    >
+                    <button class="btn @(tatami.CurrentDiscipline == CompetitionType.Kumite ? "btn-danger fw-bold active" : "btn-outline-danger")"
+                            @onclick="() => SwitchDiscipline(CompetitionType.Kumite)">
                         🥊 Kumité (@RemainingKumiteCount)
                     </button>
                 </div>
@@ -127,7 +119,7 @@
 
                     <!-- Bouton Prolongation -->
                     <div class="border-top pt-2 pt-md-3">
-                        <button class="btn btn-danger btn-lg px-4 fw-bold w-100 w-md-auto" @onclick="AddExtension" style="min-height: 48px;">
+                        <button class="btn btn-danger btn-lg px-4 fw-bold w-md-auto" @onclick="AddExtension" style="min-height: 48px;">
                             ➕ PROLONGATION
                         </button>
                         <small class="d-block text-muted mt-1">
@@ -142,25 +134,23 @@
                     <div class="col-md-6">
                         <div class="card border-danger h-100 shadow">
                             <div class="card-header bg-danger text-white py-2">
-                                <h4 class="mb-0 fw-bold">AKA</h4>
-                                <h4 class="mb-0 fw-bold">@match.AkaDisplayName</h4>
-                                <div 
-                                    class="small d-flex align-items-center jusitify-content-center" 
-                                    title="@(match.AkaCompetitor != null ? $"{match.AkaCompetitor.CountryFlag} {match.AkaCompetitor.Club}" : "")"
-                                >
-                                    <img 
-                                        src="@match.AkaCompetitor?.FlagImageUrl"
-                                        alt="@match.AkaCompetitor?.Country"
-                                        title="@match.AkaCompetitor?.Country"
-                                        class="border rounded-1 me-1 flex-shrink-0"
-                                        style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                    />
+                                <h4 class="d-flex mb-0 fw-bold justify-content-center">AKA</h4>
+                                <h4 class="d-flex mb-0 fw-bold justify-content-center">@match.AkaDisplayName</h4>
+                                <div class="small d-flex align-items-center justify-content-center"
+                                     title="@(match.AkaCompetitor != null ? $"{match.AkaCompetitor.CountryFlag} {match.AkaCompetitor.Club}" : "")">
+                                    <img src="@match.AkaCompetitor?.FlagImageUrl"
+                                         alt="@match.AkaCompetitor?.Country"
+                                         title="@match.AkaCompetitor?.Country"
+                                         class="border rounded-1 me-1 flex-shrink-0"
+                                         style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
                                     <div class="auto-scroll-container">
                                         <span class="auto-scroll-content">@(match.AkaCompetitor != null ? $" {match.AkaCompetitor.Club}" : "")</span>
                                     </div>
                                 </div>
-                                <div class="mt-1 badge bg-secondary text-nowrap" style="font-size: 0.75rem;">
-                                    <small class="auto-scroll-content">@match.AkaCompetitor?.GradeName</small>
+                                <div class="d-flex justify-content-center">
+                                    <div class="mt-1 badge bg-secondary text-nowrap" style="width:100px;font-size: 0.75rem;">
+                                        <small class="auto-scroll-content">@match.AkaCompetitor?.GradeName</small>
+                                    </div>
                                 </div>
                             </div>
                             <div class="card-body text-center">
@@ -177,25 +167,23 @@
                     <div class="col-md-6">
                         <div class="card border-secondary h-100 shadow">
                             <div class="card-header bg-dark text-white py-2">
-                                <h4 class="mb-0 fw-bold">SHIRO</h4>
-                                <h4 class="mb-0 fw-bold">@match.ShiroDisplayName</h4>
-                                <div 
-                                    class="small d-flex align-items-center jusitify-content-center" 
-                                    title="@(match.ShiroCompetitor != null ? $"{match.ShiroCompetitor.CountryFlag} {match.ShiroCompetitor.Club}" : "")"
-                                >
-                                    <img 
-                                        src="@match.ShiroCompetitor?.FlagImageUrl"
-                                        alt="@match.ShiroCompetitor?.Country"
-                                        title="@match.ShiroCompetitor?.Country"
-                                        class="border rounded-1 me-1 flex-shrink-0"
-                                        style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                    />
+                                <h4 class="d-flex mb-0 fw-bold justify-content-center">SHIRO</h4>
+                                <h4 class="d-flex mb-0 fw-bold justify-content-center">@match.ShiroDisplayName</h4>
+                                <div class="small d-flex align-items-center justify-content-center"
+                                     title="@(match.ShiroCompetitor != null ? $"{match.ShiroCompetitor.CountryFlag} {match.ShiroCompetitor.Club}" : "")">
+                                    <img src="@match.ShiroCompetitor?.FlagImageUrl"
+                                         alt="@match.ShiroCompetitor?.Country"
+                                         title="@match.ShiroCompetitor?.Country"
+                                         class="border rounded-1 me-1 flex-shrink-0"
+                                         style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
                                     <div class="auto-scroll-container">
                                         <span class="auto-scroll-content">@(match.ShiroCompetitor != null ? $" {match.ShiroCompetitor.Club}" : "")</span>
                                     </div>
                                 </div>
-                                <div class="mt-1 badge bg-secondary text-nowrap" style="font-size: 0.75rem;">
-                                    <small class="auto-scroll-content">@match.ShiroCompetitor?.GradeName</small>
+                                <div class="d-flex justify-content-center">
+                                    <div class="mt-1 badge bg-secondary text-nowrap" style="width:100px;font-size: 0.75rem;">
+                                        <small class="auto-scroll-content">@match.ShiroCompetitor?.GradeName</small>
+                                    </div>
                                 </div>
                             </div>
                             <div class="card-body text-center">
@@ -223,12 +211,10 @@
                                 <option value="@d">📅 Jour @d</option>
                             }
                         </select>
-                        <button 
-                            class="btn btn-sm @(hideFinished ? "btn-warning text-dark fw-bold" : "btn-outline-secondary") d-flex align-items-center gap-1"
-                            @onclick="() => hideFinished = !hideFinished"
-                            type="button"
-                            title="@(hideFinished ? Lang["ShowFinished"] : Lang["HideFinished"])"
-                        >
+                        <button class="btn btn-sm @(hideFinished ? "btn-warning text-dark fw-bold" : "btn-outline-secondary") d-flex align-items-center gap-1"
+                                @onclick="() => hideFinished = !hideFinished"
+                                type="button"
+                                title="@(hideFinished ? Lang["ShowFinished"] : Lang["HideFinished"])">
                             <span>@(hideFinished ? $"👁️ {Lang["ShowFinished"]}" : $"👁️‍🗨️ {Lang["HideFinished"]}")</span>
                         </button>
                         <span class="badge bg-secondary">@FilteredKumiteMatches.Count() combat(s)</span>
@@ -257,48 +243,44 @@
                                     <td>#@m.MatchNumber</td>
                                     <td><span class="badge bg-light text-dark border">Jour @m.CompetitionDay</span></td>
                                     <td>
-                                        <span class="badge bg-secondary small">@Lang[m.Category?.Name]</span>                                        
+                                        <span class="badge bg-secondary small">@Lang[m.Category?.Name]</span>
                                     </td>
                                     <td>
                                         <span class="badge bg-secondary small">@Lang[m.RoundName]</span>
                                     </td>
                                     <td>
-                                        @if(m.AkaCompetitor != null) 
+                                        @if (m.AkaCompetitor != null)
                                         {
-                                        <div class="auto-scroll-container fw-bold small" title="@m.AkaCompetitor?.FullName">
-                                            <span class="auto-scroll-content">@m.AkaCompetitor?.FullName</span>
-                                        </div>
-                                        <div class="auto-scroll-container fw-bold small" title="@m.AkaCompetitor?.Club">
-                                            <img 
-                                                src="@m.AkaCompetitor?.FlagImageUrl"
-                                                alt="@m.AkaCompetitor?.Country"
-                                                title="@m.AkaCompetitor?.Country"
-                                                class="border rounded-1 me-1 flex-shrink-0"
-                                                style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                            />
-                                            
-                                            <span class="auto-scroll-content">@m.AkaCompetitor?.Club</span>
-                                        </div>
-                                        <div class="auto-scroll-container fw-bold small" title="@m.AkaCompetitor?.Club">
-                                            <span class="auto-scroll-content">@m.AkaCompetitor?.GradeName</span>
-                                        </div>
+                                            <div class="auto-scroll-container fw-bold small" title="@m.AkaCompetitor?.FullName">
+                                                <span class="auto-scroll-content">@m.AkaCompetitor?.FullName</span>
+                                            </div>
+                                            <div class="auto-scroll-container fw-bold small" title="@m.AkaCompetitor?.Club">
+                                                <img src="@m.AkaCompetitor?.FlagImageUrl"
+                                                     alt="@m.AkaCompetitor?.Country"
+                                                     title="@m.AkaCompetitor?.Country"
+                                                     class="border rounded-1 me-1 flex-shrink-0"
+                                                     style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+
+                                                <span class="auto-scroll-content">@m.AkaCompetitor?.Club</span>
+                                            </div>
+                                            <div class="auto-scroll-container fw-bold small" title="@m.AkaCompetitor?.Club">
+                                                <span class="auto-scroll-content">@m.AkaCompetitor?.GradeName</span>
+                                            </div>
                                         }
                                     </td>
                                     <td>
-                                        @if(m.ShiroCompetitor != null) 
+                                        @if (m.ShiroCompetitor != null)
                                         {
                                             <div class="auto-scroll-container fw-bold small" title="@m.ShiroCompetitor?.FullName">
                                                 <span class="auto-scroll-content">@m.ShiroCompetitor?.FullName</span>
                                             </div>
                                             <div class="auto-scroll-container fw-bold small" title="@m.ShiroCompetitor?.Club">
-                                                <img 
-                                                    src="@m.ShiroCompetitor?.FlagImageUrl"
-                                                    alt="@m.ShiroCompetitor?.Country"
-                                                    title="@m.ShiroCompetitor?.Country"
-                                                    class="border rounded-1 me-1 flex-shrink-0"
-                                                    style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                                />
-                                            
+                                                <img src="@m.ShiroCompetitor?.FlagImageUrl"
+                                                     alt="@m.ShiroCompetitor?.Country"
+                                                     title="@m.ShiroCompetitor?.Country"
+                                                     class="border rounded-1 me-1 flex-shrink-0"
+                                                     style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+
                                                 <span class="auto-scroll-content">@m.ShiroCompetitor?.Club</span>
                                             </div>
                                             <div class="auto-scroll-container fw-bold small" title="@m.ShiroCompetitor?.Club">
@@ -312,45 +294,44 @@
                                         </span>
                                     </td>
                                     <td>
-                                        @if(m.WinnerCompetitor != null) {
-                                        <div class="auto-scroll-container fw-bold small" title="@m.WinnerCompetitor?.FullName">
-                                            @if(m.WinnerCompetitor != null) 
-                                            {
-                                                <span class="auto-scroll-content">🏆 @m.WinnerCompetitor?.FullName</span>
-                                            }
-                                            else 
-                                            {
-                                                <span class="auto-scroll-content">--</span>
-                                            }
-                                        </div>
-                                        <div class="auto-scroll-container fw-bold small" title="@m.WinnerCompetitor?.Club">
-                                            <img 
-                                                src="@m.WinnerCompetitor?.FlagImageUrl"
-                                                alt="@m.WinnerCompetitor?.Country"
-                                                title="@m.WinnerCompetitor?.Country"
-                                                class="border rounded-1 me-1 flex-shrink-0"
-                                                style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                            />
-                                            
-                                            @if(m.WinnerCompetitor != null) 
-                                            {
-                                                <span class="auto-scroll-content">@m.WinnerCompetitor?.Club</span>
-                                            }
-                                            else 
-                                            {
-                                                <span class="auto-scroll-content">--</span>
-                                            }
-                                        </div>
-                                        <div class="auto-scroll-container fw-bold small" title="@m.WinnerCompetitor?.Club">
-                                            @if(m.WinnerCompetitor != null) 
-                                            {
-                                                <span class="auto-scroll-content">@m.WinnerCompetitor?.GradeName</span>
-                                            }
-                                            else 
-                                            {
-                                                <span class="auto-scroll-content">--</span>
-                                            }
-                                        </div>
+                                        @if (m.WinnerCompetitor != null)
+                                        {
+                                            <div class="auto-scroll-container fw-bold small" title="@m.WinnerCompetitor?.FullName">
+                                                @if (m.WinnerCompetitor != null)
+                                                {
+                                                    <span class="auto-scroll-content">🏆 @m.WinnerCompetitor?.FullName</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="auto-scroll-content">--</span>
+                                                }
+                                            </div>
+                                            <div class="auto-scroll-container fw-bold small" title="@m.WinnerCompetitor?.Club">
+                                                <img src="@m.WinnerCompetitor?.FlagImageUrl"
+                                                     alt="@m.WinnerCompetitor?.Country"
+                                                     title="@m.WinnerCompetitor?.Country"
+                                                     class="border rounded-1 me-1 flex-shrink-0"
+                                                     style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+
+                                                @if (m.WinnerCompetitor != null)
+                                                {
+                                                    <span class="auto-scroll-content">@m.WinnerCompetitor?.Club</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="auto-scroll-content">--</span>
+                                                }
+                                            </div>
+                                            <div class="auto-scroll-container fw-bold small" title="@m.WinnerCompetitor?.Club">
+                                                @if (m.WinnerCompetitor != null)
+                                                {
+                                                    <span class="auto-scroll-content">@m.WinnerCompetitor?.GradeName</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="auto-scroll-content">--</span>
+                                                }
+                                            </div>
                                         }
                                     </td>
                                     <td>
@@ -406,13 +387,11 @@
                                     @kata.Competitor?.FullName
                                 </h3>
                                 <div class="mb-1 small">
-                                    <img 
-                                        src="@kata.Competitor?.FlagImageUrl"
-                                        alt="@kata.Competitor?.Country"
-                                        title="@kata.Competitor?.Country"
-                                        class="border rounded-1 me-1 flex-shrink-0"
-                                        style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                    />
+                                    <img src="@kata.Competitor?.FlagImageUrl"
+                                         alt="@kata.Competitor?.Country"
+                                         title="@kata.Competitor?.Country"
+                                         class="border rounded-1 me-1 flex-shrink-0"
+                                         style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
                                     @kata.Competitor?.Club
                                 </div>
                                 <p class="mb-1 small">
@@ -443,28 +422,24 @@
                                 int idx = i;
                                 <div class="col-4 col-sm-4 col-md">
                                     <label class="form-label fw-bold small text-nowrap">Juge @(idx + 1)</label>
-                                    <input 
-                                        type="number" 
-                                        step="1" 
-                                        min="50" 
-                                        max="99" 
-                                        class="form-control form-control-lg text-center fw-bold px-1"
-                                        placeholder="--"
-                                        @bind="judgeInputScores[idx]" 
-                                        @bind:event="oninput"
-                                        @bind:after="OnLiveScoreChanged"
-                                    />
+                                    <input type="number"
+                                           step="1"
+                                           min="50"
+                                           max="99"
+                                           class="form-control form-control-lg text-center fw-bold px-1"
+                                           placeholder="--"
+                                           @bind="judgeInputScores[idx]"
+                                           @bind:event="oninput"
+                                           @bind:after="OnLiveScoreChanged" />
                                 </div>
                             }
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 align-items-center">
-                            <button 
-                                class="btn btn-success btn-lg px-4 fw-bold flex-grow-1 flex-md-grow-0" 
-                                @onclick="SubmitScores" 
-                                style="min-height: 48px;"
-                                type="button"
-                            >
+                            <button class="btn btn-success btn-lg px-4 fw-bold flex-grow-1 flex-md-grow-0"
+                                    @onclick="SubmitScores"
+                                    style="min-height: 48px;"
+                                    type="button">
                                 💾 Valider
                             </button>
                         </div>
@@ -532,21 +507,19 @@
                                         </span>
                                     </td>
                                     <td>
-                                        @if(p.Competitor != null) 
+                                        @if (p.Competitor != null)
                                         {
                                             <div>
                                                 <div class="auto-scroll-container fw-bold small" title="@p.Competitor?.FullName">
                                                     <span class="auto-scroll-content">@p.Competitor?.FullName</span>
                                                 </div>
                                                 <div class="auto-scroll-container fw-bold small" title="@p.Competitor?.Club">
-                                                    <img 
-                                                        src="@p.Competitor?.FlagImageUrl"
-                                                        alt="@p.Competitor?.Country"
-                                                        title="@p.Competitor?.Country"
-                                                        class="border rounded-1 me-1 flex-shrink-0"
-                                                        style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                                    />
-                                                
+                                                    <img src="@p.Competitor?.FlagImageUrl"
+                                                         alt="@p.Competitor?.Country"
+                                                         title="@p.Competitor?.Country"
+                                                         class="border rounded-1 me-1 flex-shrink-0"
+                                                         style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+
                                                     <span class="auto-scroll-content">@p.Competitor?.Club</span>
                                                 </div>
                                                 <div class="auto-scroll-container fw-bold small" title="@p.Competitor?.Club">
@@ -554,7 +527,8 @@
                                                 </div>
                                             </div>
                                         }
-                                        else {
+                                        else
+                                        {
                                             <div class="auto-scroll-container fw-bold small" title="@p.Competitor?.Club">
                                                 <span class="auto-scroll-content">(En attente de qualification)</span>
                                             </div>
@@ -691,7 +665,7 @@
                     judgeInputScores[i] = val > 0 ? val : null;
                 }
             }
-            else 
+            else
             {
                 judgeInputScores = new double?[5];
             }

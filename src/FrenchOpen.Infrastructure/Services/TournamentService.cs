@@ -637,6 +637,32 @@ public class TournamentService : ITournamentService, IHostedService
                     }
                 }
             }
+
+            if (t.AssignedKataPerformances.Count > 0)
+            {
+                var firstKata = t.AssignedKataPerformances.FirstOrDefault(p => p.Status != MatchStatus.Finished)
+                             ?? t.AssignedKataPerformances[0];
+
+                bool canRepositionKata = t.CurrentKataPerformance == null
+                    || !t.AssignedKataPerformances.Any(p => p.Id == t.CurrentKataPerformance.Id)
+                    || (t.CurrentKataPerformance.Status != MatchStatus.Finished
+                        && t.CurrentKataPerformance.FinalScore <= 0
+                        && !t.CurrentKataPerformance.JudgeScores.Any(s => s > 0));
+
+                if (canRepositionKata && t.CurrentKataPerformance?.Id != firstKata.Id)
+                {
+                    if (t.CurrentKataPerformance != null && t.CurrentKataPerformance.Status == MatchStatus.InProgress)
+                    {
+                        t.CurrentKataPerformance.Status = MatchStatus.Pending;
+                    }
+                    t.CurrentKataPerformanceId = firstKata.Id;
+                    t.CurrentKataPerformance = firstKata;
+                    if (firstKata.Status == MatchStatus.Pending)
+                    {
+                        firstKata.Status = MatchStatus.InProgress;
+                    }
+                }
+            }
         }
     }
 
@@ -1839,14 +1865,31 @@ public class TournamentService : ITournamentService, IHostedService
                 }
             }
 
-            if (t.CurrentKataPerformance == null && t.AssignedKataPerformances.Count > 0)
+            if (t.AssignedKataPerformances.Count > 0)
             {
                 var firstReady = t.AssignedKataPerformances.FirstOrDefault(p => p.Status != MatchStatus.Finished) ?? t.AssignedKataPerformances[0];
-                t.CurrentKataPerformanceId = firstReady.Id;
-                t.CurrentKataPerformance = firstReady;
-                if (firstReady.Status == MatchStatus.Pending)
+                bool canRepositionKata = t.CurrentKataPerformance == null
+                    || !t.AssignedKataPerformances.Any(p => p.Id == t.CurrentKataPerformance.Id)
+                    || (t.CurrentKataPerformance.Status != MatchStatus.Finished
+                        && t.CurrentKataPerformance.FinalScore <= 0
+                        && !t.CurrentKataPerformance.JudgeScores.Any(s => s > 0));
+
+                if (canRepositionKata && t.CurrentKataPerformance?.Id != firstReady.Id)
                 {
-                    firstReady.Status = MatchStatus.InProgress;
+                    if (t.CurrentKataPerformance != null && t.CurrentKataPerformance.Status == MatchStatus.InProgress)
+                    {
+                        t.CurrentKataPerformance.Status = MatchStatus.Pending;
+                    }
+                    t.CurrentKataPerformanceId = firstReady.Id;
+                    t.CurrentKataPerformance = firstReady;
+                    if (firstReady.Status == MatchStatus.Pending)
+                    {
+                        firstReady.Status = MatchStatus.InProgress;
+                    }
+                }
+                else if (t.CurrentKataPerformance != null && t.CurrentKataPerformance.Status == MatchStatus.Pending)
+                {
+                    t.CurrentKataPerformance.Status = MatchStatus.InProgress;
                 }
             }
             else if (t.CurrentKataPerformance != null && t.CurrentKataPerformance.Status == MatchStatus.Pending)
