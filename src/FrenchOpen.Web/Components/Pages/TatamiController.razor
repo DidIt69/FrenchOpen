@@ -626,16 +626,18 @@
 
     private IEnumerable<KumiteMatch> FilteredKumiteMatches => tatami != null
         ? tatami.AssignedKumiteMatches
-            .Where(m => (selectedDayFilter == 0 || m.CompetitionDay == selectedDayFilter)
+            .Where(m => !m.IsFirstRoundBye
+                     && (selectedDayFilter == 0 || m.CompetitionDay == selectedDayFilter)
                      && (!hideFinished || m.Status != MatchStatus.Finished || m.Id == tatami.CurrentKumiteMatchId))
-            .OrderBy(m => m.MatchNumber)
+            .OrderBy(m => m.CompetitionDay)
+            .ThenBy(m => m.MatchNumber)
         : Enumerable.Empty<KumiteMatch>();
 
     private IEnumerable<KataPerformance> FilteredKataPerformances => tatami != null
         ? tatami.AssignedKataPerformances
             .Where(p => (selectedDayFilter == 0 || p.CompetitionDay == selectedDayFilter)
                      && (!hideFinished || p.Status != MatchStatus.Finished || p.Id == tatami.CurrentKataPerformanceId))
-            .OrderBy(p => p.Round)
+            .OrderBy(p => p.CompetitionDay)
             .ThenBy(p => p.PerformanceOrder)
         : Enumerable.Empty<KataPerformance>();
 

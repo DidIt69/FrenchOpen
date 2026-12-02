@@ -594,6 +594,50 @@ public class TournamentService : ITournamentService, IHostedService
                 }
             }
         }
+
+        RefreshTatamiCurrentSelectionAfterReordering();
+    }
+
+    private void RefreshTatamiCurrentSelectionAfterReordering()
+    {
+        foreach (var t in _tatamis)
+        {
+            t.AssignedKumiteMatches = _matches
+                .Where(m => m.TatamiId == t.Id && !m.IsFirstRoundBye)
+                .OrderBy(m => m.CompetitionDay)
+                .ThenBy(m => m.MatchNumber)
+                .ToList();
+
+            t.AssignedKataPerformances = _kataPerformances
+                .Where(p => p.TatamiId == t.Id)
+                .OrderBy(p => p.CompetitionDay)
+                .ThenBy(p => p.PerformanceOrder)
+                .ToList();
+
+            if (t.AssignedKumiteMatches.Count > 0)
+            {
+                var firstReady = t.AssignedKumiteMatches.FirstOrDefault(m => m.Status != MatchStatus.Finished)
+                              ?? t.AssignedKumiteMatches[0];
+
+                bool canRepositionCurrent = t.CurrentKumiteMatch == null
+                    || !t.AssignedKumiteMatches.Any(m => m.Id == t.CurrentKumiteMatch.Id)
+                    || (t.CurrentKumiteMatch.Status != MatchStatus.InProgress && t.CurrentKumiteMatch.Status != MatchStatus.Finished);
+
+                if (canRepositionCurrent && t.CurrentKumiteMatch?.Id != firstReady.Id)
+                {
+                    if (t.CurrentKumiteMatch != null && t.CurrentKumiteMatch.Status == MatchStatus.Ready)
+                    {
+                        t.CurrentKumiteMatch.Status = MatchStatus.Pending;
+                    }
+                    t.CurrentKumiteMatchId = firstReady.Id;
+                    t.CurrentKumiteMatch = firstReady;
+                    if (firstReady.Status == MatchStatus.Pending)
+                    {
+                        firstReady.Status = MatchStatus.Ready;
+                    }
+                }
+            }
+        }
     }
 
     public void AssignMatchToTatami(int matchId, int tatamiId)
@@ -1776,12 +1820,23 @@ public class TournamentService : ITournamentService, IHostedService
             t.AssignedKumiteMatches = _matches.Where(m => m.TatamiId == t.Id && !m.IsFirstRoundBye).OrderBy(m => m.CompetitionDay).ThenBy(m => m.MatchNumber).ToList();
             t.AssignedKataPerformances = _kataPerformances.Where(p => p.TatamiId == t.Id).OrderBy(p => p.CompetitionDay).ThenBy(p => p.PerformanceOrder).ToList();
 
-            if (t.CurrentKumiteMatch == null && t.AssignedKumiteMatches.Count > 0)
+            if (t.AssignedKumiteMatches.Count > 0)
             {
                 var firstReady = t.AssignedKumiteMatches.FirstOrDefault(m => m.Status != MatchStatus.Finished) ?? t.AssignedKumiteMatches[0];
-                t.CurrentKumiteMatchId = firstReady.Id;
-                t.CurrentKumiteMatch = firstReady;
-                if (firstReady.Status == MatchStatus.Pending) firstReady.Status = MatchStatus.Ready;
+                bool canRepositionCurrent = t.CurrentKumiteMatch == null
+                    || !t.AssignedKumiteMatches.Any(m => m.Id == t.CurrentKumiteMatch.Id)
+                    || (t.CurrentKumiteMatch.Status != MatchStatus.InProgress && t.CurrentKumiteMatch.Status != MatchStatus.Finished);
+
+                if (canRepositionCurrent && t.CurrentKumiteMatch?.Id != firstReady.Id)
+                {
+                    if (t.CurrentKumiteMatch != null && t.CurrentKumiteMatch.Status == MatchStatus.Ready)
+                    {
+                        t.CurrentKumiteMatch.Status = MatchStatus.Pending;
+                    }
+                    t.CurrentKumiteMatchId = firstReady.Id;
+                    t.CurrentKumiteMatch = firstReady;
+                    if (firstReady.Status == MatchStatus.Pending) firstReady.Status = MatchStatus.Ready;
+                }
             }
 
             if (t.CurrentKataPerformance == null && t.AssignedKataPerformances.Count > 0)
