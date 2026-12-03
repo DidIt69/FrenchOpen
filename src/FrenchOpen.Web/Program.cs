@@ -133,6 +133,7 @@ builder.Services.AddDbContext<TournamentDbContext>(options =>
 builder.Services.AddSingleton<IKumiteBracketGenerator, KumiteBracketGenerator>();
 builder.Services.AddSingleton<IKataTournamentManager, KataTournamentManager>();
 builder.Services.AddSingleton<IExcelTournamentService, ExcelTournamentService>();
+builder.Services.AddSingleton<IDrawPdfExportService, DrawPdfExportService>();
 
 // Centralized Tournament Service with background timer clock
 builder.Services.AddSingleton<TournamentService>();
@@ -165,6 +166,34 @@ app.MapGet("/api/tournament/excel-template", (IExcelTournamentService excelServi
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Modele_Competition_Kyokushin.xlsx");
 });
+
+// Minimal APIs for PDF Draw exports (All categories & Single category)
+app.MapGet("/api/tournament/draws-pdf", (ITournamentService tournamentService, IDrawPdfExportService pdfService) =>
+{
+    var bytes = pdfService.GenerateAllDrawsPdf(
+        tournamentService.GetTournament(),
+        tournamentService.GetCategories(),
+        tournamentService.GetMatches(),
+        tournamentService.GetKataPerformances(),
+        tournamentService.GetTatamis());
+    return Results.File(bytes, "application/pdf", "Tirages_Toutes_Categories.pdf");
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
+
+app.MapGet("/api/tournament/draws-pdf/{categoryId:int}", (int categoryId, ITournamentService tournamentService, IDrawPdfExportService pdfService) =>
+{
+    var category = tournamentService.GetCategory(categoryId);
+    if (category == null) return Results.NotFound("Catégorie introuvable.");
+
+    var bytes = pdfService.GenerateCategoryDrawPdf(
+        tournamentService.GetTournament(),
+        category,
+        tournamentService.GetMatches(),
+        tournamentService.GetKataPerformances(),
+        tournamentService.GetTatamis());
+
+    var safeName = string.Concat(category.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+    return Results.File(bytes, "application/pdf", $"Tirage_{safeName}.pdf");
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 // Authentication endpoints for Cookie Sign-in and Sign-out
 app.MapMethods("/api/auth/login", ["GET", "POST"], async (HttpContext httpContext, IAuthService authService) =>

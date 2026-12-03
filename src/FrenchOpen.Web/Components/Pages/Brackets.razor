@@ -169,7 +169,7 @@
                             @for (int r = 1; r <= maxRound; r++)
                             {
                                 int currentRound = r;
-                                var roundMatches = matches.Where(m => m.BracketRound == currentRound).OrderBy(m => m.MatchNumber).ToList();
+                                var roundMatches = matches.Where(m => m.BracketRound == currentRound).OrderBy(m => m.Id).ToList();
                                 var mainRoundMatches = roundMatches.Where(m => !m.IsBronzeMatch).ToList();
                                 var bronzeMatch = roundMatches.FirstOrDefault(m => m.IsBronzeMatch);
 
@@ -194,6 +194,7 @@
                                                     bool isAkaHover = dragHoverTarget == $"k_{match.Id}_Aka";
                                                     bool isShiroHover = dragHoverTarget == $"k_{match.Id}_Shiro";
 
+                                                    <div class="bracket-match-slot">
                                                     <div class="bracket-match-card @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
                                                         <div class="match-meta d-flex justify-content-between align-items-center small text-muted px-2 py-1 bg-light border-bottom">
                                                             <span class="fw-bold">#@match.MatchNumber</span>
@@ -280,8 +281,9 @@
                                                             </span>
                                                         </div>
                                                     </div>
-                                                }
-                                            </div>
+                                                </div>
+                                            }
+                                        </div>
 
                                             <!-- Petite Finale (3e place) : positionnée en dessous -->
                                             <div class="final-bronze-match">
@@ -363,7 +365,8 @@
                                                 bool isAkaHover = dragHoverTarget == $"k_{match.Id}_Aka";
                                                 bool isShiroHover = dragHoverTarget == $"k_{match.Id}_Shiro";
 
-                                                <div class="bracket-match-card @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
+                                                <div class="bracket-match-slot">
+                                                    <div class="bracket-match-card @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
                                                     <div class="match-meta d-flex justify-content-between align-items-center small text-muted px-2 py-1 bg-light border-bottom">
                                                         <span class="fw-bold">#@match.MatchNumber</span>
                                                         @if (isAdmin)
@@ -448,6 +451,7 @@
                                                             @(match.ShiroIppon > 0 ? "IPPON" : (match.ShiroWazaAri > 0 ? $"{match.ShiroWazaAri} W" : ""))
                                                         </span>
                                                     </div>
+                                                </div>
                                                 </div>
                                             }
                                         </div>
@@ -1035,9 +1039,17 @@
     .round-matches-col {
         display: flex;
         flex-direction: column;
-        justify-content: space-around;
+        justify-content: stretch;
+        flex: 1;
         height: 100%;
-        gap: 20px;
+        gap: 12px;
+    }
+
+    .bracket-match-slot {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
     .round-matches-final-col {
