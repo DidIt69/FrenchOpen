@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using FrenchOpen.Core.Enums;
 using FrenchOpen.Core.Models;
 using FrenchOpen.Core.Services;
@@ -9,9 +10,34 @@ namespace FrenchOpen.Infrastructure.Services;
 
 public class DrawPdfExportService : IDrawPdfExportService
 {
+    private static readonly ConcurrentDictionary<string, byte[]?> _flagCache = new(StringComparer.OrdinalIgnoreCase);
+
     static DrawPdfExportService()
     {
         QuestPDF.Settings.License = LicenseType.Community;
+    }
+
+    private static byte[]? GetFlagImageBytes(string? countryCode)
+    {
+        if (string.IsNullOrWhiteSpace(countryCode)) return null;
+        string code = countryCode.Trim().ToLowerInvariant();
+        return _flagCache.GetOrAdd(code, c =>
+        {
+            string[] candidatePaths =
+            {
+                Path.Combine(AppContext.BaseDirectory, "wwwroot", "flags", $"{c}.png"),
+                Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "flags", $"{c}.png")
+            };
+
+            foreach (var path in candidatePaths)
+            {
+                if (File.Exists(path))
+                {
+                    return File.ReadAllBytes(path);
+                }
+            }
+            return null;
+        });
     }
 
     public byte[] GenerateCategoryDrawPdf(
@@ -106,7 +132,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                                         $"{(category.Type == CompetitionType.Kumite ? "KUMITE" : "KATA")}  |  Jour {category.CompetitionDay}  |  {tatamiLabel}")
                                         .FontSize(10).Bold().FontColor(category.Type == CompetitionType.Kumite ? Colors.Red.Darken2 : Colors.Blue.Darken2);
                                     col.Item().AlignRight().Text(
-                                        $"Ordre #{category.OrderIndex}  |  {category.Competitors.Count} inscrit(s)  |  {category.AgeLimitDisplay}  |  {category.WeightLimitDisplay}")
+                                        $"Ordre #{category.OrderIndex}  |  {category.Competitors.Count} inscrit(s)")
                                         .FontSize(8.5f).FontColor(Colors.Grey.Darken1);
                                 });
                             });
@@ -217,6 +243,7 @@ public class DrawPdfExportService : IDrawPdfExportService
         bool compact = rounds.Count >= 4 || mainMatches.Count > 12;
         float fontSize = compact ? 7.5f : 8.5f;
         float bracketBodyHeight = 420f;
+        const float fixedRoundColWidth = 195f;
 
         container.Row(row =>
         {
@@ -229,7 +256,11 @@ public class DrawPdfExportService : IDrawPdfExportService
                 float slotHeight = bracketBodyHeight / Math.Max(1, roundMatches.Count);
                 bool isFinalWithBronze = roundGroup.Key == rounds.Max(r => r.Key) && bronzeMatch != null;
 
-                row.RelativeItem().Column(col =>
+                IContainer colContainer = rounds.Count <= 4
+                    ? row.ConstantItem(fixedRoundColWidth)
+                    : row.RelativeItem();
+
+                colContainer.Column(col =>
                 {
                     col.Spacing(4);
 
@@ -330,6 +361,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                     bool shiroWon = m.WinnerCompetitorId.HasValue && m.WinnerCompetitorId == m.ShiroCompetitorId;
 
                     // Combattant 1 (Aka)
+                    var akaFlag = GetFlagImageBytes(m.AkaCompetitor?.CountryCode);
                     col.Item()
                         .Height(rowHeight)
                         .Background(akaWon ? Colors.Red.Lighten5 : Colors.Transparent)
@@ -338,7 +370,13 @@ public class DrawPdfExportService : IDrawPdfExportService
                         .Row(r =>
                         {
                             r.ConstantItem(3).Background(isBye ? Colors.Grey.Lighten1 : Colors.Red.Medium);
-                            r.RelativeItem().AlignMiddle().PaddingHorizontal(5).Column(c =>
+                            if (akaFlag != null)
+                            {
+                                r.AutoItem().AlignMiddle().PaddingLeft(4).Width(13).Height(9)
+                                    .Border(0.3f).BorderColor(Colors.Grey.Lighten2)
+                                    .Image(akaFlag).FitUnproportionally();
+                            }
+                            r.RelativeItem().AlignMiddle().PaddingHorizontal(4).Column(c =>
                             {
                                 var t = c.Item().Text(FormatCompetitorName(m.AkaCompetitor, m.AkaDisplayName))
                                     .FontSize(fontSize)
@@ -360,13 +398,20 @@ public class DrawPdfExportService : IDrawPdfExportService
                         });
 
                     // Combattant 2 (Shiro)
+                    var shiroFlag = GetFlagImageBytes(m.ShiroCompetitor?.CountryCode);
                     col.Item()
                         .Height(rowHeight)
                         .Background(shiroWon ? Colors.Blue.Lighten5 : Colors.Transparent)
                         .Row(r =>
                         {
                             r.ConstantItem(3).Background(isBye ? Colors.Grey.Lighten2 : Colors.BlueGrey.Lighten2);
-                            r.RelativeItem().AlignMiddle().PaddingHorizontal(5).Column(c =>
+                            if (shiroFlag != null)
+                            {
+                                r.AutoItem().AlignMiddle().PaddingLeft(4).Width(13).Height(9)
+                                    .Border(0.3f).BorderColor(Colors.Grey.Lighten2)
+                                    .Image(shiroFlag).FitUnproportionally();
+                            }
+                            r.RelativeItem().AlignMiddle().PaddingHorizontal(4).Column(c =>
                             {
                                 var t = c.Item().Text(FormatCompetitorName(m.ShiroCompetitor, m.ShiroDisplayName))
                                     .FontSize(fontSize)
@@ -424,17 +469,17 @@ public class DrawPdfExportService : IDrawPdfExportService
 
             if (tour1.Count > 0)
             {
-                col.Item().Element(e => RenderKataRoundTable(e, $"TOUR 1 - Kata impose : {category.KataRound1MandatoryKata}", tour1));
+                col.Item().Element(e => RenderKataRoundTable(e, $"TOUR 1 - Kata impose : {category.KataRound1MandatoryKata}", tour1, showRank: true));
             }
 
             if (tour2.Count > 0)
             {
-                col.Item().Element(e => RenderKataRoundTable(e, $"TOUR 2 (FINALE - Top {category.KataQualifiersCount}) - Kata impose : {category.KataRound2MandatoryKata}", tour2));
+                col.Item().Element(e => RenderKataRoundTable(e, $"TOUR 2 (FINALE - Top {category.KataQualifiersCount}) - Kata impose : {category.KataRound2MandatoryKata}", tour2, showRank: true));
             }
         });
     }
 
-    private static void RenderKataRoundTable(IContainer container, string title, List<KataPerformance> performances)
+    private static void RenderKataRoundTable(IContainer container, string title, List<KataPerformance> performances, bool showRank)
     {
         container.Column(col =>
         {
@@ -452,13 +497,18 @@ public class DrawPdfExportService : IDrawPdfExportService
             {
                 table.ColumnsDefinition(cols =>
                 {
-                    cols.ConstantColumn(48);  // Ordre
-                    cols.ConstantColumn(52);  // Dossard
-                    cols.RelativeColumn(2.2f); // Compétiteur
-                    cols.RelativeColumn(1.8f); // Club
-                    cols.ConstantColumn(70);  // Pays
-                    cols.ConstantColumn(60);  // Score
-                    cols.ConstantColumn(65);  // Statut
+                    cols.ConstantColumn(38);   // Ordre
+                    cols.ConstantColumn(48);   // Dossard
+                    cols.RelativeColumn(2.0f); // Compétiteur
+                    cols.RelativeColumn(1.5f); // Club
+                    cols.ConstantColumn(48);   // Pays (taille fixe pour drapeaux)
+                    cols.ConstantColumn(115);  // Notes Juges
+                    cols.ConstantColumn(45);   // Score
+                    if (showRank)
+                    {
+                        cols.ConstantColumn(45); // Place
+                    }
+                    cols.ConstantColumn(58);   // Statut
                 });
 
                 table.Header(header =>
@@ -468,8 +518,13 @@ public class DrawPdfExportService : IDrawPdfExportService
                     header.Cell().Element(HeaderCell).Text("Dossard").Bold();
                     header.Cell().Element(HeaderCell).Text("Compétiteur").Bold();
                     header.Cell().Element(HeaderCell).Text("Club").Bold();
-                    header.Cell().Element(HeaderCell).Text("Pays").Bold();
+                    header.Cell().Element(HeaderCell).AlignCenter().Text("Pays").Bold();
+                    header.Cell().Element(HeaderCell).AlignCenter().Text("Notes Juges").Bold();
                     header.Cell().Element(HeaderCell).AlignRight().Text("Score").Bold();
+                    if (showRank)
+                    {
+                        header.Cell().Element(HeaderCell).AlignCenter().Text("Place").Bold();
+                    }
                     header.Cell().Element(HeaderCell).AlignCenter().Text("Statut").Bold();
                 });
 
@@ -480,8 +535,45 @@ public class DrawPdfExportService : IDrawPdfExportService
                     table.Cell().Element(BodyCell).Text(p.Competitor?.BibNumber.HasValue == true ? $"({p.Competitor.BibNumber.Value})" : "-");
                     table.Cell().Element(BodyCell).Text(p.Competitor?.FullName ?? p.CompetitorDisplayName).Bold();
                     table.Cell().Element(BodyCell).Text(p.Competitor?.Club ?? "-");
-                    table.Cell().Element(BodyCell).Text(p.Competitor?.Country ?? "-");
-                    table.Cell().Element(BodyCell).AlignRight().Text(p.FinalScore > 0 ? p.FinalScore.ToString("0.00") : "-");
+                    var flagBytes = GetFlagImageBytes(p.Competitor?.CountryCode);
+                    if (flagBytes != null)
+                    {
+                        table.Cell().Element(BodyCell).AlignCenter().AlignMiddle().Element(flagBox =>
+                        {
+                            flagBox.Width(21).Height(14)
+                                .Border(0.3f).BorderColor(Colors.Grey.Lighten2)
+                                .Image(flagBytes).FitUnproportionally();
+                        });
+                    }
+                    else
+                    {
+                        table.Cell().Element(BodyCell).AlignCenter().AlignMiddle().Text(p.Competitor?.Country ?? "-");
+                    }
+
+                    string judgeScoresText = p.JudgeScores.Any(s => s > 0)
+                        ? string.Join(" | ", p.JudgeScores.Select(s => s > 0 ? s.ToString("0") : "-"))
+                        : "-";
+                    table.Cell().Element(BodyCell).AlignCenter().Text(judgeScoresText).FontSize(8).FontColor(Colors.Grey.Darken2);
+
+                    table.Cell().Element(BodyCell).AlignRight().Text(p.FinalScore > 0 ? p.FinalScore.ToString("0") : "-").Bold();
+
+                    if (showRank)
+                    {
+                        string rankText = p.RankInRound.HasValue
+                            ? $"{p.RankInRound.Value}{(p.RankInRound.Value == 1 ? "er" : "e")}"
+                            : "-";
+                        string rankColor = p.RankInRound switch
+                        {
+                            1 => "#D97706", // Or
+                            2 => "#64748B", // Argent
+                            3 => "#B45309", // Bronze
+                            _ => Colors.Black
+                        };
+                        table.Cell().Element(BodyCell).AlignCenter().Text(rankText)
+                            .Bold()
+                            .FontColor(rankColor);
+                    }
+
                     table.Cell().Element(BodyCell).AlignCenter().Text(p.Status == MatchStatus.Finished ? "Terminé" : "En attente");
                 }
             });
