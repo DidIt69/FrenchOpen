@@ -916,6 +916,8 @@
                             <th>Tatami Assigné</th>
                             <th>Inscrits</th>
                             <th>Durée (s)</th>
+                            <th>Demi-finale (s)</th>
+                            <th>Finale (s)</th>
                             <th>Prolong. 1 (s)</th>
                             <th>Prolong. 2 (s)</th>
                             <th>Prolong. 3 (s)</th>
@@ -1016,6 +1018,34 @@
                                         <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 80px;"
                                                value="@cat.KumiteRegularDurationSeconds"
                                                @onchange="(e) => HandleChangeKumiteRegularDuration(cat.Id, e)" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (cat.Type == CompetitionType.Kumite)
+                                    {
+                                        <input type="number" min="0" class="form-control form-control-sm text-center" style="width: 75px;"
+                                               value="@cat.KumiteSemiFinalDurationSeconds"
+                                               placeholder="@cat.KumiteRegularDurationSeconds"
+                                               title="Durée spécifique pour les demi-finales (vide = durée normale)"
+                                               @onchange="(e) => HandleChangeKumiteSemiFinalDuration(cat.Id, e)" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (cat.Type == CompetitionType.Kumite)
+                                    {
+                                        <input type="number" min="0" class="form-control form-control-sm text-center" style="width: 75px;"
+                                               value="@cat.KumiteFinalDurationSeconds"
+                                               placeholder="@cat.KumiteRegularDurationSeconds"
+                                               title="Durée spécifique pour la finale / petite finale (vide = durée normale)"
+                                               @onchange="(e) => HandleChangeKumiteFinalDuration(cat.Id, e)" />
                                     }
                                     else
                                     {
@@ -2071,6 +2101,58 @@
         else
         {
             statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes).";
+            isError = true;
+        }
+    }
+
+    private void HandleChangeKumiteSemiFinalDuration(int categoryId, ChangeEventArgs e)
+    {
+        string? raw = e.Value?.ToString()?.Trim();
+        if (string.IsNullOrEmpty(raw))
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, semiFinalDurationSeconds: 0);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteSemiFinalDurationSeconds = null;
+            statusMessage = "Durée demi-finale réinitialisée (utilise la durée normale).";
+            isError = false;
+        }
+        else if (int.TryParse(raw, out int seconds) && seconds >= 10)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, semiFinalDurationSeconds: seconds);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteSemiFinalDurationSeconds = seconds;
+            statusMessage = $"Durée des demi-finales mise à jour à {seconds} s !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes, ou vide pour la durée normale).";
+            isError = true;
+        }
+    }
+
+    private void HandleChangeKumiteFinalDuration(int categoryId, ChangeEventArgs e)
+    {
+        string? raw = e.Value?.ToString()?.Trim();
+        if (string.IsNullOrEmpty(raw))
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, finalDurationSeconds: 0);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteFinalDurationSeconds = null;
+            statusMessage = "Durée finale réinitialisée (utilise la durée normale).";
+            isError = false;
+        }
+        else if (int.TryParse(raw, out int seconds) && seconds >= 10)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, finalDurationSeconds: seconds);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteFinalDurationSeconds = seconds;
+            statusMessage = $"Durée de la finale mise à jour à {seconds} s !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes, ou vide pour la durée normale).";
             isError = true;
         }
     }

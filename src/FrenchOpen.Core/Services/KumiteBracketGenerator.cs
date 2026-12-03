@@ -51,15 +51,17 @@ public class KumiteBracketGenerator : IKumiteBracketGenerator
             int matchesInRound = 1 << (totalRounds - r); // r=totalRounds -> 1 (finale), r=totalRounds-1 -> 2 (demis)...
             for (int i = 0; i < matchesInRound; i++)
             {
+                int roundFromFinal = totalRounds - r;
+                int duration = category.GetMatchDurationSeconds(roundFromFinal);
                 var match = new KumiteMatch
                 {
                     CategoryId = category.Id,
                     Category = category,
                     BracketRound = r,
-                    RoundFromFinal = totalRounds - r,
+                    RoundFromFinal = roundFromFinal,
                     RoundName = GetRoundName(r, totalRounds),
-                    TotalDurationSeconds = category.KumiteRegularDurationSeconds,
-                    RemainingSeconds = category.KumiteRegularDurationSeconds,
+                    TotalDurationSeconds = duration,
+                    RemainingSeconds = duration,
                     Status = MatchStatus.Pending,
                     MatchNumber = 0 // sera numéroté dans l'ordre chronologique
                 };
@@ -89,8 +91,8 @@ public class KumiteBracketGenerator : IKumiteBracketGenerator
                 RoundFromFinal = 0,
                 RoundName = "Petite Finale",
                 IsBronzeMatch = true,
-                TotalDurationSeconds = category.KumiteRegularDurationSeconds,
-                RemainingSeconds = category.KumiteRegularDurationSeconds,
+                TotalDurationSeconds = category.GetMatchDurationSeconds(0),
+                RemainingSeconds = category.GetMatchDurationSeconds(0),
                 Status = MatchStatus.Pending,
                 MatchNumber = 0
             };

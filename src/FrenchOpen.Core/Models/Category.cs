@@ -21,12 +21,21 @@ public class Category
 
     // Paramètres Kumite (dépendant de la catégorie d'âge)
     public int KumiteRegularDurationSeconds { get; set; } = 120; // 2 minutes standard Kyokushin (ou 1m30 pour jeunes, 3m pour élite)
+    public int? KumiteSemiFinalDurationSeconds { get; set; } // Durée spécifique demi-finales (null = utilise KumiteRegularDurationSeconds)
+    public int? KumiteFinalDurationSeconds { get; set; } // Durée spécifique finale / petite finale (null = utilise KumiteRegularDurationSeconds)
     public int KumiteExtensionDurationSeconds { get; set; } = 120; // 1ère prolongation
     public int KumiteExtension2DurationSeconds { get; set; } = 120; // 2ème prolongation
     public int KumiteExtension3DurationSeconds { get; set; } = 120; // 3ème prolongation
     public double WeightDifferenceThresholdKg { get; set; } = 3.0; // Écart de poids (kg) pour désigner le vainqueur entre la 2e et la 3e prolongation
     public int MaxExtensionsAllowed { get; set; } = 3; // Jusqu'à 3 prolongations possibles
     public bool HasBronzeMatch { get; set; } = false; // Petite finale pour la 3e place (les perdants des demi-finales se rencontrent)
+
+    public int GetMatchDurationSeconds(int roundFromFinal) => roundFromFinal switch
+    {
+        0 => KumiteFinalDurationSeconds is > 0 ? KumiteFinalDurationSeconds.Value : KumiteRegularDurationSeconds,
+        1 => KumiteSemiFinalDurationSeconds is > 0 ? KumiteSemiFinalDurationSeconds.Value : KumiteRegularDurationSeconds,
+        _ => KumiteRegularDurationSeconds
+    };
 
     public int GetExtensionDurationSeconds(int extensionNumber) => extensionNumber switch
     {

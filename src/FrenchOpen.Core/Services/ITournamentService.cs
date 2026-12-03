@@ -45,7 +45,9 @@ public interface ITournamentService
         int? extensionDurationSeconds,
         int? extension2DurationSeconds = null,
         int? extension3DurationSeconds = null,
-        double? weightDifferenceThresholdKg = null);
+        double? weightDifferenceThresholdKg = null,
+        int? semiFinalDurationSeconds = null,
+        int? finalDurationSeconds = null);
     void SetCategoryKataQualifiersCount(int categoryId, int qualifiersCount);
     void SetCategoryDay(int categoryId, int dayNumber);
     void SetCategoryOrderIndex(int categoryId, int orderIndex);
