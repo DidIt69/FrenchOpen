@@ -149,8 +149,9 @@
                                 {
                                     <!-- Current Kumite Match Banner -->
                                     <div class="p-3 bg-light border-bottom">
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <span class="badge bg-primary">@(Lang[match.Category.Name])</span>
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+                                            <span class="badge bg-primary">@(Lang[match.Category?.Name])</span>
+                                            <span class="badge @(match.IsBronzeMatch ? "bg-warning text-dark" : "bg-secondary")">@Lang[match.RoundName]</span>
                                         </div>
 
                                         <!-- Fighters Aka vs Shiro -->
