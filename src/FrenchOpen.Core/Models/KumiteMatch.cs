@@ -68,6 +68,7 @@ public class KumiteMatch
         0 => "Temps Réglementaire",
         1 => "1ère Prolongation",
         2 => "2ème Prolongation",
+        3 => "3ème Prolongation",
         _ => $"Prolongation #{ExtensionsCount}"
     };
 }

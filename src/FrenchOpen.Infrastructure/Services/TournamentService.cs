@@ -1295,8 +1295,15 @@ public class TournamentService : ITournamentService, IHostedService
             var match = tatami?.CurrentKumiteMatch;
             if (match == null) return;
 
-            int extensionSeconds = match.Category?.KumiteExtensionDurationSeconds ?? 120;
-            match.ExtensionsCount++;
+            var category = _categories.FirstOrDefault(c => c.Id == match.CategoryId) ?? match.Category;
+            if (category != null) match.Category = category;
+
+            int maxExtensions = Math.Max(3, category?.MaxExtensionsAllowed ?? 3);
+            if (match.ExtensionsCount >= maxExtensions) return;
+
+            int nextExtensionNumber = match.ExtensionsCount + 1;
+            int extensionSeconds = category?.GetExtensionDurationSeconds(nextExtensionNumber) ?? 120;
+            match.ExtensionsCount = nextExtensionNumber;
             match.TotalDurationSeconds = extensionSeconds;
             match.RemainingSeconds = extensionSeconds;
             match.IsTimerRunning = false;
@@ -2260,6 +2267,67 @@ public class TournamentService : ITournamentService, IHostedService
         }
     }
 
+    public void SetCategoryKumiteDurations(
+        int categoryId,
+        int? regularDurationSeconds,
+        int? extensionDurationSeconds,
+        int? extension2DurationSeconds = null,
+        int? extension3DurationSeconds = null,
+        double? weightDifferenceThresholdKg = null)
+    {
+        lock (_lock)
+        {
+            var category = _categories.FirstOrDefault(c => c.Id == categoryId);
+            if (category == null || category.Type != CompetitionType.Kumite) return;
+
+            foreach (var m in _matches.Where(m => m.CategoryId == categoryId))
+            {
+                m.Category = category;
+            }
+
+            if (regularDurationSeconds.HasValue)
+            {
+                int newReg = Math.Max(10, regularDurationSeconds.Value);
+                int oldReg = category.KumiteRegularDurationSeconds;
+                category.KumiteRegularDurationSeconds = newReg;
+
+                foreach (var m in _matches.Where(m => m.CategoryId == categoryId
+                    && !m.IsTimerRunning
+                    && (m.Status == MatchStatus.Pending || m.Status == MatchStatus.Ready)))
+                {
+                    if (m.ExtensionsCount == 0 && (m.RemainingSeconds == m.TotalDurationSeconds || m.TotalDurationSeconds == oldReg))
+                    {
+                        m.TotalDurationSeconds = newReg;
+                        m.RemainingSeconds = newReg;
+                    }
+                }
+            }
+
+            if (extensionDurationSeconds.HasValue)
+            {
+                category.KumiteExtensionDurationSeconds = Math.Max(10, extensionDurationSeconds.Value);
+            }
+
+            if (extension2DurationSeconds.HasValue)
+            {
+                category.KumiteExtension2DurationSeconds = Math.Max(10, extension2DurationSeconds.Value);
+            }
+
+            if (extension3DurationSeconds.HasValue)
+            {
+                category.KumiteExtension3DurationSeconds = Math.Max(10, extension3DurationSeconds.Value);
+            }
+
+            if (weightDifferenceThresholdKg.HasValue)
+            {
+                category.WeightDifferenceThresholdKg = Math.Max(0, weightDifferenceThresholdKg.Value);
+            }
+
+            SaveAllToDatabase();
+            NotifyChange();
+        }
+    }
+
     public void SetCategoryKataQualifiersCount(int categoryId, int qualifiersCount)
     {
         lock (_lock)
@@ -2344,6 +2412,9 @@ public class TournamentService : ITournamentService, IHostedService
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Competitors') AND name = 'IsWeighInValidated') ALTER TABLE [Competitors] ADD [IsWeighInValidated] BIT NOT NULL DEFAULT 0;"); } catch { }
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Competitors') AND name = 'WeighInDate') ALTER TABLE [Competitors] ADD [WeighInDate] DATETIME2 NULL;"); } catch { }
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Competitors') AND name = 'WeighInStation') ALTER TABLE [Competitors] ADD [WeighInStation] NVARCHAR(MAX) NULL;"); } catch { }
+                        try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'KumiteExtension2DurationSeconds') ALTER TABLE [Categories] ADD [KumiteExtension2DurationSeconds] INT NOT NULL DEFAULT 0;"); } catch { }
+                        try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'KumiteExtension3DurationSeconds') ALTER TABLE [Categories] ADD [KumiteExtension3DurationSeconds] INT NOT NULL DEFAULT 0;"); } catch { }
+                        try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'WeightDifferenceThresholdKg') ALTER TABLE [Categories] ADD [WeightDifferenceThresholdKg] FLOAT NOT NULL DEFAULT 3.0;"); } catch { }
 
                         // Créer la table Advertisements si elle n'existe pas (SQL Server)
                         try
@@ -2395,6 +2466,12 @@ public class TournamentService : ITournamentService, IHostedService
                             db.Database.ExecuteSqlRaw("ALTER TABLE Competitors ADD COLUMN WeighInDate TEXT NULL;");
                         if (!SqliteColumnExists(db, "Competitors", "WeighInStation"))
                             db.Database.ExecuteSqlRaw("ALTER TABLE Competitors ADD COLUMN WeighInStation TEXT NULL;");
+                        if (!SqliteColumnExists(db, "Categories", "KumiteExtension2DurationSeconds"))
+                            db.Database.ExecuteSqlRaw("ALTER TABLE Categories ADD COLUMN KumiteExtension2DurationSeconds INTEGER NOT NULL DEFAULT 0;");
+                        if (!SqliteColumnExists(db, "Categories", "KumiteExtension3DurationSeconds"))
+                            db.Database.ExecuteSqlRaw("ALTER TABLE Categories ADD COLUMN KumiteExtension3DurationSeconds INTEGER NOT NULL DEFAULT 0;");
+                        if (!SqliteColumnExists(db, "Categories", "WeightDifferenceThresholdKg"))
+                            db.Database.ExecuteSqlRaw("ALTER TABLE Categories ADD COLUMN WeightDifferenceThresholdKg REAL NOT NULL DEFAULT 3.0;");
 
                         // Créer la table Advertisements si elle n'existe pas (SQLite)
                         try
@@ -2449,6 +2526,13 @@ public class TournamentService : ITournamentService, IHostedService
                         var compDict = _competitors.ToDictionary(c => c.Id);
                         foreach (var cat in _categories)
                         {
+                            if (cat.KumiteExtension2DurationSeconds <= 0)
+                                cat.KumiteExtension2DurationSeconds = cat.KumiteExtensionDurationSeconds;
+                            if (cat.KumiteExtension3DurationSeconds <= 0)
+                                cat.KumiteExtension3DurationSeconds = cat.KumiteExtension2DurationSeconds;
+                            if (cat.MaxExtensionsAllowed < 3)
+                                cat.MaxExtensionsAllowed = 3;
+
                             for (int i = 0; i < cat.Competitors.Count; i++)
                             {
                                 if (compDict.TryGetValue(cat.Competitors[i].Id, out var sharedComp))
@@ -2468,9 +2552,14 @@ public class TournamentService : ITournamentService, IHostedService
                             .Include(m => m.Category)
                             .ToList();
 
+                        var catMap = _categories.ToDictionary(c => c.Id);
                         var matchMap = _matches.ToDictionary(m => m.Id);
                         foreach (var m in _matches)
                         {
+                            if (catMap.TryGetValue(m.CategoryId, out var sharedCat))
+                            {
+                                m.Category = sharedCat;
+                            }
                             if (m.NextMatchId.HasValue && matchMap.TryGetValue(m.NextMatchId.Value, out var parent))
                             {
                                 m.NextMatch = parent;
@@ -2717,6 +2806,9 @@ public class TournamentService : ITournamentService, IHostedService
                 AssignedTatamiId = cat.AssignedTatamiId,
                 KumiteRegularDurationSeconds = cat.KumiteRegularDurationSeconds,
                 KumiteExtensionDurationSeconds = cat.KumiteExtensionDurationSeconds,
+                KumiteExtension2DurationSeconds = cat.KumiteExtension2DurationSeconds,
+                KumiteExtension3DurationSeconds = cat.KumiteExtension3DurationSeconds,
+                WeightDifferenceThresholdKg = cat.WeightDifferenceThresholdKg,
                 MaxExtensionsAllowed = cat.MaxExtensionsAllowed,
                 HasBronzeMatch = cat.HasBronzeMatch,
                 KataRound1MandatoryKata = cat.KataRound1MandatoryKata,

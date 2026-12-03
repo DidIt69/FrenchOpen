@@ -117,14 +117,61 @@
                         </button>
                     </div>
 
-                    <!-- Bouton Prolongation -->
+                    <!-- Bouton Prolongation & Vérification du Poids -->
+                    @{
+                        int maxExt = Math.Max(3, match.Category?.MaxExtensionsAllowed ?? 3);
+                        int nextExt = match.ExtensionsCount + 1;
+                        int nextExtDuration = match.Category?.GetExtensionDurationSeconds(nextExt) ?? 120;
+                        double weightThreshold = match.Category?.WeightDifferenceThresholdKg ?? 3.0;
+                    }
                     <div class="border-top pt-2 pt-md-3">
-                        <button class="btn btn-danger btn-lg px-4 fw-bold w-md-auto" @onclick="AddExtension" style="min-height: 48px;">
-                            ➕ PROLONGATION
-                        </button>
-                        <small class="d-block text-muted mt-1">
-                            En cas d'égalité : ajoute une prolongation (@(match.Category?.KumiteExtensionDurationSeconds ?? 120)s) et réinitialise le chrono.
-                        </small>
+                        @if (match.ExtensionsCount == 2 && match.AkaCompetitor != null && match.ShiroCompetitor != null)
+                        {
+                            double akaW = match.AkaCompetitor.ActualWeight ?? match.AkaCompetitor.Weight;
+                            double shiroW = match.ShiroCompetitor.ActualWeight ?? match.ShiroCompetitor.Weight;
+                            double weightDiff = Math.Abs(akaW - shiroW);
+                            bool hasWeightWinner = akaW > 0 && shiroW > 0 && weightDiff >= weightThreshold;
+                            CornerColor? lighterCorner = akaW < shiroW ? CornerColor.Aka : (shiroW < akaW ? CornerColor.Shiro : null);
+
+                            <div class="alert @(hasWeightWinner ? "alert-warning" : "alert-info") py-2 px-3 mb-2 text-start small">
+                                <div class="fw-bold mb-1">⚖️ Vérification du poids (entre 2e et 3e prolongation) :</div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <span>
+                                        🔴 Aka : <strong>@akaW.ToString("0.#") kg</strong> |
+                                        ⚪ Shiro : <strong>@shiroW.ToString("0.#") kg</strong> |
+                                        Écart : <strong>@weightDiff.ToString("0.#") kg</strong>
+                                        (Seuil : @weightThreshold.ToString("0.#") kg)
+                                    </span>
+                                    @if (hasWeightWinner && lighterCorner.HasValue)
+                                    {
+                                        <button class="btn btn-sm btn-warning fw-bold border-dark"
+                                                @onclick="() => DeclareWinner(lighterCorner.Value, MatchWinnerReason.WeightDecision)">
+                                            🏆 Victoire au poids : @(lighterCorner.Value == CornerColor.Aka ? "AKA" : "SHIRO")
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Écart insuffisant (&lt; @weightThreshold.ToString("0.#") kg) → 3ème prolongation possible.</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (match.ExtensionsCount < maxExt)
+                        {
+                            <button class="btn btn-danger btn-lg px-4 fw-bold w-md-auto" @onclick="AddExtension" style="min-height: 48px;">
+                                ➕ PROLONGATION @nextExt (@(nextExtDuration)s)
+                            </button>
+                            <small class="d-block text-muted mt-1">
+                                En cas d'égalité : ajoute la prolongation #@nextExt (@(nextExtDuration)s) et réinitialise le chrono.
+                            </small>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary fs-6 px-3 py-2">
+                                Nombre maximum de prolongations atteint (@maxExt/@maxExt)
+                            </span>
+                        }
                     </div>
                 </div>
 

@@ -74,7 +74,8 @@ public class ExcelTournamentService : IExcelTournamentService
 
         string[] catHeaders = {
             "Catégorie", "Discipline", "Jour", "Tatami", "Ordre",
-            "Age Min", "Age Max", "Poids Min (kg)", "Poids Max (kg)"
+            "Age Min", "Age Max", "Poids Min (kg)", "Poids Max (kg)",
+            "Durée (s)", "Prolong. 1 (s)", "Prolong. 2 (s)", "Prolong. 3 (s)", "Écart Poids (kg)"
         };
 
         for (int i = 0; i < catHeaders.Length; i++)
@@ -90,15 +91,15 @@ public class ExcelTournamentService : IExcelTournamentService
         var sampleCatRows = new List<object[]>
         {
             // Jour 1 : Senior Hommes -75kg sur Tatami 1 (Kumite) et Katas sur Tatami 3 (Kata)
-            new object[] { "Senior Hommes -75kg", "Kumite", 1, 1, 1, 18, 35, "", 75.0 },
-            new object[] { "Senior Hommes Kata", "Kata", 1, 3, 2, 18, 35, "", "" },
+            new object[] { "Senior Hommes -75kg", "Kumite", 1, 1, 1, 18, 35, "", 75.0, 120, 120, 120, 120, 3.0 },
+            new object[] { "Senior Hommes Kata", "Kata", 1, 3, 2, 18, 35, "", "", "", "", "", "", "" },
             
             // Jour 2 : Poids Lourds sur Tatami 2 (Kumite)
-            new object[] { "Senior Hommes +80kg", "Kumite", 2, 2, 1, 18, 35, 80.0, "" },
+            new object[] { "Senior Hommes +80kg", "Kumite", 2, 2, 1, 18, 35, 80.0, "", 120, 120, 120, 120, 3.0 },
 
             // Jour 2 : Féminines sur Tatami 1 (Kumite) et Katas sur Tatami 3 (Kata)
-            new object[] { "Senior Femmes -60kg", "Kumite", 2, 1, 2, 18, 35, "", 60.0 },
-            new object[] { "Senior Femmes Kata", "Kata", 2, 3, 3, 18, 35, "", "" }
+            new object[] { "Senior Femmes -60kg", "Kumite", 2, 1, 2, 18, 35, "", 60.0, 120, 120, 120, 120, 3.0 },
+            new object[] { "Senior Femmes Kata", "Kata", 2, 3, 3, 18, 35, "", "", "", "", "", "", "" }
         };
 
         for (int r = 0; r < sampleCatRows.Count; r++)
@@ -349,7 +350,8 @@ public class ExcelTournamentService : IExcelTournamentService
                 {
                     int colCatName = 1, colDiscipline = -1, colCatDay = -1, colCatTatami = -1, colCatOrder = -1;
                     int colCatMinAge = -1, colCatMaxAge = -1, colCatMinWeight = -1, colCatMaxWeight = -1;
-                    int lastCatCol = wsCategories.LastColumnUsed()?.ColumnNumber() ?? 9;
+                    int colCatRegDur = -1, colCatExt1 = -1, colCatExt2 = -1, colCatExt3 = -1, colCatWeightDiff = -1;
+                    int lastCatCol = wsCategories.LastColumnUsed()?.ColumnNumber() ?? 14;
                     for (int c = 1; c <= lastCatCol; c++)
                     {
                         string h = wsCategories.Cell(1, c).GetString().Trim().ToLowerInvariant();
@@ -360,8 +362,13 @@ public class ExcelTournamentService : IExcelTournamentService
                         else if (h.Contains("ordre") || h.Contains("order") || h.Contains("rang") || h.Contains("sequence")) colCatOrder = c;
                         else if ((h.Contains("age") || h.Contains("âge")) && (h.Contains("min") || h.Contains("inf") || h.Contains("début") || h.Contains("debut"))) colCatMinAge = c;
                         else if ((h.Contains("age") || h.Contains("âge")) && (h.Contains("max") || h.Contains("sup") || h.Contains("fin"))) colCatMaxAge = c;
+                        else if ((h.Contains("ecart") || h.Contains("écart") || h.Contains("diff") || h.Contains("seuil")) && (h.Contains("poids") || h.Contains("weight"))) colCatWeightDiff = c;
                         else if ((h.Contains("poids") || h.Contains("weight") || h.Contains("poid")) && (h.Contains("min") || h.Contains("inf") || h.Contains(">") || h.Contains("+"))) colCatMinWeight = c;
                         else if ((h.Contains("poids") || h.Contains("weight") || h.Contains("poid")) && (h.Contains("max") || h.Contains("sup") || h.Contains("<") || h.Contains("-"))) colCatMaxWeight = c;
+                        else if (h.Contains("dur") || h.Contains("regular") || h.Contains("temps")) colCatRegDur = c;
+                        else if ((h.Contains("prolong") || h.Contains("ext")) && h.Contains("2")) colCatExt2 = c;
+                        else if ((h.Contains("prolong") || h.Contains("ext")) && h.Contains("3")) colCatExt3 = c;
+                        else if (h.Contains("prolong") || h.Contains("ext")) colCatExt1 = c;
                     }
 
                     for (int r = 2; r <= catRowCount; r++)
@@ -439,6 +446,32 @@ public class ExcelTournamentService : IExcelTournamentService
                             disc = CompetitionType.Kata;
                         }
 
+                        int? regDur = null;
+                        if (colCatRegDur > 0 && int.TryParse(row.Cell(colCatRegDur).GetString().Trim(), out int parsedRegDur) && parsedRegDur > 0)
+                            regDur = parsedRegDur;
+
+                        int? ext1Dur = null;
+                        if (colCatExt1 > 0 && int.TryParse(row.Cell(colCatExt1).GetString().Trim(), out int parsedExt1) && parsedExt1 > 0)
+                            ext1Dur = parsedExt1;
+
+                        int? ext2Dur = null;
+                        if (colCatExt2 > 0 && int.TryParse(row.Cell(colCatExt2).GetString().Trim(), out int parsedExt2) && parsedExt2 > 0)
+                            ext2Dur = parsedExt2;
+
+                        int? ext3Dur = null;
+                        if (colCatExt3 > 0 && int.TryParse(row.Cell(colCatExt3).GetString().Trim(), out int parsedExt3) && parsedExt3 > 0)
+                            ext3Dur = parsedExt3;
+
+                        double? weightDiff = null;
+                        if (colCatWeightDiff > 0)
+                        {
+                            string weightDiffStr = row.Cell(colCatWeightDiff).GetString().Trim().Replace(',', '.');
+                            if (double.TryParse(weightDiffStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double parsedWeightDiff) && parsedWeightDiff >= 0)
+                            {
+                                weightDiff = parsedWeightDiff;
+                            }
+                        }
+
                         if (categoryDict.TryGetValue(catName, out var existingCat))
                         {
                             existingCat.CompetitionDay = day;
@@ -448,6 +481,14 @@ public class ExcelTournamentService : IExcelTournamentService
                             if (maxAge.HasValue) existingCat.MaxAge = maxAge.Value;
                             if (minWeight.HasValue) existingCat.MinWeight = minWeight.Value;
                             if (maxWeight.HasValue) existingCat.MaxWeight = maxWeight.Value;
+                            if (regDur.HasValue) existingCat.KumiteRegularDurationSeconds = regDur.Value;
+                            if (ext1Dur.HasValue) existingCat.KumiteExtensionDurationSeconds = ext1Dur.Value;
+                            if (ext2Dur.HasValue) existingCat.KumiteExtension2DurationSeconds = ext2Dur.Value;
+                            else if (ext1Dur.HasValue) existingCat.KumiteExtension2DurationSeconds = ext1Dur.Value;
+                            if (ext3Dur.HasValue) existingCat.KumiteExtension3DurationSeconds = ext3Dur.Value;
+                            else if (ext2Dur.HasValue) existingCat.KumiteExtension3DurationSeconds = ext2Dur.Value;
+                            else if (ext1Dur.HasValue) existingCat.KumiteExtension3DurationSeconds = ext1Dur.Value;
+                            if (weightDiff.HasValue) existingCat.WeightDifferenceThresholdKg = weightDiff.Value;
                         }
                         else
                         {
@@ -460,6 +501,14 @@ public class ExcelTournamentService : IExcelTournamentService
                             if (maxAge.HasValue) newCat.MaxAge = maxAge.Value;
                             if (minWeight.HasValue) newCat.MinWeight = minWeight.Value;
                             if (maxWeight.HasValue) newCat.MaxWeight = maxWeight.Value;
+                            if (regDur.HasValue) newCat.KumiteRegularDurationSeconds = regDur.Value;
+                            if (ext1Dur.HasValue) newCat.KumiteExtensionDurationSeconds = ext1Dur.Value;
+                            if (ext2Dur.HasValue) newCat.KumiteExtension2DurationSeconds = ext2Dur.Value;
+                            else if (ext1Dur.HasValue) newCat.KumiteExtension2DurationSeconds = ext1Dur.Value;
+                            if (ext3Dur.HasValue) newCat.KumiteExtension3DurationSeconds = ext3Dur.Value;
+                            else if (ext2Dur.HasValue) newCat.KumiteExtension3DurationSeconds = ext2Dur.Value;
+                            else if (ext1Dur.HasValue) newCat.KumiteExtension3DurationSeconds = ext1Dur.Value;
+                            if (weightDiff.HasValue) newCat.WeightDifferenceThresholdKg = weightDiff.Value;
                             categoryDict[catName] = newCat;
                         }
                     }
@@ -596,6 +645,11 @@ public class ExcelTournamentService : IExcelTournamentService
             cat.KataRound1MandatoryKata = "Gekisai Dai";
             cat.KataRound2MandatoryKata = "Saifa";
         }
+
+        cat.KumiteExtension2DurationSeconds = cat.KumiteExtensionDurationSeconds;
+        cat.KumiteExtension3DurationSeconds = cat.KumiteExtensionDurationSeconds;
+        cat.MaxExtensionsAllowed = 3;
+        cat.WeightDifferenceThresholdKg = 3.0;
 
         return cat;
     }

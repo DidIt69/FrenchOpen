@@ -21,9 +21,22 @@ public class Category
 
     // Paramètres Kumite (dépendant de la catégorie d'âge)
     public int KumiteRegularDurationSeconds { get; set; } = 120; // 2 minutes standard Kyokushin (ou 1m30 pour jeunes, 3m pour élite)
-    public int KumiteExtensionDurationSeconds { get; set; } = 120; // 2 min ou 1 min de prolongation
-    public int MaxExtensionsAllowed { get; set; } = 2; // Prolongation standard (poids/décision)
+    public int KumiteExtensionDurationSeconds { get; set; } = 120; // 1ère prolongation
+    public int KumiteExtension2DurationSeconds { get; set; } = 120; // 2ème prolongation
+    public int KumiteExtension3DurationSeconds { get; set; } = 120; // 3ème prolongation
+    public double WeightDifferenceThresholdKg { get; set; } = 3.0; // Écart de poids (kg) pour désigner le vainqueur entre la 2e et la 3e prolongation
+    public int MaxExtensionsAllowed { get; set; } = 3; // Jusqu'à 3 prolongations possibles
     public bool HasBronzeMatch { get; set; } = false; // Petite finale pour la 3e place (les perdants des demi-finales se rencontrent)
+
+    public int GetExtensionDurationSeconds(int extensionNumber) => extensionNumber switch
+    {
+        1 => KumiteExtensionDurationSeconds,
+        2 => KumiteExtension2DurationSeconds > 0 ? KumiteExtension2DurationSeconds : KumiteExtensionDurationSeconds,
+        3 => KumiteExtension3DurationSeconds > 0
+            ? KumiteExtension3DurationSeconds
+            : (KumiteExtension2DurationSeconds > 0 ? KumiteExtension2DurationSeconds : KumiteExtensionDurationSeconds),
+        _ => KumiteExtension3DurationSeconds > 0 ? KumiteExtension3DurationSeconds : KumiteExtensionDurationSeconds
+    };
 
     // Paramètres Kata (katas imposés suivant les âges et les tours)
     public string KataRound1MandatoryKata { get; set; } = "Pinan Sono Ichi";

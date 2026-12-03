@@ -39,6 +39,13 @@ public interface ITournamentService
     void SwapKumiteCompetitors(int match1Id, CornerColor corner1, int match2Id, CornerColor corner2);
     void SwapKataPerformances(int perf1Id, int perf2Id);
     void SetCategoryHasBronzeMatch(int categoryId, bool hasBronzeMatch);
+    void SetCategoryKumiteDurations(
+        int categoryId,
+        int? regularDurationSeconds,
+        int? extensionDurationSeconds,
+        int? extension2DurationSeconds = null,
+        int? extension3DurationSeconds = null,
+        double? weightDifferenceThresholdKg = null);
     void SetCategoryKataQualifiersCount(int categoryId, int qualifiersCount);
     void SetCategoryDay(int categoryId, int dayNumber);
     void SetCategoryOrderIndex(int categoryId, int orderIndex);

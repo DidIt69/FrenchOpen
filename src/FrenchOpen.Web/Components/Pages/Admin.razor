@@ -915,8 +915,11 @@
                             <th>Jour</th>
                             <th>Tatami Assigné</th>
                             <th>Inscrits</th>
-                            <th>Durée</th>
-                            <th>Prolongation</th>
+                            <th>Durée (s)</th>
+                            <th>Prolong. 1 (s)</th>
+                            <th>Prolong. 2 (s)</th>
+                            <th>Prolong. 3 (s)</th>
+                            <th>Écart Poids (kg)</th>
                             <th>Petite Finale</th>
                             <th>Katas (T1 / T2)</th>
                             <th>Qualifiés</th>
@@ -1010,8 +1013,9 @@
                                 <td>
                                     @if (cat.Type == CompetitionType.Kumite)
                                     {
-                                        <input type="number" class="form-control form-control-sm text-center" style="width: 80px;"
-                                               @bind="cat.KumiteRegularDurationSeconds" />
+                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 80px;"
+                                               value="@cat.KumiteRegularDurationSeconds"
+                                               @onchange="(e) => HandleChangeKumiteRegularDuration(cat.Id, e)" />
                                     }
                                     else
                                     {
@@ -1021,8 +1025,46 @@
                                 <td>
                                     @if (cat.Type == CompetitionType.Kumite)
                                     {
-                                        <input type="number" class="form-control form-control-sm text-center" style="width: 80px;"
-                                               @bind="cat.KumiteExtensionDurationSeconds" />
+                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 75px;"
+                                               value="@cat.KumiteExtensionDurationSeconds"
+                                               @onchange="(e) => HandleChangeKumiteExtensionDuration(cat.Id, e)" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (cat.Type == CompetitionType.Kumite)
+                                    {
+                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 75px;"
+                                               value="@cat.KumiteExtension2DurationSeconds"
+                                               @onchange="(e) => HandleChangeKumiteExtension2Duration(cat.Id, e)" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (cat.Type == CompetitionType.Kumite)
+                                    {
+                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 75px;"
+                                               value="@cat.KumiteExtension3DurationSeconds"
+                                               @onchange="(e) => HandleChangeKumiteExtension3Duration(cat.Id, e)" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (cat.Type == CompetitionType.Kumite)
+                                    {
+                                        <input type="number" min="0" step="0.5" class="form-control form-control-sm text-center" style="width: 75px;"
+                                               value="@cat.WeightDifferenceThresholdKg.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                               @onchange="(e) => HandleChangeWeightDifferenceThreshold(cat.Id, e)"
+                                               title="Écart de poids (kg) permettant de désigner le gagnant entre la 2e et la 3e prolongation" />
                                     }
                                     else
                                     {
@@ -2014,6 +2056,92 @@
             ? "Petite finale activée pour cette catégorie !"
             : "Petite finale désactivée pour cette catégorie.";
         isError = false;
+    }
+
+    private void HandleChangeKumiteRegularDuration(int categoryId, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int seconds) && seconds >= 10)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, seconds, null);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteRegularDurationSeconds = seconds;
+            statusMessage = $"Durée réglementaire mise à jour à {seconds} s !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes).";
+            isError = true;
+        }
+    }
+
+    private void HandleChangeKumiteExtensionDuration(int categoryId, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int seconds) && seconds >= 10)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, seconds);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteExtensionDurationSeconds = seconds;
+            statusMessage = $"Durée de la 1ère prolongation mise à jour à {seconds} s !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes).";
+            isError = true;
+        }
+    }
+
+    private void HandleChangeKumiteExtension2Duration(int categoryId, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int seconds) && seconds >= 10)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, extension2DurationSeconds: seconds);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteExtension2DurationSeconds = seconds;
+            statusMessage = $"Durée de la 2ème prolongation mise à jour à {seconds} s !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes).";
+            isError = true;
+        }
+    }
+
+    private void HandleChangeKumiteExtension3Duration(int categoryId, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int seconds) && seconds >= 10)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, extension3DurationSeconds: seconds);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.KumiteExtension3DurationSeconds = seconds;
+            statusMessage = $"Durée de la 3ème prolongation mise à jour à {seconds} s !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir une durée valide (minimum 10 secondes).";
+            isError = true;
+        }
+    }
+
+    private void HandleChangeWeightDifferenceThreshold(int categoryId, ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString()?.Replace(',', '.');
+        if (double.TryParse(raw, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double kg) && kg >= 0)
+        {
+            TournamentService.SetCategoryKumiteDurations(categoryId, null, null, weightDifferenceThresholdKg: kg);
+            var cat = categories.FirstOrDefault(c => c.Id == categoryId);
+            if (cat != null) cat.WeightDifferenceThresholdKg = kg;
+            statusMessage = $"Seuil d'écart de poids mis à jour à {kg:0.#} kg !";
+            isError = false;
+        }
+        else
+        {
+            statusMessage = "Veuillez saisir un écart de poids valide (en kg, >= 0).";
+            isError = true;
+        }
     }
 
     private void HandleChangeKataQualifiersCount(int categoryId, ChangeEventArgs e)

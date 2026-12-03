@@ -58,7 +58,8 @@ public enum MatchWinnerReason
     Hantei,              // Décision des arbitres (drapeaux)
     GentenDisqualification, // Hansoku (fautes répétées / disqualification)
     Kiken,               // Abandon / Blessure / Forfait
-    Shikkaku             // Disqualification disciplinaire
+    Shikkaku,            // Disqualification disciplinaire
+    WeightDecision       // Décision au poids (écart >= seuil entre 2e et 3e prolongation)
 }
 
 public enum KataRound
