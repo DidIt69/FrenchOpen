@@ -218,6 +218,9 @@ public class AdminDrawAndTatamiTests
             service.SetTatamiCurrentMatch(tatami.Id, m1.Id);
             Assert.Equal(m1.Id, service.GetTatami(tatami.Id)!.CurrentKumiteMatchId);
 
+            // Passage immédiat pour ce test synchrone (délai d'affichage à 0s)
+            service.SetScoreDisplayDelaySeconds(0);
+
             // Déclarer un vainqueur sur m1
             service.DeclareWinner(m1.Id, CornerColor.Aka, MatchWinnerReason.Ippon);
 
@@ -261,6 +264,9 @@ public class AdminDrawAndTatamiTests
 
                 service.SetTatamiCurrentKata(tatami.Id, p1.Id);
                 Assert.Equal(p1.Id, service.GetTatami(tatami.Id)!.CurrentKataPerformanceId);
+
+                // Passage immédiat pour ce test synchrone (délai d'affichage à 0s)
+                service.SetScoreDisplayDelaySeconds(0);
 
                 // Soumettre les 5 notes (de 55 à 100)
                 service.SubmitKataScores(p1.Id, new List<double> { 75, 78, 76, 80, 74 });

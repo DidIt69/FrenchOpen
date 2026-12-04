@@ -392,6 +392,7 @@ public class MultiDayAndTatamiTests
         var updatedTatami = service.GetTatami(tatami.Id)!;
         Assert.Equal(CompetitionType.Kata, updatedTatami.CurrentDiscipline);
 
+        service.SetScoreDisplayDelaySeconds(0);
         var tatamiPerfs = service.GetKataPerformances().Where(p => p.TatamiId == updatedTatami.Id).ToList();
         Assert.NotEmpty(tatamiPerfs);
         foreach (var p in tatamiPerfs)
