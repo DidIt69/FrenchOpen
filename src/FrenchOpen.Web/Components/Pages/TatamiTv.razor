@@ -16,21 +16,46 @@
     }
     else
     {
+        string? headerOrderLabel = null;
+        if (!tatami.IsPaused)
+        {
+            bool isKumiteMode = tatami.CurrentDiscipline == CompetitionType.Kumite
+                || (TournamentService.IsKataCompetitionFinished(tatamiId: TatamiId) && tatami.AssignedKumiteMatches.Count > 0);
+            if (isKumiteMode && TournamentService.IsKataCompetitionFinished(tatamiId: TatamiId))
+            {
+                var headerMatch = tatami.CurrentKumiteMatch ?? tatami.AssignedKumiteMatches.FirstOrDefault(m => m.Status != MatchStatus.Finished);
+                if (headerMatch != null)
+                {
+                    headerOrderLabel = $"Match #{headerMatch.MatchNumber}";
+                }
+            }
+            else if (!isKumiteMode && tatami.CurrentKataPerformance != null)
+            {
+                headerOrderLabel = $"Kata #{tatami.CurrentKataPerformance.PerformanceOrder}";
+            }
+        }
+
         <!-- Header TV -->
-        <header 
-            class="tv-header position-relative d-flex justify-content-center align-items-center px-4 py-2"
-        >
-            <div class="d-flex align-items-center gap-3">
+        <header class="tv-header px-3 px-md-4 py-2">
+            <div class="tv-header-left">
+                @if (!string.IsNullOrEmpty(headerOrderLabel))
+                {
+                    <span class="fw-bold text-warning tv-match-number">@headerOrderLabel</span>
+                }
+            </div>
+            <div class="tv-header-center d-flex align-items-center justify-content-center">
                 <span class="badge bg-warning text-dark px-3 py-2 fw-bold tv-tatami-badge">
                     TATAMI @tatami.Number
                 </span>
             </div>
-            @if (screenWidth > 0 && screenHeight > 0)
-            {
-                <span class="position-absolute end-0 me-3 badge bg-dark border border-secondary text-white-50 font-monospace fs-6">
-                    [@(screenWidth)*@(screenHeight)]
-                </span>
-            }
+            <div class="tv-header-right d-flex justify-content-end">
+                @if (screenWidth > 0 && screenHeight > 0)
+                {
+                    <span class="badge bg-dark border border-secondary text-white-50 font-monospace fs-6">
+                        [@(screenWidth)*@(screenHeight)]
+                    </span>
+                }
+            </div>
         </header>
 
         <!-- Main Content -->
@@ -160,9 +185,6 @@
                     <!-- Match Details Bar -->
                     <div class="match-info-bar px-3">
                         <div class="d-flex flex-column align-items-center text-center gap-1">
-                            <div class="fw-bold text-warning tv-match-number">
-                                Match #@match.MatchNumber
-                            </div>
                             <div class="fw-bold text-white tv-match-category">
                                 @Lang[match.Category?.Name]
                             </div>
@@ -277,10 +299,6 @@
                 <!-- Match Details Bar -->
                 <div class="match-info-bar px-3">
                     <div class="d-flex flex-column align-items-center text-center gap-1">
-                        <div class="fw-bold text-warning tv-match-number">
-                            Kata #@kata.PerformanceOrder
-                        </div>
-
                         <div class="fw-bold text-white tv-match-category">
                             @Lang[kata.Category?.Name]
                         </div>
@@ -567,6 +585,10 @@
     .tv-header {
         background: #0d121d;
         border-bottom: 2px solid #283347;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 0.75rem;
     }
 
     .match-info-bar {
@@ -764,45 +786,45 @@
 
     /* Default / Full HD (1601px - 2559px) */
     .tv-tatami-badge {
-        font-size: 5rem;
+        font-size: 5.5rem;
         line-height: 1.1;
     }
 
     .tv-match-number,
     .tv-match-category {
-        font-size: 4rem;
-        line-height: 1.15;
-    }
-
-    .tv-match-round {
-        font-size: 3rem;
-        line-height: 1.15;
-    }
-
-    .timer-digits {
-        font-size: 15rem;
-    }
-
-    .tv-vs-label {
-        font-size: 50px;
-        font-weight: bold;
-    }
-
-    .tv-kata-name {
         font-size: 4.5rem;
         line-height: 1.15;
     }
 
+    .tv-match-round {
+        font-size: 3.5rem;
+        line-height: 1.15;
+    }
+
+    .timer-digits {
+        font-size: 17rem;
+    }
+
+    .tv-vs-label {
+        font-size: 54px;
+        font-weight: bold;
+    }
+
+    .tv-kata-name {
+        font-size: 5.2rem;
+        line-height: 1.15;
+    }
+
     .tv-kata-fighter-name {
-        font-size: 4rem;
+        font-size: 4.6rem;
     }
 
     .tv-kata-fighter-club {
-        font-size: 2rem;
+        font-size: 2.3rem;
     }
 
     .tv-kata-fighter-grade {
-        font-size: 1.25rem;
+        font-size: 1.5rem;
     }
 
     @@keyframes pulse {
@@ -814,20 +836,20 @@
     /* 4K / UHD (>= 2560px) */
     @@media (min-width: 2560px) {
         .tv-tatami-badge {
-            font-size: clamp(4.8rem, 6vh, 6rem);
+            font-size: clamp(5.2rem, 6.5vh, 6.8rem);
         }
 
         .tv-match-number,
         .tv-match-category {
-            font-size: clamp(4rem, 4.8vh, 5rem);
+            font-size: clamp(4.4rem, 5.4vh, 5.8rem);
         }
 
         .tv-match-round {
-            font-size: clamp(3rem, 3.6vh, 3.8rem);
+            font-size: clamp(3.4rem, 4.2vh, 4.4rem);
         }
 
         .timer-digits {
-            font-size: clamp(15rem, 20vh, 19rem);
+            font-size: clamp(16.5rem, 22vh, 21rem);
         }
 
         .corners-grid-vs {
@@ -837,35 +859,35 @@
         }
 
         .tv-vs-label {
-            font-size: 4.5rem;
+            font-size: 5rem;
         }
 
         .fighter-name {
-            font-size: clamp(3.4rem, 4.5vh, 4.2rem);
+            font-size: clamp(3.8rem, 5vh, 4.8rem);
         }
 
         .fighter-details {
-            font-size: clamp(1.7rem, 2.2vh, 2.1rem);
+            font-size: clamp(1.9rem, 2.5vh, 2.4rem);
         }
 
         .score-value {
-            font-size: clamp(8rem, 11vh, 10rem);
+            font-size: clamp(9rem, 12vh, 11rem);
         }
 
         .penalty-dots {
-            font-size: clamp(3.5rem, 4.5vh, 4.5rem);
+            font-size: clamp(3.8rem, 5vh, 5rem);
         }
 
         .tv-kata-name {
-            font-size: clamp(4.4rem, 5.2vh, 5.5rem);
+            font-size: clamp(5rem, 6vh, 6.5rem);
         }
 
         .tv-kata-fighter-name {
-            font-size: clamp(4rem, 4.6vh, 4.8rem);
+            font-size: clamp(4.5rem, 5.2vh, 5.5rem);
         }
 
         .tv-kata-fighter-club {
-            font-size: clamp(2rem, 2.4vh, 2.4rem);
+            font-size: clamp(2.2rem, 2.7vh, 2.8rem);
         }
 
         .judges-grid-container {
@@ -874,16 +896,16 @@
         }
 
         .judge-score-box {
-            min-width: 210px;
+            min-width: 220px;
             padding: 16px 28px;
         }
 
         .judge-num {
-            font-size: clamp(1.6rem, 2vh, 2rem);
+            font-size: clamp(1.8rem, 2.3vh, 2.3rem);
         }
 
         .judge-val {
-            font-size: clamp(3.6rem, 4.6vh, 4.4rem);
+            font-size: clamp(4rem, 5vh, 5rem);
         }
 
         .final-score-container {
@@ -894,20 +916,20 @@
     /* HD / Laptop 720p (1280px - 1600px) */
     @@media (max-width: 1600.98px) {
         .tv-tatami-badge {
-            font-size: 3.2rem;
+            font-size: 3.6rem;
         }
 
         .tv-match-number,
         .tv-match-category {
-            font-size: 2.6rem;
+            font-size: 3rem;
         }
 
         .tv-match-round {
-            font-size: 2rem;
+            font-size: 2.3rem;
         }
 
         .timer-digits {
-            font-size: 9.5rem;
+            font-size: 11rem;
         }
 
         .corners-grid-vs {
@@ -917,7 +939,7 @@
         }
 
         .tv-vs-label {
-            font-size: 2.2rem;
+            font-size: 2.5rem;
         }
 
         .corner-box {
@@ -925,64 +947,64 @@
         }
 
         .fighter-name {
-            font-size: 2.2rem;
+            font-size: 2.6rem;
         }
 
         .fighter-details {
-            font-size: 1.2rem;
+            font-size: 1.4rem;
         }
 
         .score-value {
-            font-size: 5.5rem;
+            font-size: 6.5rem;
         }
 
         .penalty-dots {
-            font-size: 2.4rem;
-        }
-
-        .tv-kata-name {
-            font-size: 3.2rem;
-        }
-
-        .tv-kata-fighter-name {
             font-size: 2.8rem;
         }
 
+        .tv-kata-name {
+            font-size: 3.8rem;
+        }
+
+        .tv-kata-fighter-name {
+            font-size: 3.3rem;
+        }
+
         .tv-kata-fighter-club {
-            font-size: 1.5rem;
+            font-size: 1.75rem;
         }
 
         .judge-score-box {
-            min-width: 120px;
-            padding: 12px 18px;
+            min-width: 130px;
+            padding: 12px 20px;
         }
 
         .judge-num {
-            font-size: 1.2rem;
+            font-size: 1.4rem;
         }
 
         .judge-val {
-            font-size: 2.5rem;
+            font-size: 3rem;
         }
     }
 
     /* Tablet / Small screen (768px - 1279px) */
     @@media (max-width: 1279.98px) {
         .tv-tatami-badge {
-            font-size: 2.2rem;
+            font-size: 2.6rem;
         }
 
         .tv-match-number,
         .tv-match-category {
-            font-size: 1.8rem;
+            font-size: 2.1rem;
         }
 
         .tv-match-round {
-            font-size: 1.4rem;
+            font-size: 1.6rem;
         }
 
         .timer-digits {
-            font-size: 6.5rem;
+            font-size: 7.5rem;
         }
 
         .corners-grid-vs {
@@ -992,7 +1014,7 @@
         }
 
         .tv-vs-label {
-            font-size: 1.6rem;
+            font-size: 1.8rem;
         }
 
         .corner-box {
@@ -1000,64 +1022,64 @@
         }
 
         .fighter-name {
-            font-size: 1.6rem;
+            font-size: 1.9rem;
         }
 
         .fighter-details {
-            font-size: 1rem;
+            font-size: 1.15rem;
         }
 
         .score-value {
-            font-size: 4rem;
+            font-size: 4.8rem;
         }
 
         .penalty-dots {
-            font-size: 1.8rem;
+            font-size: 2.1rem;
         }
 
         .tv-kata-name {
-            font-size: 2.4rem;
+            font-size: 2.8rem;
         }
 
         .tv-kata-fighter-name {
-            font-size: 2rem;
+            font-size: 2.4rem;
         }
 
         .tv-kata-fighter-club {
-            font-size: 1.2rem;
+            font-size: 1.4rem;
         }
 
         .judge-score-box {
-            min-width: 95px;
-            padding: 10px 12px;
+            min-width: 100px;
+            padding: 10px 14px;
         }
 
         .judge-num {
-            font-size: 1rem;
+            font-size: 1.15rem;
         }
 
         .judge-val {
-            font-size: 2rem;
+            font-size: 2.4rem;
         }
     }
 
     /* Mobile (up to 767px) */
     @@media (max-width: 767.98px) {
         .tv-tatami-badge {
-            font-size: 1.4rem;
+            font-size: 1.6rem;
         }
 
         .tv-match-number,
         .tv-match-category {
-            font-size: 1.3rem;
+            font-size: 1.5rem;
         }
 
         .tv-match-round {
-            font-size: 1rem;
+            font-size: 1.15rem;
         }
 
         .timer-digits {
-            font-size: 4rem;
+            font-size: 4.8rem;
         }
 
         .corners-grid,
@@ -1068,7 +1090,7 @@
         }
 
         .tv-vs-label {
-            font-size: 1.25rem;
+            font-size: 1.35rem;
             padding: 2px 0;
         }
 
@@ -1077,19 +1099,19 @@
         }
 
         .fighter-name {
-            font-size: 1.35rem;
+            font-size: 1.55rem;
         }
 
         .fighter-details {
-            font-size: 0.9rem;
+            font-size: 1rem;
         }
 
         .score-value {
-            font-size: 3.2rem;
+            font-size: 3.8rem;
         }
 
         .penalty-dots {
-            font-size: 1.5rem;
+            font-size: 1.7rem;
         }
 
         .match-info-bar {
@@ -1099,15 +1121,15 @@
         }
 
         .tv-kata-name {
-            font-size: 1.8rem;
+            font-size: 2.1rem;
         }
 
         .tv-kata-fighter-name {
-            font-size: 1.5rem;
+            font-size: 1.75rem;
         }
 
         .tv-kata-fighter-club {
-            font-size: 1rem;
+            font-size: 1.1rem;
         }
 
         .judges-grid-container .d-flex {
@@ -1116,12 +1138,12 @@
         }
 
         .judge-score-box {
-            min-width: 55px;
+            min-width: 60px;
             padding: 8px 10px;
         }
 
         .judge-val {
-            font-size: 1.8rem;
+            font-size: 2.1rem;
         }
     }
 </style>
