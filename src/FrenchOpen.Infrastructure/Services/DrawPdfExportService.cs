@@ -142,7 +142,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                         {
                             if (category.Type == CompetitionType.Kumite)
                             {
-                                RenderKumiteBracket(content, pageMatches, pageBronze);
+                                RenderKumiteBracket(content, pageMatches, pageBronze, catMatches);
                             }
                             else
                             {
@@ -227,7 +227,11 @@ public class DrawPdfExportService : IDrawPdfExportService
         return pages;
     }
 
-    private static void RenderKumiteBracket(IContainer container, List<KumiteMatch> mainMatches, KumiteMatch? bronzeMatch)
+    private static void RenderKumiteBracket(
+        IContainer container,
+        List<KumiteMatch> mainMatches,
+        KumiteMatch? bronzeMatch,
+        List<KumiteMatch> allCategoryMatches)
     {
         if (mainMatches.Count == 0)
         {
@@ -284,7 +288,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                             {
                                 foreach (var m in roundMatches)
                                 {
-                                    finalCol.Item().Element(box => RenderMatchCard(box, m, fontSize));
+                                    finalCol.Item().Element(box => RenderMatchCard(box, m, fontSize, allCategoryMatches));
                                 }
                             });
 
@@ -303,7 +307,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                                     .Bold()
                                     .FontColor(Colors.White);
 
-                                bronzeCol.Item().Element(box => RenderMatchCard(box, bronzeMatch, fontSize));
+                                bronzeCol.Item().Element(box => RenderMatchCard(box, bronzeMatch, fontSize, allCategoryMatches));
                             });
                         });
                     }
@@ -313,7 +317,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                         {
                             foreach (var m in roundMatches)
                             {
-                                slotsCol.Item().Height(slotHeight).AlignMiddle().Element(box => RenderMatchCard(box, m, fontSize));
+                                slotsCol.Item().Height(slotHeight).AlignMiddle().Element(box => RenderMatchCard(box, m, fontSize, allCategoryMatches));
                             }
                         });
                     }
@@ -322,13 +326,16 @@ public class DrawPdfExportService : IDrawPdfExportService
         });
     }
 
-    private static void RenderMatchCard(IContainer container, KumiteMatch m, float fontSize)
+    private static void RenderMatchCard(IContainer container, KumiteMatch m, float fontSize, List<KumiteMatch> allCategoryMatches)
     {
         bool isBye = m.IsFirstRoundBye;
         float rowHeight = fontSize < 8f ? 20f : 23f;
         string matchHeader = isBye
-            ? "Exempt (1er tour)"
+            ? string.Empty
             : (m.MatchNumber > 0 ? $"#{m.MatchNumber}" : "Match");
+
+        string akaText = FormatCompetitorSlot(m, CornerColor.Aka, m.AkaCompetitor, m.AkaDisplayName, allCategoryMatches);
+        string shiroText = FormatCompetitorSlot(m, CornerColor.Shiro, m.ShiroCompetitor, m.ShiroDisplayName, allCategoryMatches);
 
         container.Column(outer =>
         {
@@ -378,10 +385,10 @@ public class DrawPdfExportService : IDrawPdfExportService
                             }
                             r.RelativeItem().AlignMiddle().PaddingHorizontal(4).Column(c =>
                             {
-                                var t = c.Item().Text(FormatCompetitorName(m.AkaCompetitor, m.AkaDisplayName))
+                                var t = c.Item().Text(akaText)
                                     .FontSize(fontSize)
-                                    .FontColor(akaWon ? Colors.Red.Darken3 : Colors.Grey.Darken4);
-                                if (akaWon || !isBye) t.Bold();
+                                    .FontColor(akaWon ? Colors.Red.Darken3 : (m.AkaCompetitor == null ? Colors.Grey.Medium : Colors.Grey.Darken4));
+                                if (akaWon || (m.AkaCompetitor != null && !isBye)) t.Bold();
 
                                 if (m.AkaCompetitor != null && !string.IsNullOrWhiteSpace(m.AkaCompetitor.Club))
                                 {
@@ -413,7 +420,7 @@ public class DrawPdfExportService : IDrawPdfExportService
                             }
                             r.RelativeItem().AlignMiddle().PaddingHorizontal(4).Column(c =>
                             {
-                                var t = c.Item().Text(FormatCompetitorName(m.ShiroCompetitor, m.ShiroDisplayName))
+                                var t = c.Item().Text(shiroText)
                                     .FontSize(fontSize)
                                     .FontColor(shiroWon ? Colors.Blue.Darken3 : (m.ShiroCompetitor == null ? Colors.Grey.Medium : Colors.Grey.Darken4));
                                 if (shiroWon) t.Bold();
@@ -441,15 +448,37 @@ public class DrawPdfExportService : IDrawPdfExportService
         </svg>
         """;
 
-    private static string FormatCompetitorName(Competitor? comp, string fallbackDisplay)
+    private static string FormatCompetitorSlot(
+        KumiteMatch match,
+        CornerColor corner,
+        Competitor? comp,
+        string fallbackDisplay,
+        List<KumiteMatch> allCategoryMatches)
     {
-        if (comp == null)
+        if (comp != null)
         {
-            return fallbackDisplay;
+            string bib = comp.BibNumber.HasValue ? $"({comp.BibNumber.Value}) " : "";
+            return $"{bib}{comp.FullName}";
         }
 
-        string bib = comp.BibNumber.HasValue ? $"({comp.BibNumber.Value}) " : "";
-        return $"{bib}{comp.FullName}";
+        if (match.IsFirstRoundBye)
+        {
+            return string.Empty;
+        }
+
+        // Chercher le combat précédent qui alimente ce coin
+        KumiteMatch? prevMatch = match.IsBronzeMatch
+            ? allCategoryMatches.FirstOrDefault(x =>
+                (x.BronzeMatchId == match.Id || x.BronzeMatch == match) && x.BronzeMatchCorner == corner)
+            : allCategoryMatches.FirstOrDefault(x =>
+                (x.NextMatchId == match.Id || x.NextMatch == match) && x.NextMatchCorner == corner);
+
+        if (prevMatch != null && prevMatch.MatchNumber > 0)
+        {
+            return $"(Vainqueur du combat #{prevMatch.MatchNumber})";
+        }
+
+        return string.Empty;
     }
 
     private static void RenderKataSchedule(IContainer container, Category category, List<KataPerformance> catKatas)
