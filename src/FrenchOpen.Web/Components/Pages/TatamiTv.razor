@@ -373,9 +373,11 @@
                     <!-- Final Score Badge -->
                     @if (kata.FinalScore > 0)
                     {
-                        <div class="final-score-container mt-4">
-                            <span class="fs-3 text-secondary text-uppercase fw-bold me-3">@Lang["FinalScore"]</span>
-                            <span class="display-2 fw-black text-warning">@kata.FinalScore.ToString("0")</span>
+                        <div class="final-score-container mt-3 d-flex justify-content-center">
+                            <div class="tv-final-score-box d-inline-flex align-items-center gap-3">
+                                <span class="tv-final-score-label text-uppercase fw-bold">@Lang["FinalScore"]</span>
+                                <span class="tv-final-score-value fw-black text-warning">@kata.FinalScore.ToString("0")</span>
+                            </div>
                         </div>
                     }
                 </div>
@@ -1144,6 +1146,115 @@
 
         .judge-val {
             font-size: 2.1rem;
+        }
+    }
+
+    .tv-final-score-box {
+        background: rgba(255, 193, 7, 0.14);
+        border: 2px solid #ffc107;
+        border-radius: 14px;
+        padding: 8px 28px;
+        box-shadow: 0 0 24px rgba(255, 193, 7, 0.28);
+    }
+
+    .tv-final-score-label {
+        font-size: 1.6rem;
+        color: #f8f9fa;
+        letter-spacing: 1px;
+    }
+
+    .tv-final-score-value {
+        font-size: 4rem;
+        line-height: 1;
+        text-shadow: 0 0 18px rgba(255, 193, 7, 0.45);
+    }
+
+    /* Short landscape viewports (e.g. 960x540) */
+    @@media (max-height: 680px) {
+        .tv-header {
+            padding-top: 0.25rem !important;
+            padding-bottom: 0.25rem !important;
+        }
+
+        .tv-tatami-badge {
+            font-size: 1.6rem;
+            padding: 0.25rem 0.75rem !important;
+        }
+
+        .tv-match-number,
+        .tv-match-category {
+            font-size: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .tv-match-round {
+            font-size: 1.15rem;
+            line-height: 1.1;
+        }
+
+        .timer-digits {
+            font-size: 5.2rem;
+        }
+
+        .kata-details-card {
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+
+        .tv-kata-name {
+            font-size: 1.9rem;
+            margin-bottom: 0.2rem !important;
+        }
+
+        .tv-kata-fighter-name {
+            font-size: 1.7rem;
+            margin: 2px 0 !important;
+        }
+
+        .tv-kata-fighter-club {
+            font-size: 1.05rem;
+        }
+
+        .tv-kata-fighter-grade {
+            font-size: 0.85rem;
+        }
+
+        .judges-grid-container {
+            margin-top: 0.4rem !important;
+            margin-bottom: 0.4rem !important;
+        }
+
+        .tv-judges-row {
+            gap: 0.65rem !important;
+        }
+
+        .judge-score-box {
+            min-width: 90px;
+            padding: 6px 12px;
+        }
+
+        .judge-num {
+            font-size: 0.9rem;
+        }
+
+        .judge-val {
+            font-size: 1.9rem;
+        }
+
+        .final-score-container {
+            margin-top: 0.4rem !important;
+        }
+
+        .tv-final-score-box {
+            padding: 5px 20px;
+        }
+
+        .tv-final-score-label {
+            font-size: 1.2rem;
+        }
+
+        .tv-final-score-value {
+            font-size: 2.6rem;
         }
     }
 </style>
