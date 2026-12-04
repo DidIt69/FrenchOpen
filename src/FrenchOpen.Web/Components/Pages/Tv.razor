@@ -418,7 +418,7 @@
 
     private int screenWidth;
     private int screenHeight;
-    private DotNetObjectReference<TatamiTv>? _dotNetRef;
+    private DotNetObjectReference<Tv>? _dotNetRef;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -428,19 +428,19 @@
             try
             {
                 await JS.InvokeVoidAsync("eval", """
-                    window.__initTatamiTvResize = function(dotNetRef) {
+                    window.__initTvResize = function(dotNetRef) {
                         function sendSize() {
                             dotNetRef.invokeMethodAsync('UpdateScreenSize', window.innerWidth, window.innerHeight);
                         }
-                        if (window.__tatamiTvResizeHandler) {
-                            window.removeEventListener('resize', window.__tatamiTvResizeHandler);
+                        if (window.__tvResizeHandler) {
+                            window.removeEventListener('resize', window.__tvResizeHandler);
                         }
-                        window.__tatamiTvResizeHandler = sendSize;
+                        window.__tvResizeHandler = sendSize;
                         window.addEventListener('resize', sendSize);
                         sendSize();
                     };
                     """);
-                await JS.InvokeVoidAsync("__initTatamiTvResize", _dotNetRef);
+                await JS.InvokeVoidAsync("__initTvResize", _dotNetRef);
             }
             catch { }
         }

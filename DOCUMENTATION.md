@@ -98,8 +98,8 @@ Open-De-France/
 │       │   └── Pages/
 │       │       ├── Home.razor           # Direct public multi-tatamis et prochains matchs
 │       │       ├── Brackets.razor       # Arbres éliminatoires et tableaux de bord Katas
-│       │       ├── TatamiTv.razor       # Écran TV haute visibilité pour chaque tatami
-│       │       ├── TatamiController.razor # Table de marque & pupitre de contrôle
+│       │       ├── Tv.razor             # Écran TV haute visibilité pour chaque tatami
+│       │       ├── ScoringTable.razor     # Table de marque & pupitre de contrôle
 │       │       └── Admin.razor          # Import Excel, paramétrage des catégories et tirages
 │       ├── wwwroot/
 │       │   └── js/tournament-audio.js   # Synthétiseur de Gong & Buzzer Web Audio API
