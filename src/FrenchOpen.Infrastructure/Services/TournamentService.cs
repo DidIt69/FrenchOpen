@@ -575,7 +575,8 @@ public class TournamentService : ITournamentService, IHostedService
                     {
                         var matchesInThisRound = dayMatches
                             .Where(m => m.RoundFromFinal == r)
-                            .OrderBy(m => GetCategoryOrderIndex(m.CategoryId))
+                            .OrderBy(m => m.IsBronzeMatch ? 0 : 1)
+                            .ThenBy(m => GetCategoryOrderIndex(m.CategoryId))
                             .ThenBy(m => m.Id)
                             .ToList();
 
