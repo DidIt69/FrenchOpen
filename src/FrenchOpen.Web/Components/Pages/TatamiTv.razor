@@ -94,47 +94,43 @@
                     }
                     else if (!string.IsNullOrEmpty(ad.ImageUrl))
                     {
-                        <img 
-                            src="@ad.ImageUrl" 
-                            alt="@ad.Title"
-                            style="max-width: 70%; max-height: 45vh; object-fit: contain; margin-bottom: 24px; border-radius: 12px;" 
-                        />
+                        <img src="@ad.ImageUrl"
+                             alt="@ad.Title"
+                             style="max-width: 70%; max-height: 45vh; object-fit: contain; margin-bottom: 24px; border-radius: 12px;" />
                     }
 
                     @if (!string.IsNullOrEmpty(ad.LogoUrl))
                     {
-                        <img 
-                            src="@ad.LogoUrl" 
-                            alt="logo"
-                            style="max-height: 80px; object-fit: contain; margin-bottom: 16px;" 
-                        />
+                        <img src="@ad.LogoUrl"
+                             alt="logo"
+                             style="max-height: 80px; object-fit: contain; margin-bottom: 16px;" />
                     }
-                    
+
                     <h1 class="display-3 fw-bold text-white mb-2">@ad.Title</h1>
-                    
+
                     @if (!string.IsNullOrEmpty(ad.Subtitle))
                     {
                         <h3 class="text-warning mb-3">@ad.Subtitle</h3>
                     }
-                    
+
                     @if (!string.IsNullOrEmpty(ad.Description))
                     {
                         <p class="fs-4 text-light mb-4" style="max-width: 700px;">@ad.Description</p>
                     }
-                    
+
                     @if (!string.IsNullOrEmpty(ad.WebsiteUrl))
                     {
                         <div class="badge bg-warning text-dark fs-5 px-4 py-2 mb-4">🌐 @ad.WebsiteUrl</div>
                     }
-                    
+
                     <!-- Indicateurs de slides -->
                     <div class="d-flex gap-2 mt-3">
                         @for (int i = 0; i < ads.Count; i++)
                         {
                             int idx = i;
                             <span style="width: 12px; height: 12px; border-radius: 50%; display: inline-block;
-                                         background: @(idx == currentAdIndex % ads.Count ? "#ffd700" : "rgba(255,255,255,0.3)");
-                                         transition: background 0.4s;">
+                                background: @(idx == currentAdIndex % ads.Count ? "#ffd700" : "rgba(255,255,255,0.3)");
+                                transition: background 0.4s;">
                             </span>
                         }
                     </div>
@@ -186,7 +182,7 @@
                     <div class="match-info-bar px-3">
                         <div class="d-flex flex-column align-items-center text-center gap-1">
                             <div class="fw-bold text-white tv-match-category">
-                                @Lang[match.Category?.Name]
+                                @(!(String.IsNullOrEmpty(match.Category?.Name)) ? Lang[match.Category.Name] : String.Empty)
                             </div>
                             <div class="text-uppercase tv-match-round">
                                 @Lang[match.RoundName]
@@ -213,10 +209,8 @@
                     <!-- Two Corners: AKA (Red) vs SHIRO (White) -->
                     <div class="corners-grid-vs">
                         <!-- AKA Corner -->
-                        <div 
-                            class="align-content-center corner-box aka-corner @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner-glow" : "")"
-                            style="display:block !important;"
-                        >
+                        <div class="align-content-center corner-box aka-corner @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner-glow" : "")"
+                             style="display:block !important;">
                             <div class="fighter-name d-flex justify-content-center align-items-center text-center">
                                 @if (match.AkaCompetitor?.BibNumber.HasValue == true)
                                 {
@@ -225,13 +219,11 @@
                                 @(match.AkaCompetitor?.FullName ?? "En attente...")
                             </div>
                             <div class="fighter-details d-flex align-items-center justify-content-center text-center">
-                                <img 
-                                    src="@match.AkaCompetitor?.FlagImageUrl"
-                                    alt="@match.AkaCompetitor.Country"
-                                    title="@match.AkaCompetitor.Country"
-                                    class="border rounded-1 me-1 flex-shrink-0"
-                                    style="width: 34px; height: 20px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                />
+                                <img src="@match.AkaCompetitor?.FlagImageUrl"
+                                     alt="@match.AkaCompetitor.Country"
+                                     title="@match.AkaCompetitor.Country"
+                                     class="border rounded-1 me-1 flex-shrink-0"
+                                     style="width: 34px; height: 20px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
                                 @(match.AkaCompetitor != null ? $"{match.AkaCompetitor.Club}" : "")
                             </div>
                             <div class="fighter-details text-center">
@@ -249,10 +241,8 @@
                         </div>
 
                         <!-- SHIRO Corner -->
-                        <div 
-                            class="align-content-center corner-box shiro-corner @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner-glow" : "")"
-                            style="display:block !important;"
-                        >
+                        <div class="align-content-center corner-box shiro-corner @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner-glow" : "")"
+                             style="display:block !important;">
                             <div class="fighter-name d-flex justify-content-center align-items-center text-center">
                                 @if (match.ShiroCompetitor?.BibNumber.HasValue == true)
                                 {
@@ -261,13 +251,11 @@
                                 @(match.ShiroCompetitor?.FullName ?? "En attente...")
                             </div>
                             <div class="fighter-details d-flex align-items-center justify-content-center text-center">
-                               <img 
-                                    src="@match.ShiroCompetitor?.FlagImageUrl"
-                                    alt="@match.ShiroCompetitor.Country"
-                                    title="@match.ShiroCompetitor.Country"
-                                    class="border rounded-1 me-1 flex-shrink-0"
-                                    style="width: 34px; height: 20px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                                />
+                                <img src="@match.ShiroCompetitor?.FlagImageUrl"
+                                     alt="@match.ShiroCompetitor.Country"
+                                     title="@match.ShiroCompetitor.Country"
+                                     class="border rounded-1 me-1 flex-shrink-0"
+                                     style="width: 34px; height: 20px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
                                 @(match.ShiroCompetitor != null ? $"{match.ShiroCompetitor.Club}" : "")
                             </div>
                             <div class="fighter-details text-center">
@@ -320,13 +308,11 @@
                         @kata.Competitor?.FullName
                     </div>
                     <div class="fighter-details d-flex align-items-center justify-content-center text-center tv-kata-fighter-club">
-                        <img 
-                            src="@kata.Competitor?.FlagImageUrl"
-                            alt="@kata.Competitor?.Country"
-                            title="@kata.Competitor?.Country"
-                            class="border rounded-1 me-1 flex-shrink-0"
-                            style="width: 46px; height: 35px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" 
-                        />
+                        <img src="@kata.Competitor?.FlagImageUrl"
+                             alt="@kata.Competitor?.Country"
+                             title="@kata.Competitor?.Country"
+                             class="border rounded-1 me-1 flex-shrink-0"
+                             style="width: 46px; height: 35px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
                         @(kata.Competitor != null ? $"{kata.Competitor.Club}" : "")
                     </div>
                     <div class="fighter-details text-center tv-kata-fighter-grade">
@@ -568,20 +554,27 @@
     }
 
     @@keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to   { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     .tatami-tv-container {
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
+        height: 100vh;
+        height: 100dvh;
         width: 100vw;
         background: radial-gradient(circle at 50% 30%, #151d30 0%, #080c14 100%);
         color: #fff;
         user-select: none;
-        overflow-y: auto;
-        overflow-x: hidden;
+        overflow: hidden;
     }
 
     .tv-header {
@@ -612,20 +605,20 @@
         text-shadow: 0 0 30px rgba(0, 255, 128, 0.4);
     }
 
-    .timer-digits.running {
-        color: #00ff88;
-    }
+        .timer-digits.running {
+            color: #00ff88;
+        }
 
-    .timer-digits.paused {
-        color: #ffbb00;
-        text-shadow: 0 0 30px rgba(255, 187, 0, 0.4);
-    }
+        .timer-digits.paused {
+            color: #ffbb00;
+            text-shadow: 0 0 30px rgba(255, 187, 0, 0.4);
+        }
 
-    .timer-digits.critical {
-        color: #ff3344;
-        text-shadow: 0 0 40px rgba(255, 51, 68, 0.8);
-        animation: pulse 1s infinite;
-    }
+        .timer-digits.critical {
+            color: #ff3344;
+            text-shadow: 0 0 40px rgba(255, 51, 68, 0.8);
+            animation: pulse 1s infinite;
+        }
 
     .corners-grid {
         display: grid;
@@ -695,11 +688,11 @@
         border: 2px solid rgba(255,255,255,0.2);
     }
 
-    .score-card.active {
-        background: #ffd700;
-        color: #000;
-        border-color: #fff;
-    }
+        .score-card.active {
+            background: #ffd700;
+            color: #000;
+            border-color: #fff;
+        }
 
     .score-label {
         display: block;
@@ -729,10 +722,10 @@
         border-radius: 8px;
     }
 
-    .penalty-tag.active {
-        background: #ff5500;
-        color: #fff;
-    }
+        .penalty-tag.active {
+            background: #ff5500;
+            color: #fff;
+        }
 
     .winner-stamp {
         position: absolute;
@@ -763,11 +756,11 @@
         text-align: center;
     }
 
-    .judge-score-box.dropped {
-        opacity: 0.4;
-        text-decoration: line-through;
-        border-color: #666;
-    }
+        .judge-score-box.dropped {
+            opacity: 0.4;
+            text-decoration: line-through;
+            border-color: #666;
+        }
 
     .judge-num {
         font-size: 1.5rem;
@@ -786,475 +779,189 @@
         text-decoration: none !important;
     }
 
-    /* Default / Full HD (1601px - 2559px) */
+    /* Fluid viewport-height scaling across all resolutions (100% height fill) */
     .tv-tatami-badge {
-        font-size: 5.5rem;
+        font-size: clamp(1.4rem, min(5.5vh, 5vw), 6.5rem);
         line-height: 1.1;
     }
 
-    .tv-match-number,
+    .tv-match-number {
+        font-size: clamp(1.2rem, min(4.2vh, 4vw), 5.5rem);
+        line-height: 1.15;
+    }
+
     .tv-match-category {
-        font-size: 4.5rem;
+        font-size: clamp(1.3rem, min(4.5vh, 4.2vw), 5.5rem);
         line-height: 1.15;
     }
 
     .tv-match-round {
-        font-size: 3.5rem;
+        font-size: clamp(1rem, min(3.2vh, 3vw), 4rem);
         line-height: 1.15;
     }
 
     .timer-digits {
-        font-size: 17rem;
+        font-size: clamp(3.8rem, min(20vh, 18vw), 21rem);
+    }
+
+    .corners-grid,
+    .corners-grid-vs {
+        flex: 1 1 0;
+        min-height: 0;
+        padding: clamp(8px, 1.5vh, 24px) clamp(10px, 2vw, 36px);
+        gap: clamp(10px, 1.6vw, 28px);
+    }
+
+    .corners-grid-vs {
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .corner-box {
+        height: 100%;
+        padding: clamp(10px, 1.8vh, 24px) clamp(12px, 2vw, 28px);
     }
 
     .tv-vs-label {
-        font-size: 54px;
+        font-size: clamp(1.3rem, min(4.5vh, 4vw), 5rem);
         font-weight: bold;
     }
 
+    .fighter-name {
+        font-size: clamp(1.4rem, min(4.5vh, 3.8vw), 4.8rem);
+    }
+
+    .fighter-details {
+        font-size: clamp(0.95rem, min(2.3vh, 2vw), 2.4rem);
+    }
+
+    .score-value {
+        font-size: clamp(3.2rem, min(11vh, 9vw), 11rem);
+    }
+
+    .penalty-dots {
+        font-size: clamp(1.4rem, min(4.2vh, 3.5vw), 5rem);
+    }
+
+    .kata-details-card {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        align-items: center;
+        padding: 1vh 2vw;
+        margin: 0 !important;
+    }
+
     .tv-kata-name {
-        font-size: 5.2rem;
+        font-size: clamp(1.8rem, min(5.5vh, 5.5vw), 6.5rem);
         line-height: 1.15;
+        margin-bottom: 0 !important;
     }
 
     .tv-kata-fighter-name {
-        font-size: 4.6rem;
+        font-size: clamp(1.6rem, min(5vh, 5vw), 5.5rem);
+        margin: 0 !important;
     }
 
     .tv-kata-fighter-club {
-        font-size: 2.3rem;
+        font-size: clamp(1rem, min(2.6vh, 2.6vw), 2.8rem);
     }
 
     .tv-kata-fighter-grade {
-        font-size: 1.5rem;
+        font-size: clamp(0.85rem, min(1.8vh, 1.8vw), 1.8rem);
     }
 
-    @@keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.03); }
-        100% { transform: scale(1); }
+    .judges-grid-container {
+        margin: 0.5vh 0 !important;
+        width: 100%;
     }
 
-    /* 4K / UHD (>= 2560px) */
-    @@media (min-width: 2560px) {
-        .tv-tatami-badge {
-            font-size: clamp(5.2rem, 6.5vh, 6.8rem);
-        }
-
-        .tv-match-number,
-        .tv-match-category {
-            font-size: clamp(4.4rem, 5.4vh, 5.8rem);
-        }
-
-        .tv-match-round {
-            font-size: clamp(3.4rem, 4.2vh, 4.4rem);
-        }
-
-        .timer-digits {
-            font-size: clamp(16.5rem, 22vh, 21rem);
-        }
-
-        .corners-grid-vs {
-            grid-template-columns: 1fr 90px 1fr;
-            gap: 28px;
-            padding: 20px 36px;
-        }
-
-        .tv-vs-label {
-            font-size: 5rem;
-        }
-
-        .fighter-name {
-            font-size: clamp(3.8rem, 5vh, 4.8rem);
-        }
-
-        .fighter-details {
-            font-size: clamp(1.9rem, 2.5vh, 2.4rem);
-        }
-
-        .score-value {
-            font-size: clamp(9rem, 12vh, 11rem);
-        }
-
-        .penalty-dots {
-            font-size: clamp(3.8rem, 5vh, 5rem);
-        }
-
-        .tv-kata-name {
-            font-size: clamp(5rem, 6vh, 6.5rem);
-        }
-
-        .tv-kata-fighter-name {
-            font-size: clamp(4.5rem, 5.2vh, 5.5rem);
-        }
-
-        .tv-kata-fighter-club {
-            font-size: clamp(2.2rem, 2.7vh, 2.8rem);
-        }
-
-        .judges-grid-container {
-            margin-top: 1.25rem !important;
-            margin-bottom: 1.25rem !important;
-        }
-
-        .judge-score-box {
-            min-width: 220px;
-            padding: 16px 28px;
-        }
-
-        .judge-num {
-            font-size: clamp(1.8rem, 2.3vh, 2.3rem);
-        }
-
-        .judge-val {
-            font-size: clamp(4rem, 5vh, 5rem);
-        }
-
-        .final-score-container {
-            margin-top: 1.25rem !important;
-        }
+    .tv-judges-row {
+        gap: clamp(8px, 1.6vw, 28px) !important;
     }
 
-    /* HD / Laptop 720p (1280px - 1600px) */
-    @@media (max-width: 1600.98px) {
-        .tv-tatami-badge {
-            font-size: 3.6rem;
-        }
-
-        .tv-match-number,
-        .tv-match-category {
-            font-size: 3rem;
-        }
-
-        .tv-match-round {
-            font-size: 2.3rem;
-        }
-
-        .timer-digits {
-            font-size: 11rem;
-        }
-
-        .corners-grid-vs {
-            grid-template-columns: 1fr 50px 1fr;
-            gap: 14px;
-            padding: 10px 18px;
-        }
-
-        .tv-vs-label {
-            font-size: 2.5rem;
-        }
-
-        .corner-box {
-            padding: 16px 20px;
-        }
-
-        .fighter-name {
-            font-size: 2.6rem;
-        }
-
-        .fighter-details {
-            font-size: 1.4rem;
-        }
-
-        .score-value {
-            font-size: 6.5rem;
-        }
-
-        .penalty-dots {
-            font-size: 2.8rem;
-        }
-
-        .tv-kata-name {
-            font-size: 3.8rem;
-        }
-
-        .tv-kata-fighter-name {
-            font-size: 3.3rem;
-        }
-
-        .tv-kata-fighter-club {
-            font-size: 1.75rem;
-        }
-
-        .judge-score-box {
-            min-width: 130px;
-            padding: 12px 20px;
-        }
-
-        .judge-num {
-            font-size: 1.4rem;
-        }
-
-        .judge-val {
-            font-size: 3rem;
-        }
+    .judge-score-box {
+        min-width: clamp(64px, 11vw, 230px);
+        padding: clamp(6px, 1.4vh, 22px) clamp(10px, 1.8vw, 32px);
     }
 
-    /* Tablet / Small screen (768px - 1279px) */
-    @@media (max-width: 1279.98px) {
-        .tv-tatami-badge {
-            font-size: 2.6rem;
-        }
-
-        .tv-match-number,
-        .tv-match-category {
-            font-size: 2.1rem;
-        }
-
-        .tv-match-round {
-            font-size: 1.6rem;
-        }
-
-        .timer-digits {
-            font-size: 7.5rem;
-        }
-
-        .corners-grid-vs {
-            grid-template-columns: 1fr 40px 1fr;
-            gap: 10px;
-            padding: 8px 12px;
-        }
-
-        .tv-vs-label {
-            font-size: 1.8rem;
-        }
-
-        .corner-box {
-            padding: 12px 14px;
-        }
-
-        .fighter-name {
-            font-size: 1.9rem;
-        }
-
-        .fighter-details {
-            font-size: 1.15rem;
-        }
-
-        .score-value {
-            font-size: 4.8rem;
-        }
-
-        .penalty-dots {
-            font-size: 2.1rem;
-        }
-
-        .tv-kata-name {
-            font-size: 2.8rem;
-        }
-
-        .tv-kata-fighter-name {
-            font-size: 2.4rem;
-        }
-
-        .tv-kata-fighter-club {
-            font-size: 1.4rem;
-        }
-
-        .judge-score-box {
-            min-width: 100px;
-            padding: 10px 14px;
-        }
-
-        .judge-num {
-            font-size: 1.15rem;
-        }
-
-        .judge-val {
-            font-size: 2.4rem;
-        }
+    .judge-num {
+        font-size: clamp(0.85rem, min(2vh, 2vw), 2.3rem);
     }
 
-    /* Mobile (up to 767px) */
-    @@media (max-width: 767.98px) {
-        .tv-tatami-badge {
-            font-size: 1.6rem;
-        }
+    .judge-val {
+        font-size: clamp(1.8rem, min(5vh, 4.5vw), 5rem);
+    }
 
-        .tv-match-number,
-        .tv-match-category {
-            font-size: 1.5rem;
-        }
+    .dropped-badge {
+        font-size: clamp(0.65rem, min(1.3vh, 1.3vw), 1.3rem);
+    }
 
-        .tv-match-round {
-            font-size: 1.15rem;
-        }
-
-        .timer-digits {
-            font-size: 4.8rem;
-        }
-
-        .corners-grid,
-        .corners-grid-vs {
-            grid-template-columns: 1fr;
-            padding: 10px;
-            gap: 10px;
-        }
-
-        .tv-vs-label {
-            font-size: 1.35rem;
-            padding: 2px 0;
-        }
-
-        .corner-box {
-            padding: 14px;
-        }
-
-        .fighter-name {
-            font-size: 1.55rem;
-        }
-
-        .fighter-details {
-            font-size: 1rem;
-        }
-
-        .score-value {
-            font-size: 3.8rem;
-        }
-
-        .penalty-dots {
-            font-size: 1.7rem;
-        }
-
-        .match-info-bar {
-            flex-direction: column;
-            gap: 6px;
-            text-align: center;
-        }
-
-        .tv-kata-name {
-            font-size: 2.1rem;
-        }
-
-        .tv-kata-fighter-name {
-            font-size: 1.75rem;
-        }
-
-        .tv-kata-fighter-club {
-            font-size: 1.1rem;
-        }
-
-        .judges-grid-container .d-flex {
-            flex-wrap: wrap;
-            gap: 8px !important;
-        }
-
-        .judge-score-box {
-            min-width: 60px;
-            padding: 8px 10px;
-        }
-
-        .judge-val {
-            font-size: 2.1rem;
-        }
+    .final-score-container {
+        margin-top: 0.5vh !important;
     }
 
     .tv-final-score-box {
         background: rgba(255, 193, 7, 0.14);
         border: 2px solid #ffc107;
         border-radius: 14px;
-        padding: 8px 28px;
+        padding: clamp(5px, 1vh, 16px) clamp(16px, 2.5vw, 40px);
         box-shadow: 0 0 24px rgba(255, 193, 7, 0.28);
     }
 
     .tv-final-score-label {
-        font-size: 1.6rem;
+        font-size: clamp(1.1rem, min(2.6vh, 2.5vw), 2.8rem);
         color: #f8f9fa;
         letter-spacing: 1px;
     }
 
     .tv-final-score-value {
-        font-size: 4rem;
+        font-size: clamp(2.2rem, min(5.8vh, 5vw), 6rem);
         line-height: 1;
         text-shadow: 0 0 18px rgba(255, 193, 7, 0.45);
     }
 
-    /* Short landscape viewports (e.g. 960x540) */
-    @@media (max-height: 680px) {
-        .tv-header {
-            padding-top: 0.25rem !important;
-            padding-bottom: 0.25rem !important;
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
         }
 
-        .tv-tatami-badge {
-            font-size: 1.6rem;
-            padding: 0.25rem 0.75rem !important;
+        50% {
+            transform: scale(1.03);
         }
 
-        .tv-match-number,
-        .tv-match-category {
-            font-size: 1.5rem;
-            line-height: 1.1;
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Mobile portrait (up to 767px) */
+    @@media (max-width: 767.98px) {
+        .tatami-tv-container {
+            height: auto;
+            min-height: 100vh;
+            overflow-y: auto;
         }
 
-        .tv-match-round {
-            font-size: 1.15rem;
-            line-height: 1.1;
+        .corners-grid,
+        .corners-grid-vs {
+            grid-template-columns: 1fr;
+            flex: 0 0 auto;
         }
 
-        .timer-digits {
-            font-size: 5.2rem;
+        .tv-vs-label {
+            padding: 2px 0;
         }
 
-        .kata-details-card {
-            margin-top: 0.25rem !important;
-            margin-bottom: 0.25rem !important;
+        .match-info-bar {
+            flex-direction: column;
+            gap: 4px;
+            text-align: center;
         }
 
-        .tv-kata-name {
-            font-size: 1.9rem;
-            margin-bottom: 0.2rem !important;
-        }
-
-        .tv-kata-fighter-name {
-            font-size: 1.7rem;
-            margin: 2px 0 !important;
-        }
-
-        .tv-kata-fighter-club {
-            font-size: 1.05rem;
-        }
-
-        .tv-kata-fighter-grade {
-            font-size: 0.85rem;
-        }
-
-        .judges-grid-container {
-            margin-top: 0.4rem !important;
-            margin-bottom: 0.4rem !important;
-        }
-
-        .tv-judges-row {
-            gap: 0.65rem !important;
-        }
-
-        .judge-score-box {
-            min-width: 90px;
-            padding: 6px 12px;
-        }
-
-        .judge-num {
-            font-size: 0.9rem;
-        }
-
-        .judge-val {
-            font-size: 1.9rem;
-        }
-
-        .final-score-container {
-            margin-top: 0.4rem !important;
-        }
-
-        .tv-final-score-box {
-            padding: 5px 20px;
-        }
-
-        .tv-final-score-label {
-            font-size: 1.2rem;
-        }
-
-        .tv-final-score-value {
-            font-size: 2.6rem;
+        .judges-grid-container .d-flex {
+            flex-wrap: wrap;
         }
     }
 </style>
