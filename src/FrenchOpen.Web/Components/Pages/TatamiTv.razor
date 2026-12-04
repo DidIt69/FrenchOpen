@@ -18,8 +18,7 @@
     {
         <!-- Header TV -->
         <header 
-            class="tv-header d-flex justify-content-between align-items-center px-4 py-2" 
-            style="justify-content:center !important;"
+            class="tv-header position-relative d-flex justify-content-center align-items-center px-4 py-2"
         >
             <div class="d-flex align-items-center gap-3">
                 <span 
@@ -29,6 +28,12 @@
                     TATAMI @tatami.Number
                 </span>
             </div>
+            @if (screenWidth > 0 && screenHeight > 0)
+            {
+                <span class="position-absolute end-0 me-3 badge bg-dark border border-secondary text-white-50 font-monospace fs-6">
+                    [@(screenWidth)*@(screenHeight)]
+                </span>
+            }
         </header>
 
         <!-- Main Content -->
@@ -421,6 +426,47 @@
         }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
     }
 
+    private int screenWidth;
+    private int screenHeight;
+    private DotNetObjectReference<TatamiTv>? _dotNetRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            try
+            {
+                await JS.InvokeVoidAsync("eval", """
+                    window.__initTatamiTvResize = function(dotNetRef) {
+                        function sendSize() {
+                            dotNetRef.invokeMethodAsync('UpdateScreenSize', window.innerWidth, window.innerHeight);
+                        }
+                        if (window.__tatamiTvResizeHandler) {
+                            window.removeEventListener('resize', window.__tatamiTvResizeHandler);
+                        }
+                        window.__tatamiTvResizeHandler = sendSize;
+                        window.addEventListener('resize', sendSize);
+                        sendSize();
+                    };
+                    """);
+                await JS.InvokeVoidAsync("__initTatamiTvResize", _dotNetRef);
+            }
+            catch { }
+        }
+    }
+
+    [JSInvokable]
+    public void UpdateScreenSize(int width, int height)
+    {
+        if (screenWidth != width || screenHeight != height)
+        {
+            screenWidth = width;
+            screenHeight = height;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
     private async void HandleLanguageChanged()
     {
         await InvokeAsync(StateHasChanged);
@@ -502,7 +548,8 @@
         TournamentService.OnTimerZero -= HandleTimerZero;
         Lang.OnLanguageChanged -= HandleLanguageChanged;
 
-       _adTimer?.Dispose();
+        _adTimer?.Dispose();
+        _dotNetRef?.Dispose();
     }
 }
 
