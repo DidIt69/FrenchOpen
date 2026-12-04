@@ -30,6 +30,7 @@ public class TournamentService : ITournamentService, IHostedService
     private List<Advertisement> _advertisements = new();
 
     private System.Threading.Timer? _clockTimer;
+    private readonly Dictionary<int, CancellationTokenSource> _pendingAdvanceTokens = new();
 
     public event Action? OnStateChanged;
     public event Action<int>? OnTatamiUpdated;
@@ -975,6 +976,34 @@ public class TournamentService : ITournamentService, IHostedService
         }
     }
 
+    public void SetScoreDisplayDelaySeconds(int seconds)
+    {
+        lock (_lock)
+        {
+            _tournament.ScoreDisplayDelaySeconds = Math.Clamp(seconds, 0, 60);
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<TournamentDbContext>();
+                var dbTournament = db.Tournaments.FirstOrDefault();
+                if (dbTournament != null)
+                {
+                    dbTournament.ScoreDisplayDelaySeconds = _tournament.ScoreDisplayDelaySeconds;
+                    db.SaveChanges();
+                }
+                else
+                {
+                    SaveAllToDatabase();
+                }
+            }
+            catch
+            {
+                SaveAllToDatabase();
+            }
+            NotifyChange();
+        }
+    }
+
     public void SetCategoryDayAndTatami(int categoryId, int dayNumber, int tatamiId)
     {
         lock (_lock)
@@ -1221,6 +1250,7 @@ public class TournamentService : ITournamentService, IHostedService
 
             tatami.CurrentKumiteMatchId = matchId;
             tatami.CurrentKumiteMatch = match;
+            CancelPendingAdvance(tatamiId);
             
             // Katas en premier : si tatami mixte et des katas sont encore en attente, conserver le mode Kata
             if (tatami.Discipline == CompetitionType.Both && !IsKataCompetitionFinished(tatamiId: tatami.Id))
@@ -1493,70 +1523,33 @@ public class TournamentService : ITournamentService, IHostedService
                 }
             }
 
-            // Passer automatiquement au combat suivant disponible sur ce tatami
-            if (match.TatamiId.HasValue)
-            {
-                var tatami = _tatamis.FirstOrDefault(t => t.Id == match.TatamiId.Value);
-                if (tatami != null)
-                {
-                    // Liste des combats restants non terminés assignés à ce tatami (hors combat actuel et exempts du 1er tour)
-                    var remainingMatches = _matches
-                        .Where(m => m.TatamiId == tatami.Id && m.Id != matchId && m.Status != MatchStatus.Finished && !m.IsFirstRoundBye)
-                        .OrderBy(m => m.CompetitionDay)
-                        .ThenBy(m => m.MatchNumber)
-                        .ToList();
-
-                    // Priorité 1 : Prochain combat dans l'ordre chronologique (même jour après ce numéro, ou jour suivant) dont les 2 combattants sont prêts
-                    var nextMatch = remainingMatches
-                        .FirstOrDefault(m =>
-                            (m.CompetitionDay > match.CompetitionDay || (m.CompetitionDay == match.CompetitionDay && m.MatchNumber > match.MatchNumber))
-                            && m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue);
-
-                    // Priorité 2 : Si aucun combat postérieur n'est prêt, chercher parmi les combats antérieurs du tatami
-                    if (nextMatch == null)
-                    {
-                        nextMatch = remainingMatches
-                            .FirstOrDefault(m => m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue);
-                    }
-
-                    // Priorité 3 : S'il reste des combats mais qu'au moins un adversaire est en attente
-                    if (nextMatch == null)
-                    {
-                        nextMatch = remainingMatches.FirstOrDefault(m => m.CompetitionDay > match.CompetitionDay || (m.CompetitionDay == match.CompetitionDay && m.MatchNumber > match.MatchNumber))
-                                 ?? remainingMatches.FirstOrDefault();
-                    }
-
-                    if (nextMatch != null)
-                    {
-                        tatami.CurrentKumiteMatchId = nextMatch.Id;
-                        tatami.CurrentKumiteMatch = nextMatch;
-                        tatami.CurrentDiscipline = CompetitionType.Kumite;
-
-                        if (nextMatch.Status == MatchStatus.Pending)
-                        {
-                            nextMatch.Status = MatchStatus.Ready;
-                        }
-
-                        SaveMatchStateToDatabase(nextMatch.Id);
-                    }
-                    else
-                    {
-                        // Tous les combats du tatami sont terminés
-                        tatami.CurrentKumiteMatchId = null;
-                        tatami.CurrentKumiteMatch = null;
-                    }
-
-                    SaveTatamiStateToDatabase(tatami.Id);
-                }
-            }
-
+            // Passer automatiquement au combat suivant disponible sur ce tatami (immédiatement ou après délai d'affichage)
             SaveMatchStateToDatabase(match.Id);
             if (match.NextMatchId.HasValue)
             {
                 SaveMatchStateToDatabase(match.NextMatchId.Value);
             }
 
-            NotifyChange(match.TatamiId ?? 0);
+            if (match.TatamiId.HasValue)
+            {
+                int tatamiId = match.TatamiId.Value;
+                CancelPendingAdvance(tatamiId);
+
+                if (_tournament.ScoreDisplayDelaySeconds <= 0)
+                {
+                    AdvanceToNextKumiteMatch(tatamiId, matchId);
+                }
+                else
+                {
+                    NotifyChange(tatamiId);
+                    var token = CreatePendingAdvanceToken(tatamiId);
+                    _ = ScheduleAdvanceKumiteAsync(tatamiId, matchId, _tournament.ScoreDisplayDelaySeconds, token);
+                }
+            }
+            else
+            {
+                NotifyChange();
+            }
         }
     }
 
@@ -1578,6 +1571,7 @@ public class TournamentService : ITournamentService, IHostedService
             tatami.CurrentKataPerformanceId = performanceId;
             tatami.CurrentKataPerformance = perf;
             tatami.CurrentDiscipline = CompetitionType.Kata;
+            CancelPendingAdvance(tatamiId);
 
             if (perf != null && perf.Status == MatchStatus.Pending)
             {
@@ -1602,6 +1596,7 @@ public class TournamentService : ITournamentService, IHostedService
 
             if (perf.TatamiId.HasValue)
             {
+                CancelPendingAdvance(perf.TatamiId.Value);
                 var tatami = _tatamis.FirstOrDefault(t => t.Id == perf.TatamiId.Value);
                 if (tatami != null && tatami.CurrentKataPerformanceId == perf.Id)
                 {
@@ -1636,6 +1631,7 @@ public class TournamentService : ITournamentService, IHostedService
 
             if (perf.TatamiId.HasValue)
             {
+                CancelPendingAdvance(perf.TatamiId.Value);
                 var tatami = _tatamis.FirstOrDefault(t => t.Id == perf.TatamiId.Value);
                 if (tatami != null && tatami.CurrentKataPerformanceId == perf.Id)
                 {
@@ -1674,51 +1670,186 @@ public class TournamentService : ITournamentService, IHostedService
                 }
             }
 
-            // Passer automatiquement au passage Kata suivant disponible sur ce tatami
+            // Passer automatiquement au passage Kata suivant disponible sur ce tatami (immédiatement ou après délai d'affichage)
             if (perf.TatamiId.HasValue)
             {
-                var tatami = _tatamis.FirstOrDefault(t => t.Id == perf.TatamiId.Value);
-                if (tatami != null)
+                int tatamiId = perf.TatamiId.Value;
+                CancelPendingAdvance(tatamiId);
+
+                if (_tournament.ScoreDisplayDelaySeconds <= 0)
                 {
-                    var nextPerf = _kataPerformances
-                        .Where(p => p.TatamiId == tatami.Id && p.Id != performanceId && p.Status != MatchStatus.Finished)
-                        .OrderBy(p => p.PerformanceOrder)
-                        .FirstOrDefault();
-
-                    if (nextPerf != null)
-                    {
-                        tatami.CurrentKataPerformanceId = nextPerf.Id;
-                        tatami.CurrentKataPerformance = nextPerf;
-                        tatami.CurrentDiscipline = CompetitionType.Kata;
-                        if (nextPerf.Status == MatchStatus.Pending)
-                        {
-                            nextPerf.Status = MatchStatus.InProgress;
-                            SaveKataStateToDatabase(nextPerf.Id);
-                        }
-                    }
-                    else
-                    {
-                        tatami.CurrentKataPerformanceId = null;
-                        tatami.CurrentKataPerformance = null;
-
-                        // Si plus de Katas en attente sur ce tatami, basculer vers les combats s'il y en a
-                        if (tatami.Discipline == CompetitionType.Both || tatami.AssignedKumiteMatches.Count > 0)
-                        {
-                            tatami.CurrentDiscipline = CompetitionType.Kumite;
-                            if (tatami.CurrentKumiteMatch == null && tatami.AssignedKumiteMatches.Count > 0)
-                            {
-                                tatami.CurrentKumiteMatch = tatami.AssignedKumiteMatches.FirstOrDefault(m => m.Status != MatchStatus.Finished) ?? tatami.AssignedKumiteMatches[0];
-                                tatami.CurrentKumiteMatchId = tatami.CurrentKumiteMatch?.Id;
-                            }
-                        }
-                    }
-
-                    SaveTatamiStateToDatabase(tatami.Id);
+                    AdvanceToNextKataPerformance(tatamiId, performanceId);
+                }
+                else
+                {
+                    NotifyChange(tatamiId);
+                    var token = CreatePendingAdvanceToken(tatamiId);
+                    _ = ScheduleAdvanceKataAsync(tatamiId, performanceId, _tournament.ScoreDisplayDelaySeconds, token);
                 }
             }
-
-            NotifyChange(perf.TatamiId ?? 0);
+            else
+            {
+                NotifyChange();
+            }
         }
+    }
+
+    private void CancelPendingAdvance(int tatamiId)
+    {
+        if (_pendingAdvanceTokens.TryGetValue(tatamiId, out var existingCts))
+        {
+            _pendingAdvanceTokens.Remove(tatamiId);
+            try { existingCts.Cancel(); } catch { }
+            try { existingCts.Dispose(); } catch { }
+        }
+    }
+
+    private CancellationToken CreatePendingAdvanceToken(int tatamiId)
+    {
+        CancelPendingAdvance(tatamiId);
+        var cts = new CancellationTokenSource();
+        _pendingAdvanceTokens[tatamiId] = cts;
+        return cts.Token;
+    }
+
+    private async Task ScheduleAdvanceKumiteAsync(int tatamiId, int completedMatchId, int delaySeconds, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds), ct);
+            lock (_lock)
+            {
+                if (ct.IsCancellationRequested) return;
+                var tatami = _tatamis.FirstOrDefault(t => t.Id == tatamiId);
+                if (tatami == null || tatami.CurrentKumiteMatchId != completedMatchId) return;
+
+                AdvanceToNextKumiteMatch(tatamiId, completedMatchId);
+                CancelPendingAdvance(tatamiId);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Annulé par une action manuelle de la table
+        }
+    }
+
+    private async Task ScheduleAdvanceKataAsync(int tatamiId, int completedPerfId, int delaySeconds, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds), ct);
+            lock (_lock)
+            {
+                if (ct.IsCancellationRequested) return;
+                var tatami = _tatamis.FirstOrDefault(t => t.Id == tatamiId);
+                if (tatami == null || tatami.CurrentKataPerformanceId != completedPerfId) return;
+
+                AdvanceToNextKataPerformance(tatamiId, completedPerfId);
+                CancelPendingAdvance(tatamiId);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Annulé par une action manuelle de la table
+        }
+    }
+
+    private void AdvanceToNextKumiteMatch(int tatamiId, int completedMatchId)
+    {
+        var tatami = _tatamis.FirstOrDefault(t => t.Id == tatamiId);
+        var completedMatch = _matches.FirstOrDefault(m => m.Id == completedMatchId);
+        if (tatami == null) return;
+
+        var remainingMatches = _matches
+            .Where(m => m.TatamiId == tatami.Id && m.Id != completedMatchId && m.Status != MatchStatus.Finished && !m.IsFirstRoundBye)
+            .OrderBy(m => m.CompetitionDay)
+            .ThenBy(m => m.MatchNumber)
+            .ToList();
+
+        KumiteMatch? nextMatch = null;
+        if (completedMatch != null)
+        {
+            nextMatch = remainingMatches
+                .FirstOrDefault(m =>
+                    (m.CompetitionDay > completedMatch.CompetitionDay || (m.CompetitionDay == completedMatch.CompetitionDay && m.MatchNumber > completedMatch.MatchNumber))
+                    && m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue);
+        }
+
+        if (nextMatch == null)
+        {
+            nextMatch = remainingMatches
+                .FirstOrDefault(m => m.AkaCompetitorId.HasValue && m.ShiroCompetitorId.HasValue);
+        }
+
+        if (nextMatch == null)
+        {
+            nextMatch = (completedMatch != null
+                ? remainingMatches.FirstOrDefault(m => m.CompetitionDay > completedMatch.CompetitionDay || (m.CompetitionDay == completedMatch.CompetitionDay && m.MatchNumber > completedMatch.MatchNumber))
+                : null) ?? remainingMatches.FirstOrDefault();
+        }
+
+        if (nextMatch != null)
+        {
+            tatami.CurrentKumiteMatchId = nextMatch.Id;
+            tatami.CurrentKumiteMatch = nextMatch;
+            tatami.CurrentDiscipline = CompetitionType.Kumite;
+
+            if (nextMatch.Status == MatchStatus.Pending)
+            {
+                nextMatch.Status = MatchStatus.Ready;
+            }
+
+            SaveMatchStateToDatabase(nextMatch.Id);
+        }
+        else
+        {
+            tatami.CurrentKumiteMatchId = null;
+            tatami.CurrentKumiteMatch = null;
+        }
+
+        SaveTatamiStateToDatabase(tatami.Id);
+        NotifyChange(tatami.Id);
+    }
+
+    private void AdvanceToNextKataPerformance(int tatamiId, int completedPerfId)
+    {
+        var tatami = _tatamis.FirstOrDefault(t => t.Id == tatamiId);
+        if (tatami == null) return;
+
+        var nextPerf = _kataPerformances
+            .Where(p => p.TatamiId == tatami.Id && p.Id != completedPerfId && p.Status != MatchStatus.Finished)
+            .OrderBy(p => p.PerformanceOrder)
+            .FirstOrDefault();
+
+        if (nextPerf != null)
+        {
+            tatami.CurrentKataPerformanceId = nextPerf.Id;
+            tatami.CurrentKataPerformance = nextPerf;
+            tatami.CurrentDiscipline = CompetitionType.Kata;
+            if (nextPerf.Status == MatchStatus.Pending)
+            {
+                nextPerf.Status = MatchStatus.InProgress;
+                SaveKataStateToDatabase(nextPerf.Id);
+            }
+        }
+        else
+        {
+            tatami.CurrentKataPerformanceId = null;
+            tatami.CurrentKataPerformance = null;
+
+            if (tatami.Discipline == CompetitionType.Both || tatami.AssignedKumiteMatches.Count > 0)
+            {
+                tatami.CurrentDiscipline = CompetitionType.Kumite;
+                if (tatami.CurrentKumiteMatch == null && tatami.AssignedKumiteMatches.Count > 0)
+                {
+                    tatami.CurrentKumiteMatch = tatami.AssignedKumiteMatches.FirstOrDefault(m => m.Status != MatchStatus.Finished) ?? tatami.AssignedKumiteMatches[0];
+                    tatami.CurrentKumiteMatchId = tatami.CurrentKumiteMatch?.Id;
+                }
+            }
+        }
+
+        SaveTatamiStateToDatabase(tatami.Id);
+        NotifyChange(tatami.Id);
     }
 
     public void QualifyKataRound1(int categoryId)
@@ -2237,6 +2368,7 @@ public class TournamentService : ITournamentService, IHostedService
 
             if (mode == CompetitionType.Kumite || mode == CompetitionType.Kata)
             {
+                CancelPendingAdvance(tatamiId);
                 tatami.CurrentDiscipline = mode;
                 SaveTatamiStateToDatabase(tatamiId);
                 NotifyChange(tatamiId);
@@ -2434,6 +2566,7 @@ public class TournamentService : ITournamentService, IHostedService
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'WeightDifferenceThresholdKg') ALTER TABLE [Categories] ADD [WeightDifferenceThresholdKg] FLOAT NOT NULL DEFAULT 3.0;"); } catch { }
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'KumiteSemiFinalDurationSeconds') ALTER TABLE [Categories] ADD [KumiteSemiFinalDurationSeconds] INT NULL;"); } catch { }
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'KumiteFinalDurationSeconds') ALTER TABLE [Categories] ADD [KumiteFinalDurationSeconds] INT NULL;"); } catch { }
+                        try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Tournaments') AND name = 'ScoreDisplayDelaySeconds') ALTER TABLE [Tournaments] ADD [ScoreDisplayDelaySeconds] INT NOT NULL DEFAULT 5;"); } catch { }
 
                         // Créer la table Advertisements si elle n'existe pas (SQL Server)
                         try
@@ -2495,6 +2628,8 @@ public class TournamentService : ITournamentService, IHostedService
                             db.Database.ExecuteSqlRaw("ALTER TABLE Categories ADD COLUMN KumiteSemiFinalDurationSeconds INTEGER NULL;");
                         if (!SqliteColumnExists(db, "Categories", "KumiteFinalDurationSeconds"))
                             db.Database.ExecuteSqlRaw("ALTER TABLE Categories ADD COLUMN KumiteFinalDurationSeconds INTEGER NULL;");
+                        if (!SqliteColumnExists(db, "Tournaments", "ScoreDisplayDelaySeconds"))
+                            db.Database.ExecuteSqlRaw("ALTER TABLE Tournaments ADD COLUMN ScoreDisplayDelaySeconds INTEGER NOT NULL DEFAULT 5;");
 
                         // Créer la table Advertisements si elle n'existe pas (SQLite)
                         try
@@ -2541,6 +2676,7 @@ public class TournamentService : ITournamentService, IHostedService
                             _tournament.ActiveDay = dbTournament.ActiveDay;
                             _tournament.Location = dbTournament.Location;
                             _tournament.TatamisCount = dbTournament.TatamisCount;
+                            _tournament.ScoreDisplayDelaySeconds = Math.Clamp(dbTournament.ScoreDisplayDelaySeconds, 0, 60);
                         }
 
                         _competitors = db.Competitors.AsNoTracking().ToList();
@@ -2745,7 +2881,8 @@ public class TournamentService : ITournamentService, IHostedService
                     DaysCount = _tournament.DaysCount,
                     ActiveDay = _tournament.ActiveDay,
                     Location = _tournament.Location,
-                    TatamisCount = _tournament.TatamisCount
+                    TatamisCount = _tournament.TatamisCount,
+                    ScoreDisplayDelaySeconds = _tournament.ScoreDisplayDelaySeconds
                 });
                 db.SaveChanges();
             });

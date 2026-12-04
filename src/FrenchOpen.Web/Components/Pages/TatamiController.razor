@@ -243,6 +243,12 @@
                         </div>
                     </div>
                 </div>
+                @if (match.Status == MatchStatus.Finished && scoreDisplayDelaySeconds > 0)
+                {
+                    <div class="alert alert-info py-2 px-3 mb-3 fw-bold text-center">
+                        ⏳ Combat validé — affichage sur les écrans (@scoreDisplayDelaySeconds s) avant passage au combat suivant...
+                    </div>
+                }
             }
 
             <!-- Liste des combats assignés sur ce tatami -->
@@ -489,6 +495,12 @@
                                     type="button">
                                 💾 Valider
                             </button>
+                            @if (kata.Status == MatchStatus.Finished && scoreDisplayDelaySeconds > 0)
+                            {
+                                <span class="badge bg-info text-dark fs-6 px-3 py-2">
+                                    ⏳ Validé — affichage sur les écrans (@scoreDisplayDelaySeconds s) avant passage au suivant...
+                                </span>
+                            }
                         </div>
                     }
                 </div>
@@ -630,6 +642,7 @@
     private int selectedDayFilter = 0;
     private int tournamentDaysCount = 1;
     private int? activeDay = null;
+    private int scoreDisplayDelaySeconds = 5;
     private bool _hasInitializedDayFilter = false;
     private string pauseMessage = "";
 
@@ -687,6 +700,7 @@
         {
             tournamentDaysCount = Math.Max(1, tournament.DaysCount);
             activeDay = tournament.ActiveDay;
+            scoreDisplayDelaySeconds = Math.Clamp(tournament.ScoreDisplayDelaySeconds, 0, 60);
             if (!_hasInitializedDayFilter)
             {
                 _hasInitializedDayFilter = true;

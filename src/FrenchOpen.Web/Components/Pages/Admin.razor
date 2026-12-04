@@ -65,16 +65,29 @@
                     Aucun filtre — tous les jours visibles sur Home
                 </span>
             }
-            <span class="ms-auto text-muted small">Durée totale :
-                <select class="form-select form-select-sm d-inline-block py-0 ms-1" style="width: auto;"
-                        value="@tournamentDaysCount"
-                        @onchange="HandleChangeTournamentDaysCount">
-                    <option value="1">1 Jour</option>
-                    <option value="2">2 Jours</option>
-                    <option value="3">3 Jours</option>
-                    <option value="4">4 Jours</option>
-                </select>
-            </span>
+            <div class="ms-auto d-flex align-items-center flex-wrap gap-3">
+                <span class="text-muted small d-flex align-items-center gap-1">
+                    <span>⏱️ Délai affichage résultats :</span>
+                    <input type="number"
+                           min="0"
+                           max="60"
+                           class="form-control form-control-sm d-inline-block py-0 text-center"
+                           style="width: 68px;"
+                           value="@scoreDisplayDelaySeconds"
+                           @onchange="HandleChangeScoreDisplayDelay" />
+                    <span>s</span>
+                </span>
+                <span class="text-muted small">Durée totale :
+                    <select class="form-select form-select-sm d-inline-block py-0 ms-1" style="width: auto;"
+                            value="@tournamentDaysCount"
+                            @onchange="HandleChangeTournamentDaysCount">
+                        <option value="1">1 Jour</option>
+                        <option value="2">2 Jours</option>
+                        <option value="3">3 Jours</option>
+                        <option value="4">4 Jours</option>
+                    </select>
+                </span>
+            </div>
         </div>
     </div>
 
@@ -1833,6 +1846,7 @@
     private int selectedBoardTatamiFilter = 0;
     private int tournamentDaysCount = 2;
     private int? tournamentActiveDay = null; // Jour actif défini par l'admin
+    private int scoreDisplayDelaySeconds = 5;
 
     // Tatami Management Form
     private string newTatamiName = string.Empty;
@@ -1863,6 +1877,7 @@
         {
             tournamentDaysCount = Math.Max(1, tournament.DaysCount);
             tournamentActiveDay = tournament.ActiveDay;
+            scoreDisplayDelaySeconds = Math.Clamp(tournament.ScoreDisplayDelaySeconds, 0, 60);
         }
 
         tatamis = TournamentService.GetTatamis();
@@ -2057,6 +2072,20 @@
             ? $"Jour actif défini sur le Jour {day}."
             : "Filtre de jour actif réinitialisé (tous les jours).";
         isError = false;
+    }
+
+    private void HandleChangeScoreDisplayDelay(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int seconds))
+        {
+            seconds = Math.Clamp(seconds, 0, 60);
+            scoreDisplayDelaySeconds = seconds;
+            TournamentService.SetScoreDisplayDelaySeconds(seconds);
+            statusMessage = seconds > 0
+                ? $"Délai d'affichage des résultats sur les écrans défini sur {seconds} seconde(s)."
+                : "Passage immédiat au combat / kata suivant (délai désactivé).";
+            isError = false;
+        }
     }
 
     private void HandleChangeMatchDay(int matchId, ChangeEventArgs e)

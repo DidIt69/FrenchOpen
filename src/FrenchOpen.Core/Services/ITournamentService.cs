@@ -54,6 +54,7 @@ public interface ITournamentService
     void MoveCategoryOrder(int categoryId, int direction);
     void SetTournamentDaysCount(int daysCount);
     void SetActiveDay(int? day);
+    void SetScoreDisplayDelaySeconds(int seconds);
     void SetCategoryDayAndTatami(int categoryId, int dayNumber, int tatamiId);
     void SetMatchDay(int matchId, int dayNumber);
     void SetKataDay(int performanceId, int dayNumber);

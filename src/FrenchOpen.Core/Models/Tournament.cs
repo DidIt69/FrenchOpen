@@ -9,6 +9,7 @@ public class Tournament
     public int? ActiveDay { get; set; } = null; // Jour actif défini par l'admin (null = tous les jours)
     public string Location { get; set; } = "Paris, France";
     public int TatamisCount { get; set; } = 3;
+    public int ScoreDisplayDelaySeconds { get; set; } = 5;
 
     public List<Tatami> Tatamis { get; set; } = new();
     public List<Category> Categories { get; set; } = new();
