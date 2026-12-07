@@ -9,18 +9,21 @@
 
 <PageTitle>Open de France 2027</PageTitle>
 
-<div class="container-fluid py-3">
+<div class="container-fluid py-3 home-page-wrapper">
     <!-- Top Hero Banner -->
-    <div class="p-3 mb-4 rounded-3 text-white shadow" style="background: linear-gradient(135deg, #1b2838 0%, #0d121d 100%); border-left: 5px solid #ffc107;">
+    <div class="p-3 p-md-4 mb-4 text-white shadow home-hero-banner">
         <div class="d-flex flex-row align-items-center justify-content-between flex-wrap gap-2">
-            <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h1 class="h3 fw-bold mb-0 fs-4">🥋 @Lang["FrenchOpen2027"]</h1>
+                <span class="badge rounded-pill bg-danger bg-opacity-75 text-white d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                    <span class="home-live-dot"></span> LIVE
+                </span>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <label for="tatamiSelect" class="form-label text-warning mb-0 fw-bold small text-nowrap d-none d-sm-inline">
                     🥋 @Lang["Tatami"] :
                 </label>
-                <select id="tatamiSelect" class="form-select form-select-sm bg-dark text-white border-secondary fw-semibold shadow-sm"
+                <select id="tatamiSelect" class="form-select form-select-sm bg-dark text-white border-secondary fw-semibold shadow-sm rounded-pill px-3"
                         style="min-width: 170px; max-width: 240px; cursor: pointer;"
                         value="@selectedTatamiId"
                         @onchange="OnTatamiSelectChanged">
@@ -81,9 +84,9 @@
                     }
                 }
                 <div class="@GetTatamiColClass()">
-                <div class="card h-100 shadow border-0 overflow-hidden">
+                <div class="card h-100 home-tatami-card overflow-hidden">
                     <!-- Tatami Header -->
-                    <div class="card-header py-3 d-flex justify-content-between align-items-center @(tatami.IsPaused ? "bg-warning text-dark" : showKumite ? "bg-dark text-white" : "bg-primary text-white")">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center border-0 @(tatami.IsPaused ? "home-header-paused text-dark" : showKumite ? "home-header-kumite text-white" : "home-header-kata text-white")">
                         <div>
                             <span class="fs-5 fw-bold">@tatami.Name</span>
                         </div>
@@ -148,16 +151,16 @@
                                 if (match != null)
                                 {
                                     <!-- Current Kumite Match Banner -->
-                                    <div class="p-3 bg-light border-bottom">
+                                    <div class="p-3 home-live-panel border-bottom">
                                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
-                                            <span class="badge bg-primary">@(Lang[match.Category?.Name])</span>
-                                            <span class="badge @(match.IsBronzeMatch ? "bg-warning text-dark" : "bg-secondary")">@Lang[match.RoundName]</span>
+                                            <span class="badge bg-primary rounded-pill px-2 py-1">@(Lang[match.Category?.Name])</span>
+                                            <span class="badge rounded-pill px-2 py-1 @(match.IsBronzeMatch ? "bg-warning text-dark" : "bg-secondary")">@Lang[match.RoundName]</span>
                                         </div>
 
                                         <!-- Fighters Aka vs Shiro -->
                                         <div class="row g-2 text-center align-items-center mb-2">
                                             <!-- AKA (en haut sur mobile col-12, à gauche sur desktop col-md-5) -->
-                                            <div class="col-12 col-md-5 p-2 rounded bg-danger text-white overflow-hidden">
+                                            <div class="col-12 col-md-5 p-2 rounded-3 home-aka-card text-white overflow-hidden">
                                                 <div class="auto-scroll-container fw-bold small" title="@match.AkaDisplayName">
                                                     <span class="auto-scroll-content">@match.AkaDisplayName</span>
                                                 </div>
@@ -184,11 +187,11 @@
 
                                             <!-- VS (au milieu) -->
                                             <div class="col-12 col-md-2 fw-bold text-muted small py-1 py-md-0">
-                                                <span class="badge bg-light text-secondary border">VS</span>
+                                                <span class="badge rounded-pill bg-white text-dark border shadow-sm px-2 py-1">VS</span>
                                             </div>
 
                                             <!-- SHIRO (en bas sur mobile col-12, à droite sur desktop col-md-5) -->
-                                            <div class="col-12 col-md-5 p-2 rounded border-secondary border overflow-hidden">
+                                            <div class="col-12 col-md-5 p-2 rounded-3 home-shiro-card overflow-hidden">
                                                 <div class="auto-scroll-container fw-bold small" title="@match.ShiroDisplayName">
                                                     <span class="auto-scroll-content">@match.ShiroDisplayName</span>
                                                 </div>
@@ -215,17 +218,17 @@
                                         </div>
 
                                         <!-- Live Timer -->
-                                        <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top">
-                                            <span class="font-monospace fs-4 fw-bold @(match.IsTimerRunning ? "text-success" : "text-muted")">
+                                        <div class="d-flex justify-content-between align-items-center mt-3 px-2 py-2 rounded-3 bg-white border shadow-sm">
+                                            <span class="font-monospace fs-4 fw-bold @(match.IsTimerRunning ? "text-success" : "text-muted")" style="font-variant-numeric: tabular-nums;">
                                                 ⏱️ @FormatSeconds(match.RemainingSeconds)
                                             </span>
                                             @if (match.ExtensionsCount > 0)
                                             {
-                                                <span class="badge bg-danger">@match.CurrentPeriodName</span>
+                                                <span class="badge rounded-pill bg-danger">@match.CurrentPeriodName</span>
                                             }
                                             else
                                             {
-                                                <span class="badge @(match.IsTimerRunning ? "bg-success" : "bg-warning text-dark")">
+                                                <span class="badge rounded-pill px-3 py-1 @(match.IsTimerRunning ? "bg-success" : "bg-warning text-dark")">
                                                     @(match.IsTimerRunning ? @Lang["InProgress"] : @Lang["Stopped"])
                                                 </span>
                                             }
@@ -352,10 +355,10 @@
                             var kata = currentKata;
                             if (kata != null)
                             {
-                                <div class="p-3 bg-light border-bottom">
+                                <div class="p-3 home-live-panel border-bottom">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="badge bg-primary">@(Lang[kata.Category.Name])</span>
-                                        <span class="badge bg-secondary">@(kata.Round == KataRound.Turn1 ? Lang["Turn1"] : Lang["Turn2Final"])</span>
+                                        <span class="badge bg-primary rounded-pill px-2 py-1">@(Lang[kata.Category.Name])</span>
+                                        <span class="badge bg-secondary rounded-pill px-2 py-1">@(kata.Round == KataRound.Turn1 ? Lang["Turn1"] : Lang["Turn2Final"])</span>
                                     </div>
                                     <div class="auto-scroll-container mb-1" title="@kata.CompetitorDisplayName">
                                         <h5 class="fw-bold mb-0 auto-scroll-content">@kata.CompetitorDisplayName</h5>
@@ -379,16 +382,19 @@
                                         }
                                     </div>
 
-                                    <div class="p-2 rounded bg-warning bg-opacity-25 border border-warning mb-2 text-center">
-                                        <small class="text-uppercase fw-bold text-dark d-block">@Lang["Kata"]</small>
+                                    <div class="p-2 rounded-3 home-kata-box mb-2 text-center">
+                                        <small class="text-uppercase fw-bold text-dark d-block" style="letter-spacing: 0.8px;">@Lang["Kata"]</small>
                                         <strong class="fs-5 text-dark">@kata.KataName</strong>
                                     </div>
 
-                                    <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex justify-content-between align-items-center px-2 py-2 rounded-3 bg-white border shadow-sm">
                                         <span class="text-muted small">@Lang["Notes"] : @((kata.ScoresDisplay == "NotNotes")?Lang["NotNotes"]:kata.ScoresDisplay)</span>
-                                        <span class="fs-6 fw-bold text-primary">
-                                            @(kata.FinalScore > 0 ? $"{kata.FinalScore:0} pts" : "")
-                                        </span>
+                                        @if (kata.FinalScore > 0)
+                                        {
+                                            <span class="badge rounded-pill bg-primary fs-6 px-3 py-1 fw-bold">
+                                                @($"{kata.FinalScore:0} pts")
+                                            </span>
+                                        }
                                     </div>
                                 </div>
                             }
@@ -460,8 +466,8 @@
     }
 
     <!-- Search & Full Upcoming Matches Board -->
-    <div class="card shadow border-0 overflow-hidden mb-5">
-        <div class="card-header py-3 bg-dark text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="card home-tatami-card overflow-hidden mb-5">
+        <div class="card-header py-3 home-header-kumite text-white border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h5 class="mb-0 fw-bold">@Lang["Program"]</h5>
                 <span class="badge @(selectedTatamiId > 0 ? "bg-warning text-dark" : "bg-secondary text-light") fw-bold" style="font-size: 0.9rem;">
@@ -1507,6 +1513,65 @@
 }
 
 <style>
+    .home-hero-banner {
+        background: linear-gradient(135deg, #1b2838 0%, #0d121d 100%);
+        border-left: 5px solid #ffc107;
+        border-radius: 16px;
+    }
+
+    .home-live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #fff;
+        display: inline-block;
+        animation: homeLivePulse 1.4s ease-in-out infinite;
+    }
+
+    @@keyframes homeLivePulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .home-tatami-card {
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .home-header-kumite {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .home-header-kata {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    }
+
+    .home-header-paused {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    }
+
+    .home-live-panel {
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .home-aka-card {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    .home-shiro-card {
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .home-kata-box {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.22) 0%, rgba(255, 193, 7, 0.08) 100%);
+        border: 1.5px solid #fbbf24;
+    }
+
     /* Boutons toggle tatami : neutralise le box-shadow de focus Bootstrap
        pour que l'état visuel reflète immédiatement la sélection/déselection
        sans attendre que le focus soit perdu. */
