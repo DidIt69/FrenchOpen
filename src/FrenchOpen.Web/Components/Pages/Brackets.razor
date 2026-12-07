@@ -15,11 +15,11 @@
                 <p class="text-white-50 mb-0 small">@Lang["BracketsSubtitle"]</p>
             </div>
 
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 w-100 w-lg-auto brackets-filters-bar">
                 @* Filtre par jour *@
                 <div class="d-flex align-items-center gap-2">
-                    <span class="form-label mb-0 fw-bold text-warning">📅</span>
-                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold" style="min-width: 135px; cursor: pointer;"
+                    <span class="form-label mb-0 fw-bold text-warning flex-shrink-0">📅</span>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold brackets-day-select"
                             @bind="SelectedDayStr" @bind:after="OnDayChanged">
                         <option value="">@Lang["AllDays"]</option>
                         @foreach (var day in AvailableDays)
@@ -30,14 +30,15 @@
                 </div>
 
                 @* Filtre par catégorie *@
-                <div class="d-flex align-items-center gap-2">
-                    <span class="form-label mb-0 fw-bold text-warning small" style="white-space:nowrap;">@Lang["Category"] :</span>
-                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold" @bind="selectedCategoryId" @bind:after="OnCategoryChanged" style="min-width: 260px; max-width: 420px; cursor: pointer;">
+                <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 0;">
+                    <span class="form-label mb-0 fw-bold text-warning small d-none d-sm-inline flex-shrink-0" style="white-space:nowrap;">@Lang["Category"] :</span>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold brackets-category-select"
+                            @bind="selectedCategoryId" @bind:after="OnCategoryChanged">
                         @foreach (var cat in categories.OrderBy(c => c.CompetitionDay).ThenBy(c => c.OrderIndex).ThenBy(c => c.Name))
                         {
                             bool finished = IsCategoryFinished(cat);
                             <option value="@cat.Id">
-                                @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) [#@cat.OrderIndex] 📅 @Lang["DayFull"]@(cat.CompetitionDay) • @Lang[cat.Name] @(!cat.AssignedTatamiId.HasValue ? Lang["WithoutTatami"] : "") @(finished ? "-" : "") @(finished ? Lang["Finished"] : "")
+                                @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) J@(cat.CompetitionDay) • @Lang[cat.Name]@(finished ? $" ({Lang["Finished"]})" : "")
                             </option>
                         }
                     </select>
@@ -100,7 +101,7 @@
                                 }
                                 else
                                 {
-                                    <span class="badge bg-secondary-subtle text-light border">@Lang["WithoutLittleFinal"]</span>
+                                    <span class="badge bg-secondary-subtle text-dark border">@Lang["WithoutLittleFinal"]</span>
                                 }
                             }
                         </div>
@@ -1313,6 +1314,32 @@
         background: linear-gradient(135deg, #1b2838 0%, #0d121d 100%);
         border-left: 5px solid #ffc107;
         border-radius: 16px;
+    }
+
+    .brackets-day-select {
+        min-width: 135px;
+        cursor: pointer;
+    }
+
+    .brackets-category-select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+
+    @@media (min-width: 576px) {
+        .brackets-filters-bar {
+            width: auto !important;
+        }
+
+        .brackets-category-select {
+            min-width: 240px;
+            max-width: 420px;
+        }
     }
 
     .brackets-main-card {
