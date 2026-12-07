@@ -281,7 +281,7 @@
                                 <button type="button"
                                         class="btn @(selectedUrgencyFilter == "upcoming" ? "btn-primary text-white fw-bold" : "btn-outline-light")"
                                         @onclick='() => selectedUrgencyFilter = "upcoming"'>
-                                    ⏳ À venir (+2)
+                                    ⏳ À venir
                                 </button>
                             </div>
                         </div>
@@ -501,63 +501,36 @@
     private void BuildCollectorList()
     {
         var items = new List<CollectorItem>();
-        bool isKataFinished = TournamentService.IsKataCompetitionFinished(selectedDayFilter > 0 ? selectedDayFilter : null);        foreach (var t in tatamis)
+        var allKataPerformances = TournamentService.GetKataPerformances();
+        var addedKataIds = new HashSet<int>();
+
+        foreach (var t in tatamis)
         {
-            // --- 1. Passages Kata sur ce tatami (en premier) ---
-            if (t.Discipline == CompetitionType.Kata || t.Discipline == CompetitionType.Both)
+            // --- 1. Passages Kata sur ce tatami (en premier, quelle que soit la discipline du tatami) ---
+            var kataPending = t.AssignedKataPerformances
+                .Concat(allKataPerformances.Where(p => p.TatamiId == t.Id))
+                .GroupBy(p => p.Id)
+                .Select(g => g.First())
+                .Where(p => p.Status != MatchStatus.Finished)
+                .OrderBy(p => p.CompetitionDay)
+                .ThenBy(p => p.Round)
+                .ThenBy(p => p.PerformanceOrder)
+                .ToList();
+
+            int kataQueuePos = 0;
+            foreach (var p in kataPending) // Tous les passages Kata à appeler
             {
-                var kataPending = t.AssignedKataPerformances
-                    .Where(p => p.Status != MatchStatus.Finished)
-                    .OrderBy(p => p.CompetitionDay)
-                    .ThenBy(p => p.Round)
-                    .ThenBy(p => p.PerformanceOrder)
-                    .ToList();
+                bool isCurrent = t.CurrentKataPerformanceId == p.Id;
+                CollectorUrgency urgency = isCurrent
+                    ? CollectorUrgency.Current
+                    : (kataQueuePos == 0 ? CollectorUrgency.NextUp : CollectorUrgency.Upcoming);
 
-                int queuePos = 0;
-                foreach (var p in kataPending.Take(6)) // Prendre les 6 prochains passages Kata
+                items.Add(CreateKataCollectorItem(p, t.Id, t.Name, urgency, kataQueuePos + 1));
+                addedKataIds.Add(p.Id);
+
+                if (!isCurrent)
                 {
-                    bool isCurrent = t.CurrentKataPerformanceId == p.Id;
-                    CollectorUrgency urgency;
-
-                    if (isCurrent)
-                    {
-                        urgency = CollectorUrgency.Current;
-                    }
-                    else if (queuePos == 0)
-                    {
-                        urgency = CollectorUrgency.NextUp;
-                    }
-                    else
-                    {
-                        urgency = CollectorUrgency.Upcoming;
-                    }
-
-                    items.Add(new CollectorItem
-                    {
-                        Key = $"p_{p.Id}",
-                        TatamiId = t.Id,
-                        TatamiName = t.Name,
-                        CompetitionDay = p.CompetitionDay,
-                        OrderNumber = p.PerformanceOrder,
-                        IsKata = true,
-                        CategoryName = p.Category?.Name ?? "Kata",
-                        RoundName = p.Round == KataRound.Turn1 ? "1er Tour" : "2e Tour (Finale)",
-                        BibNumber = p.Competitor?.BibNumber,
-                        CompetitorId = p.CompetitorId,
-                        CompetitorStatus = p.Competitor?.Status ?? CompetitorStatus.Absent,
-                        FullName = p.CompetitorDisplayName,
-                        Club = p.Competitor?.Club ?? "Club inconnu",
-                        Country = p.Competitor?.Country ?? "",
-                        CountryFlag = p.Competitor?.CountryFlag ?? "🏳️",
-                        KataName = p.KataName,
-                        Urgency = urgency,
-                        QueuePosition = queuePos + 1
-                    });
-
-                    if (!isCurrent)
-                    {
-                        queuePos++;
-                    }
+                    kataQueuePos++;
                 }
             }
 
@@ -574,7 +547,7 @@
                     .ToList();
 
                 int queuePos = 0;
-                foreach (var m in kumitePending.Take(4)) // Prendre les 4 prochains combats du tatami
+                foreach (var m in kumitePending) // Tous les combats Kumité du tatami à appeler
                 {
                     bool isCurrent = t.CurrentKumiteMatchId == m.Id;
                     CollectorUrgency urgency;
@@ -652,7 +625,51 @@
             }
         }
 
+        // --- 3. Passages Kata non encore assignés à un tatami ---
+        var unassignedKata = allKataPerformances
+            .Where(p => p.Status != MatchStatus.Finished && !addedKataIds.Contains(p.Id))
+            .OrderBy(p => p.CompetitionDay)
+            .ThenBy(p => p.Round)
+            .ThenBy(p => p.PerformanceOrder)
+            .ToList();
+
+        int unassignedPos = 1;
+        foreach (var p in unassignedKata)
+        {
+            items.Add(CreateKataCollectorItem(p, p.TatamiId ?? 0, "Non assigné", CollectorUrgency.Upcoming, unassignedPos++));
+        }
+
         allItems = items;
+    }
+
+    private static CollectorItem CreateKataCollectorItem(
+        KataPerformance p,
+        int tatamiId,
+        string tatamiName,
+        CollectorUrgency urgency,
+        int queuePosition)
+    {
+        return new CollectorItem
+        {
+            Key = $"p_{p.Id}",
+            TatamiId = tatamiId,
+            TatamiName = tatamiName,
+            CompetitionDay = p.CompetitionDay,
+            OrderNumber = p.PerformanceOrder,
+            IsKata = true,
+            CategoryName = p.Category?.Name ?? "Kata",
+            RoundName = p.Round == KataRound.Turn1 ? "1er Tour" : "2e Tour (Finale)",
+            BibNumber = p.Competitor?.BibNumber,
+            CompetitorId = p.CompetitorId,
+            CompetitorStatus = p.Competitor?.Status ?? CompetitorStatus.Absent,
+            FullName = p.CompetitorDisplayName,
+            Club = p.Competitor?.Club ?? "Club inconnu",
+            Country = p.Competitor?.Country ?? "",
+            CountryFlag = p.Competitor?.CountryFlag ?? "🏳️",
+            KataName = p.KataName,
+            Urgency = urgency,
+            QueuePosition = queuePosition
+        };
     }
 
     private void ToggleChecked(string key)
