@@ -685,110 +685,124 @@
     @if(isListFilterOpen) 
     {
         <!-- Le fond noir semi-transparent (Backdrop) -->
-        <div class="modal-backdrop fade show"></div>
+        <div class="modal-backdrop fade show" @onclick="CloseListFilter"></div>
 
-        <!-- La structure de la modale Bootstrap -->
+        <!-- Modale de filtres -->
         <div class="modal fade show d-block" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content bg-dark">                
+                <div class="modal-content home-filter-modal border-0 shadow-lg">
                     <!-- En-tête -->
-                    <div class="modal-header d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="modal-title text-white mb-0">@Lang["Filter"]</h5>
-                            <span class="badge @(selectedTatamiId > 0 ? "bg-warning text-dark" : "bg-secondary text-light") fw-bold">
+                    <div class="modal-header home-header-kumite border-bottom border-secondary border-opacity-25 px-4 py-3 d-flex justify-content-between align-items-center" style="border-top-left-radius: 17px; border-top-right-radius: 17px;">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="fs-5">🎛️</span>
+                            <h5 class="modal-title text-white fw-bold mb-0">@Lang["Filter"]</h5>
+                            <span class="badge rounded-pill @(selectedTatamiId > 0 ? "bg-warning text-dark" : "bg-secondary text-light") fw-semibold">
                                 @(selectedTatamiId > 0 ? $"🥋 {GetSelectedTatamiName()}" : $"🌐 {Lang["AllTatamis"]}")
                             </span>
                         </div>
-                        <button 
-                            type="button" 
-                            style="margin: calc(-0.5rem) calc(-0.5rem) calc(-0.5rem) auto;background: transparent;border: 0px;"
-                            @onclick="CloseListFilter" 
-                        >
-                            <svg xmlns='http://www.w3.org/2000/svg' width="16" height="16" fill="#FFF" class="bi bi-funnel-fill" viewBox="0 0 16 16">
-                                <path d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/>
-                            </svg>
-                        </button>
+                        <button type="button" class="btn-close btn-close-white" @onclick="CloseListFilter" aria-label="Fermer"></button>
                     </div>
-                
-                    <!-- Corps -->
-                    <div class="modal-body d-flex flex-column gap-2 align-self-center w-100">
-                        <div class="d-flex align-items-center justify-content-between pb-2 border-bottom border-secondary small text-light">
-                            <span>🥋 @Lang["Tatami"] :</span>
-                            <span class="badge @(selectedTatamiId > 0 ? "bg-warning text-dark" : "bg-secondary text-light") fw-bold">
-                                @(selectedTatamiId > 0 ? GetSelectedTatamiName() : Lang["AllTatamis"])
-                            </span>
-                        </div>
-                        <div class="d-flex gap-2 align-items-center flex-wrap">
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn @(disciplineFilter == "all" ? "btn-warning" : "btn-outline-light")" @onclick='() => disciplineFilter = "all"'>@Lang["All"]</button>
-                                <button class="btn @(disciplineFilter == "kata" ? "btn-warning" : "btn-outline-light")" @onclick='() => disciplineFilter = "kata"'>@Lang["Katas"]</button>
-                                <button class="btn @(disciplineFilter == "kumite" ? "btn-warning" : "btn-outline-light")" @onclick='() => disciplineFilter = "kumite"'>@Lang["Kumites"]</button>
-                            </div>
 
-                            <!-- Category Multi-Select Dropdown -->
-                            <div class="dropdown position-relative category-filter-dropdown">
-                                <button 
-                                    class="btn btn-sm @(selectedCategoryIds.Count > 0 ? "btn-warning text-dark fw-bold" : "btn-outline-light") dropdown-toggle d-flex align-items-center gap-1"
-                                    type="button"
-                                    @onclick="ToggleCategoryDropdown"
-                                >
-                                    <span>📂</span>
+                    <!-- Corps -->
+                    <div class="modal-body p-4 d-flex flex-column gap-3 text-light">
+                        <!-- Recherche -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1" style="letter-spacing: 0.6px;">
+                                🔍 @Lang["Search"]
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-dark border-secondary text-white-50">🔍</span>
+                                <input type="text"
+                                       class="form-control bg-dark text-white border-secondary"
+                                       placeholder="@Lang["Search"]..."
+                                       @bind="searchTerm"
+                                       @bind:event="oninput" />
+                                @if (!string.IsNullOrWhiteSpace(searchTerm))
+                                {
+                                    <button type="button" class="btn btn-outline-secondary text-white" @onclick='() => searchTerm = string.Empty' title="Effacer">✕</button>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Discipline -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1" style="letter-spacing: 0.6px;">
+                                🥋 Discipline
+                            </label>
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <button type="button"
+                                        class="btn @(disciplineFilter == "all" ? "btn-warning text-dark fw-bold" : "btn-outline-light")"
+                                        @onclick='() => disciplineFilter = "all"'>
+                                    @Lang["All"]
+                                </button>
+                                <button type="button"
+                                        class="btn @(disciplineFilter == "kata" ? "btn-warning text-dark fw-bold" : "btn-outline-light")"
+                                        @onclick='() => disciplineFilter = "kata"'>
+                                    🥋 @Lang["Katas"]
+                                </button>
+                                <button type="button"
+                                        class="btn @(disciplineFilter == "kumite" ? "btn-warning text-dark fw-bold" : "btn-outline-light")"
+                                        @onclick='() => disciplineFilter = "kumite"'>
+                                    🥊 @Lang["Kumites"]
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Catégories -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1" style="letter-spacing: 0.6px;">
+                                📂 @Lang["FilterByCategory"]
+                            </label>
+                            <div class="dropdown position-relative category-filter-dropdown w-100">
+                                <button class="btn btn-sm w-100 @(selectedCategoryIds.Count > 0 ? "btn-warning text-dark fw-bold" : "btn-outline-light") dropdown-toggle d-flex align-items-center justify-content-between"
+                                        type="button"
+                                        @onclick="ToggleCategoryDropdown">
                                     <span>@(selectedCategoryIds.Count == 0 ? Lang["AllCategories"] : $"{selectedCategoryIds.Count} {Lang["CategoriesFiltered"]}")</span>
                                 </button>
-                    
+
                                 @if (isCategoryDropdownOpen)
                                 {
-                                    <div 
-                                        class="dropdown-menu show shadow-lg p-2 border category-filter-dropdown-menu"
-                                    >
+                                    <div class="dropdown-menu show shadow-lg p-2 border category-filter-dropdown-menu w-100">
                                         <div class="d-flex justify-content-between align-items-center mb-2 px-1">
                                             <span class="fw-bold text-dark small">📂 @Lang["FilterByCategory"]</span>
                                             <button type="button" class="btn-close" style="font-size: 0.65rem;" @onclick="CloseCategoryDropdown" aria-label="Fermer"></button>
                                         </div>
-                                        
+
                                         <div class="p-1 mb-2 border-bottom">
-                                            <input 
-                                                type="text" class="form-control form-control-sm mb-2"
-                                                placeholder="@Lang["Search"]"
-                                                @bind="categorySearchTerm" @bind:event="oninput" 
-                                            />
-                                
+                                            <input type="text" class="form-control form-control-sm mb-2"
+                                                   placeholder="@Lang["Search"]"
+                                                   @bind="categorySearchTerm" @bind:event="oninput" />
+
                                             <div class="d-flex justify-content-between align-items-center gap-1">
-                                                <button 
-                                                    class="btn btn-xs btn-outline-primary py-0 px-2"
-                                                    style="font-size: 0.75rem;"
-                                                    @onclick="SelectAllCategories"
-                                                >
+                                                <button type="button"
+                                                        class="btn btn-xs btn-outline-primary py-0 px-2"
+                                                        style="font-size: 0.75rem;"
+                                                        @onclick="SelectAllCategories">
                                                     ✓ @Lang["SelectAll"]
                                                 </button>
-                                    
-                                                <button 
-                                                    class="btn btn-xs btn-outline-secondary py-0 px-2"
-                                                    style="font-size: 0.75rem;"
-                                                    @onclick="ClearCategorySelection"
-                                                >
+
+                                                <button type="button"
+                                                        class="btn btn-xs btn-outline-secondary py-0 px-2"
+                                                        style="font-size: 0.75rem;"
+                                                        @onclick="ClearCategorySelection">
                                                     ✕ @Lang["DeselectAll"]
                                                 </button>
                                             </div>
                                         </div>
-                            
-                                        <div class="list-group list-group-flush small" style="max-height: 280px; overflow-y: auto;">
+
+                                        <div class="list-group list-group-flush small" style="max-height: 260px; overflow-y: auto;">
                                             @foreach (var cat in FilteredCategoryChoices)
                                             {
                                                 bool isChecked = selectedCategoryIds.Contains(cat.Id);
                                                 int compCount = GetCategoryCompetitorCount(cat);
                                                 bool catFinished = IsCategoryFinished(cat);
-                                                <label 
-                                                    class="list-group-item list-group-item-action py-1 px-2 border-0 d-flex align-items-center gap-2 rounded user-select-none @(catFinished ? "opacity-50" : "")"
-                                                    style="cursor: pointer;"
-                                                >
-                                                    <input 
-                                                        class="form-check-input m-0 flex-shrink-0" 
-                                                        type="checkbox"
-                                                        checked="@isChecked"
-                                                        @onchange="() => ToggleCategorySelection(cat.Id)" 
-                                                    />
-                                        
+                                                <label class="list-group-item list-group-item-action py-1 px-2 border-0 d-flex align-items-center gap-2 rounded user-select-none @(catFinished ? "opacity-50" : "")"
+                                                       style="cursor: pointer;">
+                                                    <input class="form-check-input m-0 flex-shrink-0"
+                                                           type="checkbox"
+                                                           checked="@isChecked"
+                                                           @onchange="() => ToggleCategorySelection(cat.Id)" />
+
                                                     <div class="d-flex align-items-center gap-1 flex-grow-1" style="min-width: 0;">
                                                         <span class="badge flex-shrink-0 @(cat.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")" style="font-size: 0.65rem;">
                                                             @(cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")
@@ -796,18 +810,18 @@
                                                         <span class="badge bg-light text-dark border flex-shrink-0" style="font-size: 0.65rem;">J@(cat.CompetitionDay)</span>
                                                         <span class="text-break @(catFinished ? "text-decoration-line-through text-muted" : "")" title="@cat.Name">@cat.Name</span>
                                                     </div>
-                                                    
+
                                                     <span class="badge bg-secondary-subtle text-secondary-emphasis flex-shrink-0" style="font-size: 0.65rem;" title="@($"{compCount} compétiteur(s)")">
                                                         @compCount
                                                     </span>
-                                                    
+
                                                     @if (catFinished)
                                                     {
                                                         <span class="badge bg-success-subtle text-success-emphasis flex-shrink-0" style="font-size: 0.6rem;">✅</span>
                                                     }
                                                 </label>
                                             }
-                                    
+
                                             @if (!FilteredCategoryChoices.Any())
                                             {
                                                 <div class="text-muted text-center py-2 small">
@@ -818,29 +832,36 @@
                                     </div>
                                 }
                             </div>
+                        </div>
 
-                            <!-- Filter Hide/Show Finished -->
-                            <button class="btn btn-sm @(hideFinished ? "btn-outline-light" : "btn-warning text-dark fw-bold") d-flex align-items-center gap-1"
-                                @onclick="() => hideFinished = !hideFinished"
-                                title="@(hideFinished ? Lang["ShowFinished"] : Lang["HideFinished"])">
-                                <span>@(hideFinished ? $"👁️ {Lang["ShowFinished"]}" + (GetFinishedCount() > 0 ? $" ({GetFinishedCount()})" : "") : $"👁️‍🗨️ {Lang["HideFinished"]}")</span>
+                        <!-- Affichage des terminés -->
+                        <div class="pt-1">
+                            <button type="button"
+                                    class="btn btn-sm w-100 @(hideFinished ? "btn-outline-light" : "btn-warning text-dark fw-bold") d-flex align-items-center justify-content-between px-3 py-2 rounded-3"
+                                    @onclick="() => hideFinished = !hideFinished"
+                                    title="@(hideFinished ? Lang["ShowFinished"] : Lang["HideFinished"])">
+                                <span>@(hideFinished ? $"👁️ {Lang["ShowFinished"]}" : $"👁️‍🗨️ {Lang["HideFinished"]}")</span>
+                                @if (GetFinishedCount() > 0)
+                                {
+                                    <span class="badge rounded-pill @(hideFinished ? "bg-secondary" : "bg-dark text-warning")">@GetFinishedCount()</span>
+                                }
                             </button>
-
-                            <input type="text" class="form-control form-control-sm" placeholder="@(Lang["Search"])"
-                                @bind="searchTerm" @bind:event="oninput" style="min-width: 180px;" />
                         </div>
                     </div>
-                
+
                     <!-- Pied de page -->
-                    <div class="modal-footer">
-                        <button 
-                            type="button" 
-                            class="btn class-secondary text-white" 
-                            @onclick="CloseListFilter"
-                        >
-                            Fermer
+                    <div class="modal-footer border-top border-secondary border-opacity-25 px-4 py-3 d-flex justify-content-between align-items-center">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                @onclick="ResetAllProgramFilters">
+                            ✕ @Lang["ResetFilter"]
                         </button>
-                    </div>            
+                        <button type="button"
+                                class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4"
+                                @onclick="CloseListFilter">
+                            ✓ OK
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1443,6 +1464,21 @@
 
     .home-schedule-finished {
         opacity: 0.78;
+    }
+
+    .home-filter-modal {
+        background: linear-gradient(180deg, #1b2436 0%, #0f172a 100%);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        overflow: visible;
+    }
+
+    .home-filter-modal .category-filter-dropdown-menu {
+        position: static !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin-top: 0.5rem;
     }
 
     /* Boutons toggle tatami : neutralise le box-shadow de focus Bootstrap
