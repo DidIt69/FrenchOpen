@@ -371,8 +371,36 @@
                                         <strong class="fs-5 text-dark">@kata.KataName</strong>
                                     </div>
 
-                                    <div class="d-flex justify-content-between align-items-center px-2 py-2 rounded-3 bg-white border shadow-sm">
-                                        <span class="text-muted small">@Lang["Notes"] : @((kata.ScoresDisplay == "NotNotes")?Lang["NotNotes"]:kata.ScoresDisplay)</span>
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 px-2 py-2 rounded-3 bg-white border shadow-sm">
+                                        @if (kata.JudgeScores.Any(s => s > 0))
+                                        {
+                                            int? liveLowIdx = null;
+                                            int? liveHighIdx = null;
+                                            if (kata.DroppedLowestScore.HasValue && kata.DroppedHighestScore.HasValue && kata.JudgeScores.Count(s => s >= 50) >= 5)
+                                            {
+                                                liveLowIdx = kata.JudgeScores.IndexOf(kata.DroppedLowestScore.Value);
+                                                liveHighIdx = kata.JudgeScores.LastIndexOf(kata.DroppedHighestScore.Value);
+                                            }
+                                            <div class="d-flex align-items-center flex-wrap gap-1">
+                                                @for (int j = 0; j < kata.JudgeScores.Count; j++)
+                                                {
+                                                    double s = kata.JudgeScores[j];
+                                                    bool isLow = liveLowIdx.HasValue && j == liveLowIdx.Value;
+                                                    bool isHigh = liveHighIdx.HasValue && j == liveHighIdx.Value;
+                                                    string pillClass = isLow ? "home-judge-pill-low" : (isHigh ? "home-judge-pill-high" : "home-judge-pill");
+                                                    string titleText = isLow ? $"{Lang["Judge"]} {j + 1} — {Lang["LowestScore"]}" : (isHigh ? $"{Lang["Judge"]} {j + 1} — {Lang["HighestScore"]}" : $"{Lang["Judge"]} {j + 1}");
+                                                    <span class="badge rounded-pill @pillClass" title="@titleText">
+                                                        @if (isLow) { <span>↓ </span> }
+                                                        else if (isHigh) { <span>↑ </span> }
+                                                        @(s > 0 ? s.ToString("0") : "--")
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">@Lang["Notes"] : @Lang["NotNotes"]</span>
+                                        }
                                         @if (kata.FinalScore > 0)
                                         {
                                             <span class="badge rounded-pill bg-primary fs-6 px-3 py-1 fw-bold">
@@ -608,16 +636,32 @@
                                         </small>
                                     }
                                 </div>
-                                @if (!string.IsNullOrWhiteSpace(item.Notes) || !string.IsNullOrWhiteSpace(item.Score))
+                                @if (item.KataJudgeScores.Any(s => s > 0) || !string.IsNullOrWhiteSpace(item.Score))
                                 {
-                                    <div class="d-flex align-items-center gap-2">
-                                        @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                    int? schedLowIdx = null;
+                                    int? schedHighIdx = null;
+                                    if (item.KataDroppedLowest.HasValue && item.KataDroppedHighest.HasValue && item.KataJudgeScores.Count(s => s >= 50) >= 5)
+                                    {
+                                        schedLowIdx = item.KataJudgeScores.IndexOf(item.KataDroppedLowest.Value);
+                                        schedHighIdx = item.KataJudgeScores.LastIndexOf(item.KataDroppedHighest.Value);
+                                    }
+                                    <div class="d-flex align-items-center flex-wrap gap-1">
+                                        @for (int j = 0; j < item.KataJudgeScores.Count; j++)
                                         {
-                                            <small class="text-muted">@item.Notes</small>
+                                            double s = item.KataJudgeScores[j];
+                                            bool isLow = schedLowIdx.HasValue && j == schedLowIdx.Value;
+                                            bool isHigh = schedHighIdx.HasValue && j == schedHighIdx.Value;
+                                            string pillClass = isLow ? "home-judge-pill-low" : (isHigh ? "home-judge-pill-high" : "home-judge-pill");
+                                            string titleText = isLow ? $"{Lang["Judge"]} {j + 1} — {Lang["LowestScore"]}" : (isHigh ? $"{Lang["Judge"]} {j + 1} — {Lang["HighestScore"]}" : $"{Lang["Judge"]} {j + 1}");
+                                            <span class="badge rounded-pill @pillClass" title="@titleText">
+                                                @if (isLow) { <span>↓ </span> }
+                                                else if (isHigh) { <span>↑ </span> }
+                                                @(s > 0 ? s.ToString("0") : "--")
+                                            </span>
                                         }
-                                        @if (!string.IsNullOrWhiteSpace(item.Score))
+                                        @if (double.TryParse(item.Score, out double finalVal) && finalVal > 0)
                                         {
-                                            <span class="badge rounded-pill bg-primary fw-bold">@item.Score</span>
+                                            <span class="badge rounded-pill bg-primary fw-bold ms-1">@($"{finalVal:0} pts")</span>
                                         }
                                     </div>
                                 }
@@ -919,6 +963,9 @@
         public bool IsCurrentOnTatami { get; set; }
         public string Score { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
+        public List<double> KataJudgeScores { get; set; } = new();
+        public double? KataDroppedLowest { get; set; }
+        public double? KataDroppedHighest { get; set; }
     }
 
     protected override void OnParametersSet()
@@ -1223,7 +1270,10 @@
                         Status = k.Status,
                         IsCurrentOnTatami = isCurrent,
                         Score = k.FinalScore.ToString(),
-                        Notes = k.GetScoresDisplay(Lang)
+                        Notes = k.GetScoresDisplay(Lang),
+                        KataJudgeScores = k.JudgeScores.ToList(),
+                        KataDroppedLowest = k.DroppedLowestScore,
+                        KataDroppedHighest = k.DroppedHighestScore
                     });
                 }
             }
@@ -1455,6 +1505,34 @@
         background: rgba(37, 99, 235, 0.06);
         border: 1px solid rgba(37, 99, 235, 0.14);
         border-left: 3px solid #2563eb;
+    }
+
+    .home-judge-pill {
+        background: #ffffff;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        font-weight: 700;
+        font-size: 0.74rem;
+    }
+
+    .home-judge-pill-low {
+        background: rgba(14, 165, 233, 0.12);
+        color: #0369a1;
+        border: 1px dashed #38bdf8;
+        text-decoration: line-through;
+        opacity: 0.75;
+        font-weight: 600;
+        font-size: 0.72rem;
+    }
+
+    .home-judge-pill-high {
+        background: rgba(244, 63, 94, 0.12);
+        color: #be123c;
+        border: 1px dashed #fb7185;
+        text-decoration: line-through;
+        opacity: 0.75;
+        font-weight: 600;
+        font-size: 0.72rem;
     }
 
     .home-schedule-inprogress {
