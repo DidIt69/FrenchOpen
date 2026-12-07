@@ -10,54 +10,55 @@
 
 <PageTitle>Contrôle de la Pesée - Open de France</PageTitle>
 
-<div class="weighin-mobile-container pb-5">
-    <!-- Barre Supérieure Mobile / Desktop (Poste & Navigation) -->
-    <div class="weighin-topbar card border-0 shadow-sm mb-2">
-        <div class="card-body p-2 p-md-3">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="fs-4">⚖️</span>
-                    <div>
-                        <h1 class="fs-5 fw-bold mb-0 text-dark">Pesée Officielle</h1>
-                        <small class="text-muted d-none d-sm-inline">Contrôle et validation des compétiteurs</small>
+<div class="weighin-mobile-container pb-5 px-2 px-md-3 pt-2">
+    <!-- Bannière Supérieure Mobile / Desktop (Poste & Navigation) -->
+    <div class="weighin-hero-banner p-3 mb-3 text-white shadow">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="fs-3">⚖️</span>
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h1 class="fs-5 fw-bold mb-0 text-white">Pesée Officielle</h1>
+                        <span class="badge rounded-pill bg-success">@validatedCount / @allCompetitors.Count (@progressPercent%)</span>
                     </div>
+                    <small class="text-white-50 d-none d-sm-inline">Contrôle et validation des compétiteurs</small>
+                </div>
+            </div>
+
+            <!-- Sélecteur de Poste & Actions -->
+            <div class="d-flex align-items-center flex-wrap gap-1 gap-md-2">
+                <div class="btn-group btn-group-sm" role="group">
+                    @foreach (var s in availableStations)
+                    {
+                        <button type="button"
+                                class="btn @(s.StationId == currentStationId ? "btn-warning text-dark fw-bold" : "btn-outline-light") px-2 py-1"
+                                @onclick="() => SelectStation(s.StationId)">
+                            @s.StationName
+                            @* @if (s.Competitor != null)
+                            {
+                                <span class="badge rounded-pill bg-danger ms-1">●</span>
+                            } *@
+                        </button>
+                    }
                 </div>
 
-                <!-- Sélecteur de Poste & Actions -->
-                <div class="d-flex align-items-center gap-1 gap-md-2">
-                    <div class="btn-group btn-group-sm" role="group">
-                        @foreach (var s in availableStations)
-                        {
-                            <button type="button"
-                                    class="btn @(s.StationId == currentStationId ? "btn-primary fw-bold" : "btn-outline-secondary") px-2 py-1"
-                                    @onclick="() => SelectStation(s.StationId)">
-                                @s.StationName
-                                @if (s.Competitor != null)
-                                {
-                                    <span class="badge bg-warning text-dark ms-1">●</span>
-                                }
-                            </button>
-                        }
-                    </div>
+                @* <button class="btn btn-sm btn-outline-light rounded-pill px-2" @onclick="AddNewStation" title="Ajouter un poste">
+                    ➕
+                </button> *@
 
-                    <button class="btn btn-sm btn-outline-secondary px-2" @onclick="AddNewStation" title="Ajouter un poste">
-                        ➕
-                    </button>
-
-                    <a href="@($"/weighin/display/{currentStationId}")" target="_blank" class="btn btn-sm btn-outline-info text-dark" title="Ouvrir l'écran d'affichage pour le compétiteur">
-                        📺<span class="d-none d-md-inline ms-1">Écran TV</span>
-                    </a>
-                </div>
+                @* <a href="@($"/weighin/display/{currentStationId}")" target="_blank" class="btn btn-sm btn-info text-dark fw-semibold rounded-pill px-3" title="Ouvrir l'écran d'affichage pour le compétiteur">
+                    📺<span class="d-none d-md-inline ms-1">Écran TV</span>
+                </a> *@
             </div>
         </div>
     </div>
 
     <!-- Barre d'Action Scanner : Optimisée Smartphone -->
-    <div class="card border-0 shadow-sm mb-3">
-        <div class="card-body p-2 p-md-3">
+    <div class="card weighin-card border-0 shadow-sm mb-3">
+        <div class="card-body p-3">
             <!-- Bouton Caméra Pleine Largeur sur Mobile -->
             <div class="mb-2">
-                <button class="btn @(isCameraActive ? "btn-danger" : "btn-primary") w-100 py-3 fs-5 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm touch-btn"
+                <button class="btn @(isCameraActive ? "btn-danger" : "btn-primary") w-100 py-3 fs-5 fw-bold rounded-pill d-flex align-items-center justify-content-center gap-2 shadow-sm touch-btn"
                         @onclick="ToggleCameraScanner">
                     <span class="fs-4">📷</span>
                     <span>@(isCameraActive ? "Fermer la Caméra" : "SCANNER UN QR CODE")</span>
@@ -66,9 +67,7 @@
 
             <!-- Saisie Manuelle ou Douchette Clavier -->
             <div class="input-group mb-2">
-                <span class="input-group-text bg-light text-muted">
-                    #
-                </span>
+                <span class="input-group-text bg-light text-muted fw-bold">#</span>
                 <input type="text"
                        @ref="scannerInputElement"
                        inputmode="numeric"
@@ -87,7 +86,7 @@
             </div>
 
             <!-- Sélection rapide par liste déroulante -->
-            <select class="form-select form-select-sm text-muted" @onchange="OnSelectCompetitorFromDropdown">
+            <select class="form-select form-select-sm text-muted rounded-pill px-3" @onchange="OnSelectCompetitorFromDropdown">
                 <option value="">-- Ou choisir un compétiteur dans la liste --</option>
                 @foreach (var c in allCompetitors.OrderBy(x => x.BibNumber ?? 9999).ThenBy(x => x.LastName))
                 {
@@ -99,7 +98,7 @@
 
             @if (!string.IsNullOrWhiteSpace(scanFeedbackMessage))
             {
-                <div class="alert @(scanFeedbackSuccess ? "alert-success" : "alert-warning") mt-2 mb-0 py-2 small d-flex justify-content-between align-items-center">
+                <div class="alert @(scanFeedbackSuccess ? "alert-success" : "alert-warning") rounded-4 mt-2 mb-0 py-2 small d-flex justify-content-between align-items-center">
                     <span>@scanFeedbackMessage</span>
                     <button type="button" class="btn-close btn-sm" @onclick="() => scanFeedbackMessage = string.Empty"></button>
                 </div>
@@ -141,19 +140,22 @@
     @if (currentStation.Competitor != null)
     {
         var comp = currentStation.Competitor;
-        <div class="card border-0 shadow-sm mb-3 @(currentStation.IsValidated ? "border-success border-2" : (currentStation.IsRejected ? "border-danger border-2" : ""))">
+        <div class="card weighin-card border-0 shadow mb-3 overflow-hidden @(currentStation.IsValidated ? "border-success border-2" : (currentStation.IsRejected ? "border-danger border-2" : ""))">
             <!-- En-tête Athlète Mobile -->
-            <div class="card-header bg-white py-2 px-3 border-bottom">
+            <div class="card-header weighin-athlete-header text-white py-3 px-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-dark fs-4 px-3 py-2 fw-bold">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge rounded-pill bg-warning text-dark fs-5 px-3 py-2 fw-bold">
                             @(comp.BibNumber.HasValue ? $"#{comp.BibNumber.Value}" : $"ID #{comp.Id}")
                         </span>
                         <div>
-                            <h2 class="fs-4 fw-bold mb-0 text-dark">@comp.FullName</h2>
-                            <div class="d-flex align-items-center gap-1 text-muted small">
-                                <img src="@comp.FlagImageUrl" alt="@comp.Country" class="border rounded-1" style="width: 20px; height: 14px; object-fit: cover;" />
-                                <span>@comp.Country</span> • <span>@comp.Club</span>
+                            <h2 class="fs-4 fw-bold mb-0 text-white">@comp.FullName</h2>
+                            <div class="d-flex align-items-center gap-1 text-white-50 small">
+                                @if (!string.IsNullOrEmpty(comp.FlagImageUrl))
+                                {
+                                    <img src="@comp.FlagImageUrl" alt="@comp.Country" class="border rounded-1 me-1" style="width: 20px; height: 14px; object-fit: cover;" />
+                                }
+                                <span>@comp.Club</span>
                             </div>
                         </div>
                     </div>
@@ -161,15 +163,15 @@
                     <div>
                         @if (currentStation.IsValidated || comp.IsWeighInValidated)
                         {
-                            <span class="badge bg-success fs-6 px-3 py-2">✅ VALIDÉ</span>
+                            <span class="badge rounded-pill bg-success fs-6 px-3 py-2">✅ VALIDÉ</span>
                         }
                         else if (currentStation.IsRejected)
                         {
-                            <span class="badge bg-danger fs-6 px-3 py-2">⚠️ HORS POIDS</span>
+                            <span class="badge rounded-pill bg-danger fs-6 px-3 py-2">⚠️ HORS POIDS</span>
                         }
                         else
                         {
-                            <span class="badge bg-warning text-dark fs-6 px-2 py-1">⏳ EN COURS</span>
+                            <span class="badge rounded-pill bg-warning text-dark fs-6 px-3 py-2">⏳ EN COURS</span>
                         }
                     </div>
                 </div>
@@ -251,7 +253,7 @@
 
                     <!-- BOUTONS D'ACTION MOBILES GÉANTS -->
                     <div class="d-grid gap-2">
-                        <button class="btn btn-success btn-lg fw-bold py-3 fs-5 shadow-sm touch-btn d-flex align-items-center justify-content-center gap-2"
+                        <button class="btn btn-success btn-lg rounded-pill fw-bold py-3 fs-5 shadow-sm touch-btn d-flex align-items-center justify-content-center gap-2"
                                 @onclick="ConfirmValidation">
                             <span>✅</span>
                             <span>VALIDER LA PESÉE (@currentWeighedWeight.ToString("F1") kg)</span>
@@ -259,13 +261,13 @@
 
                         <div class="row g-2">
                             <div class="col-6">
-                                <button class="btn btn-outline-danger w-100 py-2 fw-bold"
+                                <button class="btn btn-outline-danger rounded-pill w-100 py-2 fw-bold"
                                         @onclick="ConfirmRejection">
                                     ⚠️ Hors Poids
                                 </button>
                             </div>
                             <div class="col-6">
-                                <button class="btn btn-outline-secondary w-100 py-2 fw-bold"
+                                <button class="btn btn-outline-secondary rounded-pill w-100 py-2 fw-bold"
                                         @onclick="ResetCurrentStation">
                                     🔄 Suivant
                                 </button>
@@ -309,14 +311,14 @@
     else
     {
         <!-- État Poste Prêt / Standby -->
-        <div class="card border-0 shadow-sm text-center p-4 bg-light mb-3">
+        <div class="card weighin-card border-0 shadow-sm text-center p-4 bg-light mb-3">
             <div class="py-4">
                 <div class="display-3 mb-2">⚖️</div>
                 <h3 class="fw-bold text-dark fs-4">Poste @currentStationId Prêt</h3>
                 <p class="text-muted small mb-4">
                     Appuyez sur <strong>Scanner</strong> pour ouvrir la caméra ou tapez le numéro de dossard.
                 </p>
-                <button class="btn btn-primary btn-lg fw-bold px-4 py-3 shadow-sm touch-btn"
+                <button class="btn btn-primary btn-lg rounded-pill fw-bold px-4 py-3 shadow-sm touch-btn"
                         @onclick="ToggleCameraScanner">
                     📷 OUVRIR LA CAMÉRA
                 </button>
@@ -325,7 +327,7 @@
     }
 
     <!-- Statistiques & Historique (Format Accordéon Mobile) -->
-    <div class="card border-0 shadow-sm mb-3">
+    <div class="card weighin-card border-0 shadow-sm mb-3 overflow-hidden">
         <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center cursor-pointer"
              @onclick="() => isStatsOpen = !isStatsOpen"
              style="cursor: pointer;">
@@ -388,8 +390,22 @@
 <style>
     /* Styles Mobile-First Spécifiques pour Smartphone */
     .weighin-mobile-container {
-        max-width: 760px;
+        max-width: 780px;
         margin: 0 auto;
+    }
+
+    .weighin-hero-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-left: 5px solid #3b82f6;
+        border-radius: 16px;
+    }
+
+    .weighin-card {
+        border-radius: 16px;
+    }
+
+    .weighin-athlete-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     }
 
     /* Éviter l'auto-zoom de Safari iOS sur le focus des inputs */

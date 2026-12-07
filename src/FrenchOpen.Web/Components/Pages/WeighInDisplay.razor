@@ -71,8 +71,11 @@
 
                 <div class="athlete-validated-card">
                     <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
-                        <img src="@comp.FlagImageUrl" alt="@comp.Country" class="validated-flag" />
-                        <span class="badge bg-dark fs-3 px-3 py-1">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
+                        @if (!string.IsNullOrEmpty(comp.FlagImageUrl))
+                        {
+                            <img src="@comp.FlagImageUrl" alt="@comp.Country" class="validated-flag" />
+                        }
+                        <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
                     </div>
 
                     <h1 class="validated-name">@comp.FullName</h1>
@@ -117,8 +120,11 @@
 
                 <div class="athlete-rejected-card">
                     <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
-                        <img src="@comp.FlagImageUrl" alt="@comp.Country" class="validated-flag" />
-                        <span class="badge bg-dark fs-3 px-3 py-1">#(comp.BibNumber)</span>
+                        @if (!string.IsNullOrEmpty(comp.FlagImageUrl))
+                        {
+                            <img src="@comp.FlagImageUrl" alt="@comp.Country" class="validated-flag" />
+                        }
+                        <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
                     </div>
 
                     <h1 class="validated-name text-white">@comp.FullName</h1>
@@ -160,84 +166,100 @@
             var comp = stationState.Competitor;
             <div class="checking-screen animate-fade-in">
                 <!-- En-tête Athlète -->
-                <div class="athlete-main-banner">
+                <div class="athlete-main-banner mb-3 mb-lg-4">
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                         <div class="d-flex align-items-center gap-4">
-                            <img src="@comp.FlagImageUrl" alt="@comp.Country" class="athlete-flag-lg" />
+                            @if (!string.IsNullOrEmpty(comp.FlagImageUrl))
+                            {
+                                <img src="@comp.FlagImageUrl" alt="@comp.Country" class="athlete-flag-lg" />
+                            }
                             <div>
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <span class="badge bg-primary fs-4 px-3 py-1">
+                                <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                                    <span class="badge rounded-pill bg-primary fs-5 px-3 py-2">
                                         @(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")
                                     </span>
-                                    <span class="badge bg-secondary fs-5 px-3 py-1">@comp.GradeName</span>
-                                    <span class="badge bg-dark fs-5 px-3 py-1">@comp.Age ans</span>
+                                    <span class="badge rounded-pill bg-secondary fs-6 px-3 py-2">@comp.GradeName</span>
+                                    <span class="badge rounded-pill bg-dark border border-secondary fs-6 px-3 py-2">@comp.Age ans</span>
                                 </div>
-                                <h1 class="athlete-name-display mb-0">@comp.FullName</h1>
-                                <div class="athlete-club-display text-white-50">@comp.Club</div>
+                                <h1 class="athlete-name-display mb-1">@comp.FullName</h1>
+                                <div class="athlete-club-display text-white-50">@comp.Club @(!string.IsNullOrEmpty(comp.Country) ? "" : "")</div>
                             </div>
+                        </div>
+
+                        <div class="pulse-indicator">
+                            <span class="pulse-dot"></span>
+                            <span class="fw-bold text-warning text-uppercase">Pesée en cours</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Grille Centrale : Poids & Épreuves -->
-                <div class="row" style="padding: 1rem 1rem;">
-                    <div class="weight-display-card @(stationState.IsWeightValid ? "compliant" : "non-compliant")">
-                        <div class="weight-header d-flex justify-content-between align-items-center">
-                            <span class="weight-title">POIDS SUR LA BALANCE</span>
-                            <span class="badge @(stationState.IsWeightValid ? "bg-success" : "bg-danger") fs-5 px-3 py-1">
-                                @(stationState.IsWeightValid ? "✅ CONFORME" : "⚠️ NON CONFORME")
-                            </span>
-                        </div>
-
-                        <div class="weight-giant-number">
-                            @((stationState.WeighedWeight ?? comp.Weight).ToString("F1"))
-                            <span class="weight-giant-unit">kg</span>
-                        </div>
-
-                        <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div>
-                                <span class="text-white-50">Poids déclaré :</span>
-                                <strong class="text-white ms-1 fs-5">@comp.Weight.ToString("F1") kg</strong>
+                <!-- Grille Centrale : Poids & Épreuves côte à côte -->
+                <div class="row g-3 g-lg-4 align-items-stretch">
+                    <div class="col-12 col-lg-7">
+                        <div class="weight-display-card h-100 d-flex flex-column justify-content-between @(stationState.IsWeightValid ? "compliant" : "non-compliant")">
+                            <div class="weight-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <span class="weight-title">POIDS SUR LA BALANCE</span>
+                                <span class="badge rounded-pill @(stationState.IsWeightValid ? "bg-success" : "bg-danger") fs-5 px-3 py-2">
+                                    @(stationState.IsWeightValid ? "✅ CONFORME" : "⚠️ NON CONFORME")
+                                </span>
                             </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Cadre Épreuves & Catégories -->
-                <div class="row" style="padding: 0rem 1rem 1rem 1rem;">
-                    <div class="category-display-card h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <h3 class="category-card-title mb-3">🥋 CATÉGORIE</h3>
+                            <div class="weight-giant-number text-center">
+                                @((stationState.WeighedWeight ?? comp.Weight).ToString("F1"))
+                                <span class="weight-giant-unit">kg</span>
+                            </div>
 
-                            <div class="event-item mb-3">
-                                <div class="event-type text-primary">KUMITE</div>
+                            <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white-50">Poids déclaré :</span>
+                                    <strong class="text-white ms-1 fs-5">@comp.Weight.ToString("F1") kg</strong>
+                                </div>
                                 @if (stationState.KumiteCategory != null)
                                 {
-                                    <div class="event-name">@stationState.KumiteCategory.Name</div>
-                                }
-                                else
-                                {
-                                    <div class="text-white-50 fst-italic">Non inscrit en Kumite</div>
-                                }
-                            </div>
-
-                            <div class="event-item">
-                                <div class="event-type text-success">KATA</div>
-                                @if (stationState.KataCategory != null)
-                                {
-                                    <div class="event-name">@stationState.KataCategory.Name</div>
-                                    <div class="event-limit text-white-50">Épreuve sans limite de poids</div>
-                                }
-                                else
-                                {
-                                    <div class="text-white-50 fst-italic">Non inscrit en Kata</div>
+                                    <div>
+                                        <span class="text-white-50">Limite catégorie :</span>
+                                        <strong class="text-warning ms-1 fs-5">@stationState.KumiteCategory.WeightLimitDisplay</strong>
+                                    </div>
                                 }
                             </div>
                         </div>
+                    </div>
 
-                        <div class="status-live-strip mt-3 text-center p-3 rounded">
-                            <span class="spinner-grow spinner-grow-sm text-warning me-2" role="status"></span>
-                            <span class="text-white fw-bold fs-5">En attente de validation...</span>
+                    <div class="col-12 col-lg-5">
+                        <div class="category-display-card h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <h3 class="category-card-title mb-3">🥋 CATÉGORIES</h3>
+
+                                <div class="event-item mb-3 p-3 rounded-3 bg-white bg-opacity-5">
+                                    <div class="event-type text-info mb-1">KUMITE</div>
+                                    @if (stationState.KumiteCategory != null)
+                                    {
+                                        <div class="event-name" style="color:black">@stationState.KumiteCategory.Name</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-black-50 fst-italic">Non inscrit en Kumite</div>
+                                    }
+                                </div>
+
+                                <div class="event-item p-3 rounded-3 bg-white bg-opacity-5">
+                                    <div class="event-type text-success mb-1">KATA</div>
+                                    @if (stationState.KataCategory != null)
+                                    {
+                                        <div class="event-name" style="color:black">@stationState.KataCategory.Name</div>
+                                        <div class="event-limit text-balck-50 small">Épreuve sans limite de poids</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-black-50 fst-italic">Non inscrit en Kata</div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="status-live-strip mt-3 text-center p-3 rounded-3">
+                                <span class="spinner-grow spinner-grow-sm text-warning me-2" role="status"></span>
+                                <span class="text-white fw-bold fs-5">En attente de validation...</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -253,12 +275,21 @@
         flex-direction: column;
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
-        background: radial-gradient(circle at 50% 20%, #1e293b 0%, #080c14 80%);
+        background: radial-gradient(circle at 50% 20%, #1e293b 0%, #080c14 85%);
         color: #f8fafc;
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         box-sizing: border-box;
-        padding: 1.5rem 2.5rem;
+        padding: clamp(1rem, 2.5vh, 1.75rem) clamp(1rem, 3vw, 2.5rem);
+    }
+
+    .weighin-main {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
     .weighin-header {
@@ -307,13 +338,14 @@
 
     .weighin-clock {
         font-family: 'Courier New', Courier, monospace;
+        font-variant-numeric: tabular-nums;
         font-size: 1.7rem;
         font-weight: 900;
         color: #38bdf8;
         background: rgba(0, 0, 0, 0.4);
-        padding: 0.4rem 1rem;
-        border-radius: 8px;
-        border: 1px solid rgba(56, 189, 248, 0.3);
+        padding: 0.4rem 1.15rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .weighin-main {
