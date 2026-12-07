@@ -15,17 +15,22 @@
     }
     else
     {
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h2 class="mb-0 fw-bold">
-                    ⏱️ Table - @tatami.Name
-                </h2>
-            </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <button class="btn @(tatami.IsPaused ? "btn-success fw-bold" : "btn-warning fw-bold")"
-                        @onclick="TogglePause">
-                    @(tatami.IsPaused ? "▶ REPRENDRE" : "⏸ PAUSE")
-                </button>
+        <div class="p-3 mb-3 text-white shadow controller-hero-banner">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="mb-0 fw-bold fs-4">
+                        ⏱️ Table - @tatami.Name
+                    </h2>
+                    <span class="badge rounded-pill @(tatami.IsPaused ? "bg-warning text-dark" : (tatami.CurrentDiscipline == CompetitionType.Kumite ? "bg-danger" : "bg-primary"))">
+                        @tatami.CurrentDiscipline
+                    </span>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm rounded-pill px-3 @(tatami.IsPaused ? "btn-success fw-bold" : "btn-warning text-dark fw-bold")"
+                            @onclick="TogglePause">
+                        @(tatami.IsPaused ? "▶ Reprendre" : "⏸ Pause")
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -81,36 +86,36 @@
             else
             {
                 <!-- Info combat actif -->
-                <div class="card bg-dark text-white mb-3">
-                    <div class="card-body d-flex justify-content-between align-items-center">
-                        <div>
-                            <span class="badge bg-warning text-dark fs-6">Match #@match.MatchNumber</span>
-                            <span class="badge bg-secondary ms-2 fs-6">@Lang[match.Category?.Name]</span>
-                            <span class="badge bg-secondary ms-2 fs-6">@Lang[match.RoundName]</span>
+                <div class="card controller-card controller-dark-header text-white mb-3 border-0">
+                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="badge rounded-pill bg-warning text-dark fs-6">Match #@match.MatchNumber</span>
+                            <span class="badge rounded-pill bg-secondary fs-6">@Lang[match.Category?.Name]</span>
+                            <span class="badge rounded-pill bg-secondary fs-6">@Lang[match.RoundName]</span>
                         </div>
-                        <div>
+                        <div class="d-flex align-items-center gap-2">
                             @if (match.ExtensionsCount > 0)
                             {
-                                <span class="badge bg-danger fs-5 px-3 py-2 me-2">
+                                <span class="badge rounded-pill bg-danger fs-6 px-3 py-2">
                                     ⚠️ @match.CurrentPeriodName
                                 </span>
                             }
-                            <span class="badge @(match.IsTimerRunning ? "bg-success" : "bg-warning text-dark") fs-6 px-3 py-2">
-                                @(match.IsTimerRunning ? "EN COURS" : "ARRÊTÉ")
+                            <span class="badge rounded-pill @(match.IsTimerRunning ? "bg-success" : "bg-warning text-dark") fs-6 px-3 py-2">
+                                @(match.IsTimerRunning ? "En cours" : "Arrêté")
                             </span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Section Chronomètre & Prolongations -->
-                <div class="card p-2 p-md-3 mb-3 text-center shadow-sm">
+                <div class="card controller-card border-0 p-3 p-md-4 mb-3 text-center">
                     <div class="controller-timer-digits fw-bold font-monospace @(match.RemainingSeconds <= 10 ? "text-danger" : (match.IsTimerRunning ? "text-success" : "text-primary")) mb-2 mb-md-3">
                         @FormatSeconds(match.RemainingSeconds)
                     </div>
 
                     <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
                         <button class="btn @(match.IsTimerRunning ? "btn-warning" : "btn-success") btn-lg px-3 px-md-4 py-2 py-md-3 fs-5 fs-md-4 fw-bold flex-grow-1 flex-md-grow-0" @onclick="ToggleTimer" style="min-height: 52px;">
-                            @(match.IsTimerRunning ? "⏸ PAUSE (Espace)" : "▶ DÉMARRER (Espace)")
+                            @(match.IsTimerRunning ? "⏸ Pause" : "▶ Démarrer")
                         </button>
                         <button class="btn btn-secondary btn-lg px-3 py-2 fs-6 fs-md-5" @onclick="ResetTimer" style="min-height: 52px;">
                             🔄 Remise à zéro
@@ -160,7 +165,7 @@
                         @if (match.ExtensionsCount < maxExt)
                         {
                             <button class="btn btn-danger btn-lg px-4 fw-bold w-md-auto" @onclick="AddExtension" style="min-height: 48px;">
-                                ➕ PROLONGATION @nextExt (@(nextExtDuration)s)
+                                PROLONGATION @nextExt (@(nextExtDuration)s)
                             </button>
                             <small class="d-block text-muted mt-1">
                                 En cas d'égalité : ajoute la prolongation #@nextExt (@(nextExtDuration)s) et réinitialise le chrono.
@@ -179,30 +184,33 @@
                 <div class="row g-3 mb-4">
                     <!-- AKA (Rouge) -->
                     <div class="col-md-6">
-                        <div class="card border-danger h-100 shadow">
-                            <div class="card-header bg-danger text-white py-2">
-                                <h4 class="d-flex mb-0 fw-bold justify-content-center">AKA</h4>
-                                <h4 class="d-flex mb-0 fw-bold justify-content-center">@match.AkaDisplayName</h4>
+                        <div class="card controller-card border-danger h-100 overflow-hidden">
+                            <div class="card-header controller-aka-header text-white py-3 border-0">
+                                <h4 class="d-flex mb-1 fw-bold justify-content-center">AKA</h4>
+                                <h4 class="d-flex mb-1 fw-bold justify-content-center text-center">@match.AkaDisplayName</h4>
                                 <div class="small d-flex align-items-center justify-content-center"
                                      title="@(match.AkaCompetitor != null ? $"{match.AkaCompetitor.CountryFlag} {match.AkaCompetitor.Club}" : "")">
-                                    <img src="@match.AkaCompetitor?.FlagImageUrl"
-                                         alt="@match.AkaCompetitor?.Country"
-                                         title="@match.AkaCompetitor?.Country"
-                                         class="border rounded-1 me-1 flex-shrink-0"
-                                         style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+                                    @if (!string.IsNullOrEmpty(match.AkaCompetitor?.FlagImageUrl))
+                                    {
+                                        <img src="@match.AkaCompetitor.FlagImageUrl"
+                                             alt="@match.AkaCompetitor.Country"
+                                             title="@match.AkaCompetitor.Country"
+                                             class="border rounded-1 me-1 flex-shrink-0"
+                                             style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+                                    }
                                     <div class="auto-scroll-container">
                                         <span class="auto-scroll-content">@(match.AkaCompetitor != null ? $" {match.AkaCompetitor.Club}" : "")</span>
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="mt-1 badge bg-secondary text-nowrap" style="width:100px;font-size: 0.75rem;">
+                                    <div class="mt-1 badge rounded-pill bg-dark bg-opacity-50 text-nowrap px-3" style="font-size: 0.75rem;">
                                         <small class="auto-scroll-content">@match.AkaCompetitor?.GradeName</small>
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-body text-center">
-                                <div class="d-grid gap-2">
-                                    <button class="btn btn-danger btn-lg fw-bold" @onclick="() => DeclareWinner(CornerColor.Aka, MatchWinnerReason.WazaAriDecision)">
+                            <div class="card-body text-center d-flex align-items-center justify-content-center">
+                                <div class="d-grid w-100">
+                                    <button class="btn btn-danger btn-lg fw-bold rounded-pill py-2" @onclick="() => DeclareWinner(CornerColor.Aka, MatchWinnerReason.WazaAriDecision)">
                                         🏆 DÉCLARER VAINQUEUR AKA
                                     </button>
                                 </div>
@@ -212,30 +220,33 @@
 
                     <!-- SHIRO (Blanc) -->
                     <div class="col-md-6">
-                        <div class="card border-secondary h-100 shadow">
-                            <div class="card-header bg-dark text-white py-2">
-                                <h4 class="d-flex mb-0 fw-bold justify-content-center">SHIRO</h4>
-                                <h4 class="d-flex mb-0 fw-bold justify-content-center">@match.ShiroDisplayName</h4>
+                        <div class="card controller-card border-secondary h-100 overflow-hidden">
+                            <div class="card-header controller-shiro-header text-white py-3 border-0">
+                                <h4 class="d-flex mb-1 fw-bold justify-content-center">SHIRO</h4>
+                                <h4 class="d-flex mb-1 fw-bold justify-content-center text-center">@match.ShiroDisplayName</h4>
                                 <div class="small d-flex align-items-center justify-content-center"
                                      title="@(match.ShiroCompetitor != null ? $"{match.ShiroCompetitor.CountryFlag} {match.ShiroCompetitor.Club}" : "")">
-                                    <img src="@match.ShiroCompetitor?.FlagImageUrl"
-                                         alt="@match.ShiroCompetitor?.Country"
-                                         title="@match.ShiroCompetitor?.Country"
-                                         class="border rounded-1 me-1 flex-shrink-0"
-                                         style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+                                    @if (!string.IsNullOrEmpty(match.ShiroCompetitor?.FlagImageUrl))
+                                    {
+                                        <img src="@match.ShiroCompetitor.FlagImageUrl"
+                                             alt="@match.ShiroCompetitor.Country"
+                                             title="@match.ShiroCompetitor.Country"
+                                             class="border rounded-1 me-1 flex-shrink-0"
+                                             style="width: 22px; height: 15px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+                                    }
                                     <div class="auto-scroll-container">
                                         <span class="auto-scroll-content">@(match.ShiroCompetitor != null ? $" {match.ShiroCompetitor.Club}" : "")</span>
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="mt-1 badge bg-secondary text-nowrap" style="width:100px;font-size: 0.75rem;">
+                                    <div class="mt-1 badge rounded-pill bg-secondary text-nowrap px-3" style="font-size: 0.75rem;">
                                         <small class="auto-scroll-content">@match.ShiroCompetitor?.GradeName</small>
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-body text-center">
-                                <div class="d-grid gap-2">
-                                    <button class="btn btn-dark btn-lg fw-bold" @onclick="() => DeclareWinner(CornerColor.Shiro, MatchWinnerReason.WazaAriDecision)">
+                            <div class="card-body text-center d-flex align-items-center justify-content-center">
+                                <div class="d-grid w-100">
+                                    <button class="btn btn-dark btn-lg fw-bold rounded-pill py-2" @onclick="() => DeclareWinner(CornerColor.Shiro, MatchWinnerReason.WazaAriDecision)">
                                         🏆 DÉCLARER VAINQUEUR SHIRO
                                     </button>
                                 </div>
@@ -252,8 +263,8 @@
             }
 
             <!-- Liste des combats assignés sur ce tatami -->
-            <div class="card">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="card controller-card border-0 overflow-hidden">
+                <div class="card-header controller-dark-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="mb-0 fw-bold">Combats Tatami @tatami.Number</h5>
                     <div class="d-flex align-items-center gap-2">
                         <span class="small fw-bold text-muted">Jour :</span>
@@ -410,12 +421,12 @@
         {
             <!-- Controller KATA -->
             var kata = tatami.CurrentKataPerformance;
-            <div class="card mb-3">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0 fw-bold">Saisie des notes Kata - Tatami @tatami.Number</h4>
+            <div class="card controller-card border-0 overflow-hidden mb-3">
+                <div class="card-header controller-kata-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h4 class="mb-0 fw-bold">🥋 Saisie des notes Kata - Tatami @tatami.Number</h4>
                     @if (kata != null)
                     {
-                        <span class="badge bg-light text-primary fs-6">
+                        <span class="badge rounded-pill bg-light text-primary fs-6 px-3">
                             Passage #@kata.PerformanceOrder - @(kata.Round == KataRound.Turn1 ? "Tour 1" : "Tour 2 (Finale)")
                         </span>
                     }
@@ -507,8 +518,8 @@
             </div>
 
             <!-- Liste des passages Kata -->
-            <div class="card">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="card controller-card border-0 overflow-hidden">
+                <div class="card-header controller-kata-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-3">
                         <h5 class="mb-0 fw-bold">Liste des passages</h5>
                         <div class="d-flex align-items-center gap-1">
@@ -931,10 +942,38 @@
 }
 
 <style>
+    .controller-hero-banner {
+        background: linear-gradient(135deg, #1b2838 0%, #0d121d 100%);
+        border-left: 5px solid #ffc107;
+        border-radius: 16px;
+    }
+
+    .controller-card {
+        border-radius: 16px;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .controller-dark-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .controller-kata-header {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    }
+
+    .controller-aka-header {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    }
+
+    .controller-shiro-header {
+        background: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+    }
+
     .controller-timer-digits {
         font-size: clamp(2.8rem, 11vw, 5.5rem);
         line-height: 1;
         letter-spacing: 2px;
+        font-variant-numeric: tabular-nums;
     }
 
     @@media (max-width: 576px) {
