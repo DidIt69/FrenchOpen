@@ -7,38 +7,40 @@
 <PageTitle>@Lang["BracketsTitle"]</PageTitle>
 
 <div class="container-fluid py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <div>
-            <h2 class="fw-bold mb-1">🏆 @Lang["BracketsTitle"]</h2>
-            <p class="text-muted mb-0">@Lang["BracketsSubtitle"]</p>
-        </div>
-
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-            @* Filtre par jour *@
-            <div class="d-flex align-items-center gap-2">
-                <span class="form-label mb-0 fw-bold">📅</span>
-                <select class="form-select" style="min-width: 130px;"
-                        @bind="SelectedDayStr" @bind:after="OnDayChanged">
-                    <option value="">@Lang["AllDays"]</option>
-                    @foreach (var day in AvailableDays)
-                    {
-                        <option value="@day">@Lang["DayFull"] @(day)</option>
-                    }
-                </select>
+    <div class="p-3 p-md-4 mb-4 text-white shadow brackets-hero-banner">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1 fs-4">🏆 @Lang["BracketsTitle"]</h2>
+                <p class="text-white-50 mb-0 small">@Lang["BracketsSubtitle"]</p>
             </div>
 
-            @* Filtre par catégorie *@
-            <div class="d-flex align-items-center gap-2">
-                <span class="form-label mb-0 fw-bold" style="white-space:nowrap;">@Lang["Category"] :</span>
-                <select class="form-select" @bind="selectedCategoryId" @bind:after="OnCategoryChanged" style="min-width: 280px;">
-                    @foreach (var cat in categories.OrderBy(c => c.CompetitionDay).ThenBy(c => c.OrderIndex).ThenBy(c => c.Name))
-                    {
-                        bool finished = IsCategoryFinished(cat);
-                        <option value="@cat.Id">
-                            @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) [#@cat.OrderIndex] 📅 @Lang["DayFull"]@(cat.CompetitionDay) • @Lang[cat.Name] @(!cat.AssignedTatamiId.HasValue ? Lang["WithoutTatami"] : "") @(finished ? "-" : "") @(finished ? Lang["Finished"] : "")
-                        </option>
-                    }
-                </select>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                @* Filtre par jour *@
+                <div class="d-flex align-items-center gap-2">
+                    <span class="form-label mb-0 fw-bold text-warning">📅</span>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold" style="min-width: 135px; cursor: pointer;"
+                            @bind="SelectedDayStr" @bind:after="OnDayChanged">
+                        <option value="">@Lang["AllDays"]</option>
+                        @foreach (var day in AvailableDays)
+                        {
+                            <option value="@day">@Lang["DayFull"] @(day)</option>
+                        }
+                    </select>
+                </div>
+
+                @* Filtre par catégorie *@
+                <div class="d-flex align-items-center gap-2">
+                    <span class="form-label mb-0 fw-bold text-warning small" style="white-space:nowrap;">@Lang["Category"] :</span>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold" @bind="selectedCategoryId" @bind:after="OnCategoryChanged" style="min-width: 260px; max-width: 420px; cursor: pointer;">
+                        @foreach (var cat in categories.OrderBy(c => c.CompetitionDay).ThenBy(c => c.OrderIndex).ThenBy(c => c.Name))
+                        {
+                            bool finished = IsCategoryFinished(cat);
+                            <option value="@cat.Id">
+                                @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) [#@cat.OrderIndex] 📅 @Lang["DayFull"]@(cat.CompetitionDay) • @Lang[cat.Name] @(!cat.AssignedTatamiId.HasValue ? Lang["WithoutTatami"] : "") @(finished ? "-" : "") @(finished ? Lang["Finished"] : "")
+                            </option>
+                        }
+                    </select>
+                </div>
             </div>
         </div>
     </div>
@@ -67,8 +69,8 @@
 
     @if (selectedCategory != null)
     {
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="card brackets-main-card border-0 mb-4 overflow-hidden">
+            <div class="card-header brackets-card-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div>
                     <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-1 gap-md-2 flex-wrap">
                         <h4 class="mb-0 fw-bold">@Lang[selectedCategory.Name]</h4>
@@ -562,17 +564,31 @@
                                             </div>
 
                                             <!-- Ligne 4 : notes juges + score -->
-                                            @if (!string.IsNullOrWhiteSpace(p.ScoresDisplay) || p.FinalScore > 0)
+                                            @if (p.JudgeScores.Any(s => s > 0) || p.FinalScore > 0)
                                             {
-                                                <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                    @if (!string.IsNullOrWhiteSpace(p.ScoresDisplay))
+                                                int? t1LowIdx = null;
+                                                int? t1HighIdx = null;
+                                                if (p.DroppedLowestScore.HasValue && p.DroppedHighestScore.HasValue && p.JudgeScores.Count(s => s >= 50) >= 5)
+                                                {
+                                                    t1LowIdx = p.JudgeScores.IndexOf(p.DroppedLowestScore.Value);
+                                                    t1HighIdx = p.JudgeScores.LastIndexOf(p.DroppedHighestScore.Value);
+                                                }
+                                                <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                                    @for (int j = 0; j < p.JudgeScores.Count; j++)
                                                     {
-                                                        <small class="text-muted">@p.ScoresDisplay</small>
+                                                        double s = p.JudgeScores[j];
+                                                        bool isLow = t1LowIdx.HasValue && j == t1LowIdx.Value;
+                                                        bool isHigh = t1HighIdx.HasValue && j == t1HighIdx.Value;
+                                                        string pillClass = isLow ? "brackets-judge-pill-low" : (isHigh ? "brackets-judge-pill-high" : "brackets-judge-pill");
+                                                        <span class="badge rounded-pill @pillClass">
+                                                            @if (isLow) { <span>↓ </span> }
+                                                            else if (isHigh) { <span>↑ </span> }
+                                                            @(s > 0 ? s.ToString("0") : "--")
+                                                        </span>
                                                     }
-
                                                     @if (p.FinalScore > 0)
                                                     {
-                                                        <strong class="text-primary">@p.FinalScore.ToString("0")</strong>
+                                                        <span class="badge rounded-pill bg-primary fw-bold ms-1">@p.FinalScore.ToString("0") pts</span>
                                                     }
                                                 </div>
                                             }
@@ -658,9 +674,30 @@
                                                 </div>
 
                                                 <!-- Ligne 4 : notes juges -->
-                                                @if (!string.IsNullOrWhiteSpace(p.ScoresDisplay))
+                                                @if (p.JudgeScores.Any(s => s > 0))
                                                 {
-                                                    <small class="text-muted">@p.ScoresDisplay</small>
+                                                    int? t2LowIdx = null;
+                                                    int? t2HighIdx = null;
+                                                    if (p.DroppedLowestScore.HasValue && p.DroppedHighestScore.HasValue && p.JudgeScores.Count(s => s >= 50) >= 5)
+                                                    {
+                                                        t2LowIdx = p.JudgeScores.IndexOf(p.DroppedLowestScore.Value);
+                                                        t2HighIdx = p.JudgeScores.LastIndexOf(p.DroppedHighestScore.Value);
+                                                    }
+                                                    <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                                        @for (int j = 0; j < p.JudgeScores.Count; j++)
+                                                        {
+                                                            double s = p.JudgeScores[j];
+                                                            bool isLow = t2LowIdx.HasValue && j == t2LowIdx.Value;
+                                                            bool isHigh = t2HighIdx.HasValue && j == t2HighIdx.Value;
+                                                            string pillClass = isLow ? "brackets-judge-pill-low" : (isHigh ? "brackets-judge-pill-high" : "brackets-judge-pill");
+                                                            <span class="badge rounded-pill @pillClass"
+                                                                  title="@(isLow ? $"{Lang["Judge"]} {j + 1} — {Lang["LowestScore"]}" : (isHigh ? $"{Lang["Judge"]} {j + 1} — {Lang["HighestScore"]}" : $"{Lang["Judge"]} {j + 1}"))">
+                                                                @if (isLow) { <span>↓ </span> }
+                                                                else if (isHigh) { <span>↑ </span> }
+                                                                @(s > 0 ? s.ToString("0") : "--")
+                                                            </span>
+                                                        }
+                                                    </div>
                                                 }
                                             </li>
                                         }
@@ -1080,22 +1117,79 @@
         z-index: 1;
     }
 
+    .brackets-hero-banner {
+        background: linear-gradient(135deg, #1b2838 0%, #0d121d 100%);
+        border-left: 5px solid #ffc107;
+        border-radius: 16px;
+    }
+
+    .brackets-main-card {
+        border-radius: 16px;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .brackets-card-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-bottom: none;
+    }
+
+    .round-header {
+        background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+        color: #1e293b;
+        border-radius: 10px !important;
+        letter-spacing: 0.6px;
+        font-size: 0.82rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .brackets-judge-pill {
+        background: #ffffff;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        font-weight: 700;
+        font-size: 0.74rem;
+    }
+
+    .brackets-judge-pill-low {
+        background: rgba(14, 165, 233, 0.12);
+        color: #0369a1;
+        border: 1px dashed #38bdf8;
+        text-decoration: line-through;
+        opacity: 0.75;
+        font-weight: 600;
+        font-size: 0.72rem;
+    }
+
+    .brackets-judge-pill-high {
+        background: rgba(244, 63, 94, 0.12);
+        color: #be123c;
+        border: 1px dashed #fb7185;
+        text-decoration: line-through;
+        opacity: 0.75;
+        font-weight: 600;
+        font-size: 0.72rem;
+    }
+
     .bracket-match-card {
         background: #fff;
-        border: 2px solid #dee2e6;
-        border-radius: 8px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
         overflow: hidden;
-        transition: transform 0.2s;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .bracket-match-card:hover {
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
     }
 
     .bracket-match-card.in-progress {
-        border-color: #0d6efd;
-        box-shadow: 0 0 15px rgba(13, 110, 253, 0.4);
+        border-color: #2563eb;
+        box-shadow: 0 0 18px rgba(37, 99, 235, 0.35);
     }
 
     .bracket-match-card.finished {
-        border-color: #198754;
+        border-color: #16a34a;
     }
 
     .fighter-row {
@@ -1103,8 +1197,16 @@
         align-items: center;
         padding: 8px 12px;
         gap: 8px;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid #f1f5f9;
         transition: background-color 0.15s ease-in-out, transform 0.15s ease-in-out;
+    }
+
+    .fighter-row.aka {
+        border-left: 3px solid #dc2626;
+    }
+
+    .fighter-row.shiro {
+        border-left: 3px solid #64748b;
     }
 
     .fighter-row:last-child {
@@ -1112,7 +1214,7 @@
     }
 
     .fighter-row.winner {
-        background-color: #f6fff9;
+        background: linear-gradient(90deg, rgba(22, 163, 74, 0.12) 0%, rgba(22, 163, 74, 0.03) 100%);
     }
 
     .draggable-slot {
