@@ -40,7 +40,7 @@
             <div class="tv-header-left">
                 @if (!string.IsNullOrEmpty(headerOrderLabel))
                 {
-                    <span class="fw-bold text-warning tv-match-number">@headerOrderLabel</span>
+                    <span class="badge bg-dark border border-warning text-warning rounded-pill px-3 py-1 fw-bold tv-match-number">@headerOrderLabel</span>
                 }
             </div>
             <div class="tv-header-center d-flex align-items-center justify-content-center">
@@ -179,14 +179,15 @@
                 else
                 {
                     <!-- Match Details Bar -->
-                    <div class="match-info-bar px-3">
-                        <div class="d-flex flex-column align-items-center text-center gap-1">
-                            <div class="fw-bold text-white tv-match-category">
+                    <div class="match-info-bar px-3 py-1">
+                        <div class="d-flex flex-wrap justify-content-center align-items-center text-center gap-2 gap-md-3">
+                            <span class="fw-bold text-white tv-match-category">
                                 @(!(String.IsNullOrEmpty(match.Category?.Name)) ? Lang[match.Category.Name] : String.Empty)
-                            </div>
-                            <div class="text-uppercase tv-match-round">
+                            </span>
+                            <span class="text-white-50 tv-match-round">•</span>
+                            <span class="text-uppercase fw-semibold tv-match-round">
                                 @Lang[match.RoundName]
-                            </div>
+                            </span>
                         </div>
                     </div>
 
@@ -283,15 +284,15 @@
             else
             {
                 <!-- Match Details Bar -->
-                <div class="match-info-bar px-3">
-                    <div class="d-flex flex-column align-items-center text-center gap-1">
-                        <div class="fw-bold text-white tv-match-category">
+                <div class="match-info-bar px-3 py-1">
+                    <div class="d-flex flex-wrap justify-content-center align-items-center text-center gap-2 gap-md-3">
+                        <span class="fw-bold text-white tv-match-category">
                             @(!string.IsNullOrEmpty(kata.Category?.Name) ? Lang[kata.Category.Name] : string.Empty)
-                        </div>
-
-                        <div class="text-uppercase tv-match-round">
+                        </span>
+                        <span class="text-white-50 tv-match-round">•</span>
+                        <span class="text-uppercase fw-semibold tv-match-round">
                             @(kata.Round == KataRound.Turn1 ? "Eliminatoire" : "Finale")
-                        </div>
+                        </span>
                     </div>
                 </div>
 
