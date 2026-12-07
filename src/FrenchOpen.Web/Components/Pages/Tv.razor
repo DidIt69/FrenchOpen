@@ -338,21 +338,25 @@
                             {
                                 int judgeNum = j + 1;
                                 double? score = kata.JudgeScores.Count > j ? kata.JudgeScores[j] : null;
+                                bool hasScore = score.HasValue && score.Value > 0;
                                 bool isLowest = lowestIdx.HasValue && j == lowestIdx.Value;
                                 bool isHighest = highestIdx.HasValue && j == highestIdx.Value;
+                                string boxClass = isLowest
+                                    ? "dropped-low"
+                                    : (isHighest ? "dropped-high" : (hasScore ? "scored" : ""));
 
-                                <div class="judge-score-box @(score.HasValue && score.Value > 0 ? "scored" : "") @(isLowest ? "dropped" : "") @(isHighest ? "dropped" : "")">
+                                <div class="judge-score-box @boxClass">
                                     <div class="judge-num">@Lang["Judge"] @judgeNum</div>
                                     <div class="judge-val">
-                                        @(score.HasValue && score.Value > 0 ? score.Value.ToString("0") : "--")
+                                        @(hasScore ? score!.Value.ToString("0") : "--")
                                     </div>
                                     @if (isLowest)
                                     {
-                                        <div class="dropped-badge">@Lang["LowestScore"]</div>
+                                        <span class="badge rounded-pill dropped-badge dropped-badge-low">↓ @Lang["LowestScore"]</span>
                                     }
                                     else if (isHighest)
                                     {
-                                        <div class="dropped-badge">@Lang["HighestScore"]</div>
+                                        <span class="badge rounded-pill dropped-badge dropped-badge-high">↑ @Lang["HighestScore"]</span>
                                     }
                                 </div>
                             }
@@ -822,15 +826,41 @@
     }
 
         .judge-score-box.scored {
-            border-color: #38bdf8;
-            box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+            border-color: #10b981;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.24);
         }
 
-        .judge-score-box.dropped {
-            opacity: 0.42;
-            text-decoration: line-through;
-            border-color: #475569;
+        .judge-score-box.dropped-low {
+            opacity: 0.65;
+            border: 2px dashed #38bdf8;
+            background: linear-gradient(180deg, rgba(14, 116, 144, 0.25) 0%, rgba(15, 23, 42, 0.9) 100%);
             box-shadow: none;
+        }
+
+        .judge-score-box.dropped-high {
+            opacity: 0.65;
+            border: 2px dashed #fb7185;
+            background: linear-gradient(180deg, rgba(159, 18, 57, 0.25) 0%, rgba(15, 23, 42, 0.9) 100%);
+            box-shadow: none;
+        }
+
+        .judge-score-box.dropped-low .judge-val,
+        .judge-score-box.dropped-high .judge-val {
+            text-decoration: line-through;
+            text-decoration-thickness: 3px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .dropped-badge-low {
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.6);
+            color: #7dd3fc !important;
+        }
+
+        .dropped-badge-high {
+            background: rgba(251, 113, 133, 0.2);
+            border: 1px solid rgba(251, 113, 133, 0.6);
+            color: #fda4af !important;
         }
 
     .tv-kata-hero {
