@@ -1,6 +1,7 @@
 @page "/brackets"
 @rendermode InteractiveServer
 @inject ITournamentService TournamentService
+@inject IJSRuntime JS
 @inject ILanguageService Lang
 @implements IDisposable
 
@@ -247,20 +248,25 @@
                                                                          class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                                 }
                                                                 <div class="flex-grow-1" style="min-width: 0;">
-                                                                    <div class="name text-truncate text-danger fw-bold">
-                                                                        @GetBracketCornerDisplay(match, CornerColor.Aka)
+                                                                    <div class="d-flex align-items-center gap-1" style="min-width: 0;">
+                                                                        <div class="name auto-scroll-container flex-grow-1 text-danger fw-bold" title="@GetBracketCornerDisplay(match, CornerColor.Aka)">
+                                                                            <span class="auto-scroll-content">@GetBracketCornerDisplay(match, CornerColor.Aka)</span>
+                                                                        </div>
                                                                         @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
                                                                         {
-                                                                            <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                            <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                                         }
                                                                         else if (match.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
                                                                         {
-                                                                            <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                            <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                                         }
                                                                     </div>
                                                                     @if (match.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(match.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(match.AkaCompetitor.GradeName)))
                                                                     {
-                                                                        <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.AkaCompetitor.Club, match.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                        string akaMeta = string.Join(" • ", new[] { match.AkaCompetitor.Club, match.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                                                                        <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@akaMeta">
+                                                                            <small class="auto-scroll-content">@akaMeta</small>
+                                                                        </div>
                                                                     }
                                                                 </div>
                                                                 <span class="score">
@@ -288,20 +294,25 @@
                                                                          class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                                 }
                                                                 <div class="flex-grow-1" style="min-width: 0;">
-                                                                    <div class="name text-truncate text-dark fw-bold">
-                                                                        @GetBracketCornerDisplay(match, CornerColor.Shiro)
+                                                                    <div class="d-flex align-items-center gap-1" style="min-width: 0;">
+                                                                        <div class="name auto-scroll-container flex-grow-1 text-dark fw-bold" title="@GetBracketCornerDisplay(match, CornerColor.Shiro)">
+                                                                            <span class="auto-scroll-content">@GetBracketCornerDisplay(match, CornerColor.Shiro)</span>
+                                                                        </div>
                                                                         @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
                                                                         {
-                                                                            <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                            <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                                         }
                                                                         else if (match.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
                                                                         {
-                                                                            <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                            <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                                         }
                                                                     </div>
                                                                     @if (match.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(match.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(match.ShiroCompetitor.GradeName)))
                                                                     {
-                                                                        <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.ShiroCompetitor.Club, match.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                        string shiroMeta = string.Join(" • ", new[] { match.ShiroCompetitor.Club, match.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                                                                        <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@shiroMeta">
+                                                                            <small class="auto-scroll-content">@shiroMeta</small>
+                                                                        </div>
                                                                     }
                                                                 </div>
                                                                 <span class="score">
@@ -357,20 +368,25 @@
                                                                      class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
-                                                                <div class="name text-truncate text-danger fw-bold">
-                                                                    @GetBracketCornerDisplay(bronzeMatch, CornerColor.Aka)
+                                                                <div class="d-flex align-items-center gap-1" style="min-width: 0;">
+                                                                    <div class="name auto-scroll-container flex-grow-1 text-danger fw-bold" title="@GetBracketCornerDisplay(bronzeMatch, CornerColor.Aka)">
+                                                                        <span class="auto-scroll-content">@GetBracketCornerDisplay(bronzeMatch, CornerColor.Aka)</span>
+                                                                    </div>
                                                                     @if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
-                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                        <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                                     }
                                                                     else if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
                                                                     {
-                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                        <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                                     }
                                                                 </div>
                                                                 @if (bronzeMatch.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(bronzeMatch.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(bronzeMatch.AkaCompetitor.GradeName)))
                                                                 {
-                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { bronzeMatch.AkaCompetitor.Club, bronzeMatch.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                    string bronzeAkaMeta = string.Join(" • ", new[] { bronzeMatch.AkaCompetitor.Club, bronzeMatch.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                                                                    <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@bronzeAkaMeta">
+                                                                        <small class="auto-scroll-content">@bronzeAkaMeta</small>
+                                                                    </div>
                                                                 }
                                                             </div>
                                                             <span class="score">
@@ -386,20 +402,25 @@
                                                                      class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
-                                                                <div class="name text-truncate text-dark fw-bold">
-                                                                    @GetBracketCornerDisplay(bronzeMatch, CornerColor.Shiro)
+                                                                <div class="d-flex align-items-center gap-1" style="min-width: 0;">
+                                                                    <div class="name auto-scroll-container flex-grow-1 text-dark fw-bold" title="@GetBracketCornerDisplay(bronzeMatch, CornerColor.Shiro)">
+                                                                        <span class="auto-scroll-content">@GetBracketCornerDisplay(bronzeMatch, CornerColor.Shiro)</span>
+                                                                    </div>
                                                                     @if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
-                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                        <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                                     }
                                                                     else if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
                                                                     {
-                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                        <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                                     }
                                                                 </div>
                                                                 @if (bronzeMatch.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(bronzeMatch.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(bronzeMatch.ShiroCompetitor.GradeName)))
                                                                 {
-                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { bronzeMatch.ShiroCompetitor.Club, bronzeMatch.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                    string bronzeShiroMeta = string.Join(" • ", new[] { bronzeMatch.ShiroCompetitor.Club, bronzeMatch.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                                                                    <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@bronzeShiroMeta">
+                                                                        <small class="auto-scroll-content">@bronzeShiroMeta</small>
+                                                                    </div>
                                                                 }
                                                             </div>
                                                             <span class="score">
@@ -472,20 +493,25 @@
                                                                      class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
-                                                                <div class="name text-truncate text-danger fw-bold">
-                                                                    @GetBracketCornerDisplay(match, CornerColor.Aka)
+                                                                <div class="d-flex align-items-center gap-1" style="min-width: 0;">
+                                                                    <div class="name auto-scroll-container flex-grow-1 text-danger fw-bold" title="@GetBracketCornerDisplay(match, CornerColor.Aka)">
+                                                                        <span class="auto-scroll-content">@GetBracketCornerDisplay(match, CornerColor.Aka)</span>
+                                                                    </div>
                                                                     @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
-                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                        <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                                     }
                                                                     else if (match.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
                                                                     {
-                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                        <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                                     }
                                                                 </div>
                                                                 @if (match.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(match.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(match.AkaCompetitor.GradeName)))
                                                                 {
-                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.AkaCompetitor.Club, match.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                    string akaMeta = string.Join(" • ", new[] { match.AkaCompetitor.Club, match.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                                                                    <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@akaMeta">
+                                                                        <small class="auto-scroll-content">@akaMeta</small>
+                                                                    </div>
                                                                 }
                                                             </div>
                                                             <span class="score">
@@ -513,20 +539,25 @@
                                                                      class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
-                                                                <div class="name text-truncate text-dark fw-bold">
-                                                                    @GetBracketCornerDisplay(match, CornerColor.Shiro)
+                                                                <div class="d-flex align-items-center gap-1" style="min-width: 0;">
+                                                                    <div class="name auto-scroll-container flex-grow-1 text-dark fw-bold" title="@GetBracketCornerDisplay(match, CornerColor.Shiro)">
+                                                                        <span class="auto-scroll-content">@GetBracketCornerDisplay(match, CornerColor.Shiro)</span>
+                                                                    </div>
                                                                     @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
-                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                        <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                                     }
                                                                     else if (match.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
                                                                     {
-                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                        <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                                     }
                                                                 </div>
                                                                 @if (match.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(match.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(match.ShiroCompetitor.GradeName)))
                                                                 {
-                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.ShiroCompetitor.Club, match.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                    string shiroMeta = string.Join(" • ", new[] { match.ShiroCompetitor.Club, match.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                                                                    <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@shiroMeta">
+                                                                        <small class="auto-scroll-content">@shiroMeta</small>
+                                                                    </div>
                                                                 }
                                                             </div>
                                                             <span class="score">
@@ -615,7 +646,7 @@
                                             </div>
 
                                             <!-- Ligne 2 : compétiteur + drapeau -->
-                                            <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                                            <div class="d-flex align-items-center gap-1 mb-1" style="min-width: 0;">
                                                 @if (p.Competitor != null)
                                                 {
                                                     <img 
@@ -625,22 +656,27 @@
                                                         class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" 
                                                     />
                                                 }
-                                                <strong>@p.CompetitorDisplayName</strong>
+                                                <div class="auto-scroll-container flex-grow-1 fw-bold" title="@p.CompetitorDisplayName">
+                                                    <span class="auto-scroll-content">@p.CompetitorDisplayName</span>
+                                                </div>
                                                 @if (p.Competitor?.Status == CompetitorStatus.Absent)
                                                 {
-                                                    <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                    <span class="badge bg-danger text-white flex-shrink-0" style="font-size:0.65rem;">ABS</span>
                                                 }
                                                 else if (p.Competitor?.Status == CompetitorStatus.Eliminated)
                                                 {
-                                                    <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                    <span class="badge bg-secondary text-white flex-shrink-0" style="font-size:0.65rem;">ÉLIM</span>
                                                 }
                                             </div>
 
                                             <!-- Ligne 3 : club + grade -->
-                                            <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                                            <div class="mb-1" style="min-width: 0;">
                                                 @if (p.Competitor != null)
                                                 {
-                                                    <small class="text-muted">@p.Competitor.Club • @p.Competitor.GradeName</small>
+                                                    string t1Meta = $"{p.Competitor.Club} • {p.Competitor.GradeName}";
+                                                    <div class="auto-scroll-container text-muted" style="font-size: 0.8rem;" title="@t1Meta">
+                                                        <small class="auto-scroll-content">@t1Meta</small>
+                                                    </div>
                                                 }
                                             </div>
 
@@ -732,7 +768,7 @@
                                                 </div>
 
                                                 <!-- Ligne 2 : compétiteur + drapeau + club + grade -->
-                                                <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                                                <div class="d-flex align-items-center gap-1 mb-1" style="min-width: 0;">
                                                     @if (p.Competitor != null)
                                                     {
                                                         <img 
@@ -743,14 +779,19 @@
                                                             style="width: 18px; height: 12px; object-fit: cover;" 
                                                         />
                                                     }
-                                                    <strong>@(p.Competitor?.FullName ?? "-")</strong>
+                                                    <div class="auto-scroll-container flex-grow-1 fw-bold" title="@(p.Competitor?.FullName ?? "-")">
+                                                        <span class="auto-scroll-content">@(p.Competitor?.FullName ?? "-")</span>
+                                                    </div>
                                                 </div>
 
                                                 <!-- Ligne 3 : compétiteur + drapeau + club + grade -->
-                                                <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                                                <div class="mb-1" style="min-width: 0;">
                                                     @if (p.Competitor != null)
                                                     {
-                                                        <small class="text-muted">(@p.Competitor.Club • @p.Competitor.GradeName)</small>
+                                                        string t2Meta = $"({p.Competitor.Club} • {p.Competitor.GradeName})";
+                                                        <div class="auto-scroll-container text-muted" style="font-size: 0.8rem;" title="@t2Meta">
+                                                            <small class="auto-scroll-content">@t2Meta</small>
+                                                        </div>
                                                     }
                                                 </div>
 
@@ -901,6 +942,15 @@
         RefreshData();
         TournamentService.OnStateChanged += HandleStateChanged;
         Lang.OnLanguageChanged += HandleLanguageChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("autoScrollManager.update");
+        }
+        catch { }
     }
 
     private void RefreshData()
