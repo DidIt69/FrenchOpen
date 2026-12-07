@@ -197,9 +197,14 @@
                                                     bool isShiroHover = dragHoverTarget == $"k_{match.Id}_Shiro";
 
                                                     <div class="bracket-match-slot">
-                                                    <div class="bracket-match-card @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
-                                                        <div class="match-meta d-flex justify-content-between align-items-center small text-muted px-2 py-1 bg-light border-bottom">
-                                                            <span class="fw-bold">#@match.MatchNumber</span>
+                                                    <div class="bracket-match-card p-2 @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
+                                                        <div class="match-meta d-flex justify-content-between align-items-center small text-muted pb-1 mb-2 border-bottom">
+                                                            <div>
+                                                                @if (match.MatchNumber > 0)
+                                                                {
+                                                                    <span class="badge rounded-pill bg-dark text-white">#@match.MatchNumber</span>
+                                                                }
+                                                            </div>
                                                             @if (isAdmin)
                                                             {
                                                                 <div class="d-flex align-items-center gap-1">
@@ -217,70 +222,92 @@
                                                             }
                                                             else if (match.Tatami != null)
                                                             {
-                                                                <span class="badge bg-light text-dark border">@match.Tatami.Name</span>
+                                                                <span class="badge rounded-pill bg-secondary">@match.Tatami.Name</span>
                                                             }
                                                         </div>
 
-                                                        <!-- AKA -->
-                                                        <div class="fighter-row aka @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragAka ? "draggable-slot" : "") @(isAkaHover ? "drop-target-hover" : "")"
-                                                             draggable="@(canDragAka ? "true" : "false")"
-                                                             @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Aka)"
-                                                             @ondragend="ResetDrag"
-                                                             @ondragover="HandleDragOver"
-                                                             @ondragover:preventDefault="true"
-                                                             @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Aka)"
-                                                             @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Aka)"
-                                                             @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Aka)">
-                                                            <span class="corner-indicator red"></span>
-                                                            @if (canDragAka)
-                                                            {
-                                                                <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
-                                                            }
-                                                            <span class="name text-truncate">
-                                                                @match.AkaDisplayName
-                                                                @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
+                                                        <div class="d-flex flex-column gap-1">
+                                                            <!-- AKA -->
+                                                            <div class="fighter-row aka rounded-2 @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragAka ? "draggable-slot" : "") @(isAkaHover ? "drop-target-hover" : "")"
+                                                                 draggable="@(canDragAka ? "true" : "false")"
+                                                                 @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Aka)"
+                                                                 @ondragend="ResetDrag"
+                                                                 @ondragover="HandleDragOver"
+                                                                 @ondragover:preventDefault="true"
+                                                                 @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Aka)"
+                                                                 @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Aka)"
+                                                                 @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Aka)">
+                                                                @if (canDragAka)
                                                                 {
-                                                                    <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                    <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
                                                                 }
-                                                                else if (match.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                @if (!string.IsNullOrEmpty(match.AkaCompetitor?.FlagImageUrl))
                                                                 {
-                                                                    <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                    <img src="@match.AkaCompetitor.FlagImageUrl" alt="@match.AkaCompetitor.Country" title="@match.AkaCompetitor.Country"
+                                                                         class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                                 }
-                                                            </span>
-                                                            <span class="score">
-                                                                @(match.AkaIppon > 0 ? "IPPON" : (match.AkaWazaAri > 0 ? $"{match.AkaWazaAri} W" : ""))
-                                                            </span>
-                                                        </div>
+                                                                <div class="flex-grow-1" style="min-width: 0;">
+                                                                    <div class="name text-truncate text-danger fw-bold">
+                                                                        @FormatBracketFighterName(match.AkaDisplayName)
+                                                                        @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
+                                                                        {
+                                                                            <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                        }
+                                                                        else if (match.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                        {
+                                                                            <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                        }
+                                                                    </div>
+                                                                    @if (match.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(match.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(match.AkaCompetitor.GradeName)))
+                                                                    {
+                                                                        <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.AkaCompetitor.Club, match.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                    }
+                                                                </div>
+                                                                <span class="score">
+                                                                    @(match.AkaIppon > 0 ? "IPPON" : (match.AkaWazaAri > 0 ? $"{match.AkaWazaAri} W" : ""))
+                                                                </span>
+                                                            </div>
 
-                                                        <!-- SHIRO -->
-                                                        <div class="fighter-row shiro @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragShiro ? "draggable-slot" : "") @(isShiroHover ? "drop-target-hover" : "")"
-                                                             draggable="@(canDragShiro ? "true" : "false")"
-                                                             @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Shiro)"
-                                                             @ondragend="ResetDrag"
-                                                             @ondragover="HandleDragOver"
-                                                             @ondragover:preventDefault="true"
-                                                             @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Shiro)"
-                                                             @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Shiro)"
-                                                             @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Shiro)">
-                                                            <span class="corner-indicator white"></span>
-                                                            @if (canDragShiro)
-                                                            {
-                                                                <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
-                                                            }
-                                                            <span class="name text-truncate">
-                                                                @match.ShiroDisplayName
-                                                                @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
+                                                            <!-- SHIRO -->
+                                                            <div class="fighter-row shiro rounded-2 @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragShiro ? "draggable-slot" : "") @(isShiroHover ? "drop-target-hover" : "")"
+                                                                 draggable="@(canDragShiro ? "true" : "false")"
+                                                                 @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Shiro)"
+                                                                 @ondragend="ResetDrag"
+                                                                 @ondragover="HandleDragOver"
+                                                                 @ondragover:preventDefault="true"
+                                                                 @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Shiro)"
+                                                                 @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Shiro)"
+                                                                 @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Shiro)">
+                                                                @if (canDragShiro)
                                                                 {
-                                                                    <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                    <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
                                                                 }
-                                                                else if (match.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                @if (!string.IsNullOrEmpty(match.ShiroCompetitor?.FlagImageUrl))
                                                                 {
-                                                                    <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                    <img src="@match.ShiroCompetitor.FlagImageUrl" alt="@match.ShiroCompetitor.Country" title="@match.ShiroCompetitor.Country"
+                                                                         class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                                 }
-                                                            </span>
-                                                            <span class="score">
-                                                                @(match.ShiroIppon > 0 ? "IPPON" : (match.ShiroWazaAri > 0 ? $"{match.ShiroWazaAri} W" : ""))
-                                                            </span>
+                                                                <div class="flex-grow-1" style="min-width: 0;">
+                                                                    <div class="name text-truncate text-dark fw-bold">
+                                                                        @FormatBracketFighterName(match.ShiroDisplayName)
+                                                                        @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
+                                                                        {
+                                                                            <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                        }
+                                                                        else if (match.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                        {
+                                                                            <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                        }
+                                                                    </div>
+                                                                    @if (match.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(match.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(match.ShiroCompetitor.GradeName)))
+                                                                    {
+                                                                        <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.ShiroCompetitor.Club, match.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                    }
+                                                                </div>
+                                                                <span class="score">
+                                                                    @(match.ShiroIppon > 0 ? "IPPON" : (match.ShiroWazaAri > 0 ? $"{match.ShiroWazaAri} W" : ""))
+                                                                </span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -292,9 +319,14 @@
                                                 <div class="small fw-bold text-center text-uppercase text-dark bg-warning-subtle py-1 px-2 rounded mb-2 border border-warning">
                                                     🥉 @Lang["BronzeMatch"]
                                                 </div>
-                                                <div class="bracket-match-card border-warning @(bronzeMatch.Status == MatchStatus.Finished ? "finished" : "") @(bronzeMatch.Status == MatchStatus.InProgress ? "in-progress" : "")">
-                                                    <div class="match-meta d-flex justify-content-between align-items-center small text-muted px-2 py-1 bg-warning-subtle border-bottom">
-                                                        <span class="fw-bold">#@bronzeMatch.MatchNumber</span>
+                                                <div class="bracket-match-card p-2 border-warning @(bronzeMatch.Status == MatchStatus.Finished ? "finished" : "") @(bronzeMatch.Status == MatchStatus.InProgress ? "in-progress" : "")">
+                                                    <div class="match-meta d-flex justify-content-between align-items-center small text-muted pb-1 mb-2 border-bottom">
+                                                        <div>
+                                                            @if (bronzeMatch.MatchNumber > 0)
+                                                            {
+                                                                <span class="badge rounded-pill bg-dark text-white">#@bronzeMatch.MatchNumber</span>
+                                                            }
+                                                        </div>
                                                         @if (isAdmin)
                                                         {
                                                             <div class="d-flex align-items-center gap-1">
@@ -312,46 +344,68 @@
                                                         }
                                                         else if (bronzeMatch.Tatami != null)
                                                         {
-                                                            <span class="badge bg-light text-dark border">@bronzeMatch.Tatami.Name</span>
+                                                            <span class="badge rounded-pill bg-secondary">@bronzeMatch.Tatami.Name</span>
                                                         }
                                                     </div>
 
-                                                    <!-- AKA -->
-                                                    <div class="fighter-row aka @(bronzeMatch.WinnerCompetitorId == bronzeMatch.AkaCompetitorId && bronzeMatch.Status == MatchStatus.Finished ? "winner fw-bold" : "")">
-                                                        <span class="corner-indicator red"></span>
-                                                        <span class="name text-truncate">
-                                                            @bronzeMatch.AkaDisplayName
-                                                            @if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Absent)
+                                                    <div class="d-flex flex-column gap-1">
+                                                        <!-- AKA -->
+                                                        <div class="fighter-row aka rounded-2 @(bronzeMatch.WinnerCompetitorId == bronzeMatch.AkaCompetitorId && bronzeMatch.Status == MatchStatus.Finished ? "winner fw-bold" : "")">
+                                                            @if (!string.IsNullOrEmpty(bronzeMatch.AkaCompetitor?.FlagImageUrl))
                                                             {
-                                                                <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                <img src="@bronzeMatch.AkaCompetitor.FlagImageUrl" alt="@bronzeMatch.AkaCompetitor.Country" title="@bronzeMatch.AkaCompetitor.Country"
+                                                                     class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
-                                                            else if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
-                                                            {
-                                                                <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
-                                                            }
-                                                        </span>
-                                                        <span class="score">
-                                                            @(bronzeMatch.AkaIppon > 0 ? "IPPON" : (bronzeMatch.AkaWazaAri > 0 ? $"{bronzeMatch.AkaWazaAri} W" : ""))
-                                                        </span>
-                                                    </div>
+                                                            <div class="flex-grow-1" style="min-width: 0;">
+                                                                <div class="name text-truncate text-danger fw-bold">
+                                                                    @FormatBracketFighterName(bronzeMatch.AkaDisplayName)
+                                                                    @if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Absent)
+                                                                    {
+                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                    }
+                                                                    else if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                    {
+                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                    }
+                                                                </div>
+                                                                @if (bronzeMatch.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(bronzeMatch.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(bronzeMatch.AkaCompetitor.GradeName)))
+                                                                {
+                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { bronzeMatch.AkaCompetitor.Club, bronzeMatch.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                }
+                                                            </div>
+                                                            <span class="score">
+                                                                @(bronzeMatch.AkaIppon > 0 ? "IPPON" : (bronzeMatch.AkaWazaAri > 0 ? $"{bronzeMatch.AkaWazaAri} W" : ""))
+                                                            </span>
+                                                        </div>
 
-                                                    <!-- SHIRO -->
-                                                    <div class="fighter-row shiro @(bronzeMatch.WinnerCompetitorId == bronzeMatch.ShiroCompetitorId && bronzeMatch.Status == MatchStatus.Finished ? "winner fw-bold" : "")">
-                                                        <span class="corner-indicator white"></span>
-                                                        <span class="name text-truncate">
-                                                            @bronzeMatch.ShiroDisplayName
-                                                            @if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Absent)
+                                                        <!-- SHIRO -->
+                                                        <div class="fighter-row shiro rounded-2 @(bronzeMatch.WinnerCompetitorId == bronzeMatch.ShiroCompetitorId && bronzeMatch.Status == MatchStatus.Finished ? "winner fw-bold" : "")">
+                                                            @if (!string.IsNullOrEmpty(bronzeMatch.ShiroCompetitor?.FlagImageUrl))
                                                             {
-                                                                <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                <img src="@bronzeMatch.ShiroCompetitor.FlagImageUrl" alt="@bronzeMatch.ShiroCompetitor.Country" title="@bronzeMatch.ShiroCompetitor.Country"
+                                                                     class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
-                                                            else if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
-                                                            {
-                                                                <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
-                                                            }
-                                                        </span>
-                                                        <span class="score">
-                                                            @(bronzeMatch.ShiroIppon > 0 ? "IPPON" : (bronzeMatch.ShiroWazaAri > 0 ? $"{bronzeMatch.ShiroWazaAri} W" : ""))
-                                                        </span>
+                                                            <div class="flex-grow-1" style="min-width: 0;">
+                                                                <div class="name text-truncate text-dark fw-bold">
+                                                                    @FormatBracketFighterName(bronzeMatch.ShiroDisplayName)
+                                                                    @if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Absent)
+                                                                    {
+                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                    }
+                                                                    else if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                    {
+                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                    }
+                                                                </div>
+                                                                @if (bronzeMatch.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(bronzeMatch.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(bronzeMatch.ShiroCompetitor.GradeName)))
+                                                                {
+                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { bronzeMatch.ShiroCompetitor.Club, bronzeMatch.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                }
+                                                            </div>
+                                                            <span class="score">
+                                                                @(bronzeMatch.ShiroIppon > 0 ? "IPPON" : (bronzeMatch.ShiroWazaAri > 0 ? $"{bronzeMatch.ShiroWazaAri} W" : ""))
+                                                            </span>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -368,9 +422,14 @@
                                                 bool isShiroHover = dragHoverTarget == $"k_{match.Id}_Shiro";
 
                                                 <div class="bracket-match-slot">
-                                                    <div class="bracket-match-card @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
-                                                    <div class="match-meta d-flex justify-content-between align-items-center small text-muted px-2 py-1 bg-light border-bottom">
-                                                        <span class="fw-bold">#@match.MatchNumber</span>
+                                                    <div class="bracket-match-card p-2 @(match.Status == MatchStatus.Finished ? "finished" : "") @(match.Status == MatchStatus.InProgress ? "in-progress" : "")">
+                                                    <div class="match-meta d-flex justify-content-between align-items-center small text-muted pb-1 mb-2 border-bottom">
+                                                        <div>
+                                                            @if (match.MatchNumber > 0)
+                                                            {
+                                                                <span class="badge rounded-pill bg-dark text-white">#@match.MatchNumber</span>
+                                                            }
+                                                        </div>
                                                         @if (isAdmin)
                                                         {
                                                             <div class="d-flex align-items-center gap-1">
@@ -388,70 +447,92 @@
                                                         }
                                                         else if (match.Tatami != null)
                                                         {
-                                                            <span class="badge bg-light text-dark border">@match.Tatami.Name</span>
+                                                            <span class="badge rounded-pill bg-secondary">@match.Tatami.Name</span>
                                                         }
                                                     </div>
 
-                                                    <!-- AKA -->
-                                                    <div class="fighter-row aka @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragAka ? "draggable-slot" : "") @(isAkaHover ? "drop-target-hover" : "")"
-                                                         draggable="@(canDragAka ? "true" : "false")"
-                                                         @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Aka)"
-                                                         @ondragend="ResetDrag"
-                                                         @ondragover="HandleDragOver"
-                                                         @ondragover:preventDefault="true"
-                                                         @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Aka)"
-                                                         @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Aka)"
-                                                         @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Aka)">
-                                                        <span class="corner-indicator red"></span>
-                                                        @if (canDragAka)
-                                                        {
-                                                            <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
-                                                        }
-                                                        <span class="name text-truncate">
-                                                            @match.AkaDisplayName
-                                                            @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
+                                                    <div class="d-flex flex-column gap-1">
+                                                        <!-- AKA -->
+                                                        <div class="fighter-row aka rounded-2 @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragAka ? "draggable-slot" : "") @(isAkaHover ? "drop-target-hover" : "")"
+                                                             draggable="@(canDragAka ? "true" : "false")"
+                                                             @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Aka)"
+                                                             @ondragend="ResetDrag"
+                                                             @ondragover="HandleDragOver"
+                                                             @ondragover:preventDefault="true"
+                                                             @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Aka)"
+                                                             @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Aka)"
+                                                             @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Aka)">
+                                                            @if (canDragAka)
                                                             {
-                                                                <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
                                                             }
-                                                            else if (match.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                            @if (!string.IsNullOrEmpty(match.AkaCompetitor?.FlagImageUrl))
                                                             {
-                                                                <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                <img src="@match.AkaCompetitor.FlagImageUrl" alt="@match.AkaCompetitor.Country" title="@match.AkaCompetitor.Country"
+                                                                     class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
-                                                        </span>
-                                                        <span class="score">
-                                                            @(match.AkaIppon > 0 ? "IPPON" : (match.AkaWazaAri > 0 ? $"{match.AkaWazaAri} W" : ""))
-                                                        </span>
-                                                    </div>
+                                                            <div class="flex-grow-1" style="min-width: 0;">
+                                                                <div class="name text-truncate text-danger fw-bold">
+                                                                    @FormatBracketFighterName(match.AkaDisplayName)
+                                                                    @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
+                                                                    {
+                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                    }
+                                                                    else if (match.AkaCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                    {
+                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                    }
+                                                                </div>
+                                                                @if (match.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(match.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(match.AkaCompetitor.GradeName)))
+                                                                {
+                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.AkaCompetitor.Club, match.AkaCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                }
+                                                            </div>
+                                                            <span class="score">
+                                                                @(match.AkaIppon > 0 ? "IPPON" : (match.AkaWazaAri > 0 ? $"{match.AkaWazaAri} W" : ""))
+                                                            </span>
+                                                        </div>
 
-                                                    <!-- SHIRO -->
-                                                    <div class="fighter-row shiro @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragShiro ? "draggable-slot" : "") @(isShiroHover ? "drop-target-hover" : "")"
-                                                         draggable="@(canDragShiro ? "true" : "false")"
-                                                         @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Shiro)"
-                                                         @ondragend="ResetDrag"
-                                                         @ondragover="HandleDragOver"
-                                                         @ondragover:preventDefault="true"
-                                                         @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Shiro)"
-                                                         @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Shiro)"
-                                                         @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Shiro)">
-                                                        <span class="corner-indicator white"></span>
-                                                        @if (canDragShiro)
-                                                        {
-                                                            <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
-                                                        }
-                                                        <span class="name text-truncate">
-                                                            @match.ShiroDisplayName
-                                                            @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
+                                                        <!-- SHIRO -->
+                                                        <div class="fighter-row shiro rounded-2 @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner fw-bold" : "") @(canDragShiro ? "draggable-slot" : "") @(isShiroHover ? "drop-target-hover" : "")"
+                                                             draggable="@(canDragShiro ? "true" : "false")"
+                                                             @ondragstart="() => OnKumiteDragStart(match.Id, CornerColor.Shiro)"
+                                                             @ondragend="ResetDrag"
+                                                             @ondragover="HandleDragOver"
+                                                             @ondragover:preventDefault="true"
+                                                             @ondragenter="() => OnKumiteDragEnter(match.Id, CornerColor.Shiro)"
+                                                             @ondragleave="() => OnKumiteDragLeave(match.Id, CornerColor.Shiro)"
+                                                             @ondrop="() => OnKumiteDrop(match.Id, CornerColor.Shiro)">
+                                                            @if (canDragShiro)
                                                             {
-                                                                <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                <span class="drag-handle" title="Glisser pour modifier le tirage">⠿</span>
                                                             }
-                                                            else if (match.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                            @if (!string.IsNullOrEmpty(match.ShiroCompetitor?.FlagImageUrl))
                                                             {
-                                                                <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                <img src="@match.ShiroCompetitor.FlagImageUrl" alt="@match.ShiroCompetitor.Country" title="@match.ShiroCompetitor.Country"
+                                                                     class="border rounded-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
                                                             }
-                                                        </span>
-                                                        <span class="score">
-                                                            @(match.ShiroIppon > 0 ? "IPPON" : (match.ShiroWazaAri > 0 ? $"{match.ShiroWazaAri} W" : ""))
-                                                        </span>
+                                                            <div class="flex-grow-1" style="min-width: 0;">
+                                                                <div class="name text-truncate text-dark fw-bold">
+                                                                    @FormatBracketFighterName(match.ShiroDisplayName)
+                                                                    @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
+                                                                    {
+                                                                        <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
+                                                                    }
+                                                                    else if (match.ShiroCompetitor?.Status == CompetitorStatus.Eliminated)
+                                                                    {
+                                                                        <span class="badge bg-secondary ms-1 text-white" style="font-size:0.65rem;">ÉLIM</span>
+                                                                    }
+                                                                </div>
+                                                                @if (match.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(match.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(match.ShiroCompetitor.GradeName)))
+                                                                {
+                                                                    <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">@string.Join(" • ", new[] { match.ShiroCompetitor.Club, match.ShiroCompetitor.GradeName }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                                                }
+                                                            </div>
+                                                            <span class="score">
+                                                                @(match.ShiroIppon > 0 ? "IPPON" : (match.ShiroWazaAri > 0 ? $"{match.ShiroWazaAri} W" : ""))
+                                                            </span>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 </div>
@@ -713,6 +794,18 @@
 </div>
 
 @code {
+    private static string FormatBracketFighterName(string? displayName)
+    {
+        if (string.IsNullOrWhiteSpace(displayName)) return "-";
+        string trimmed = displayName.Trim();
+        if (trimmed.Equals("(Exempt)", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("Exempt", StringComparison.OrdinalIgnoreCase))
+        {
+            return "-";
+        }
+        return displayName;
+    }
+
     [CascadingParameter]
     private Task<AuthenticationState>? AuthStateTask { get; set; }
 
@@ -1171,7 +1264,7 @@
     }
 
     .bracket-match-card {
-        background: #fff;
+        background: #f8fafc;
         border: 1.5px solid #cbd5e1;
         border-radius: 12px;
         box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
@@ -1195,26 +1288,24 @@
     .fighter-row {
         display: flex;
         align-items: center;
-        padding: 8px 12px;
-        gap: 8px;
-        border-bottom: 1px solid #f1f5f9;
+        padding: 6px 8px;
+        gap: 6px;
         transition: background-color 0.15s ease-in-out, transform 0.15s ease-in-out;
     }
 
     .fighter-row.aka {
+        background: rgba(220, 38, 38, 0.06);
         border-left: 3px solid #dc2626;
     }
 
     .fighter-row.shiro {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
         border-left: 3px solid #64748b;
     }
 
-    .fighter-row:last-child {
-        border-bottom: none;
-    }
-
     .fighter-row.winner {
-        background: linear-gradient(90deg, rgba(22, 163, 74, 0.12) 0%, rgba(22, 163, 74, 0.03) 100%);
+        background: linear-gradient(90deg, rgba(22, 163, 74, 0.14) 0%, rgba(22, 163, 74, 0.04) 100%);
     }
 
     .draggable-slot {
