@@ -248,7 +248,7 @@
                                                                 }
                                                                 <div class="flex-grow-1" style="min-width: 0;">
                                                                     <div class="name text-truncate text-danger fw-bold">
-                                                                        @FormatBracketFighterName(match.AkaDisplayName)
+                                                                        @GetBracketCornerDisplay(match, CornerColor.Aka)
                                                                         @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
                                                                         {
                                                                             <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
@@ -289,7 +289,7 @@
                                                                 }
                                                                 <div class="flex-grow-1" style="min-width: 0;">
                                                                     <div class="name text-truncate text-dark fw-bold">
-                                                                        @FormatBracketFighterName(match.ShiroDisplayName)
+                                                                        @GetBracketCornerDisplay(match, CornerColor.Shiro)
                                                                         @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
                                                                         {
                                                                             <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
@@ -358,7 +358,7 @@
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
                                                                 <div class="name text-truncate text-danger fw-bold">
-                                                                    @FormatBracketFighterName(bronzeMatch.AkaDisplayName)
+                                                                    @GetBracketCornerDisplay(bronzeMatch, CornerColor.Aka)
                                                                     @if (bronzeMatch.AkaCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
                                                                         <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
@@ -387,7 +387,7 @@
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
                                                                 <div class="name text-truncate text-dark fw-bold">
-                                                                    @FormatBracketFighterName(bronzeMatch.ShiroDisplayName)
+                                                                    @GetBracketCornerDisplay(bronzeMatch, CornerColor.Shiro)
                                                                     @if (bronzeMatch.ShiroCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
                                                                         <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
@@ -473,7 +473,7 @@
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
                                                                 <div class="name text-truncate text-danger fw-bold">
-                                                                    @FormatBracketFighterName(match.AkaDisplayName)
+                                                                    @GetBracketCornerDisplay(match, CornerColor.Aka)
                                                                     @if (match.AkaCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
                                                                         <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
@@ -514,7 +514,7 @@
                                                             }
                                                             <div class="flex-grow-1" style="min-width: 0;">
                                                                 <div class="name text-truncate text-dark fw-bold">
-                                                                    @FormatBracketFighterName(match.ShiroDisplayName)
+                                                                    @GetBracketCornerDisplay(match, CornerColor.Shiro)
                                                                     @if (match.ShiroCompetitor?.Status == CompetitorStatus.Absent)
                                                                     {
                                                                         <span class="badge bg-danger ms-1 text-white" style="font-size:0.65rem;">ABS</span>
@@ -794,16 +794,65 @@
 </div>
 
 @code {
-    private static string FormatBracketFighterName(string? displayName)
+    private string GetBracketCornerDisplay(KumiteMatch match, CornerColor corner)
     {
-        if (string.IsNullOrWhiteSpace(displayName)) return "-";
-        string trimmed = displayName.Trim();
-        if (trimmed.Equals("(Exempt)", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("Exempt", StringComparison.OrdinalIgnoreCase))
+        int? compId = corner == CornerColor.Aka ? match.AkaCompetitorId : match.ShiroCompetitorId;
+        string? displayName = corner == CornerColor.Aka ? match.AkaDisplayName : match.ShiroDisplayName;
+
+        if (compId.HasValue)
         {
+            if (!string.IsNullOrWhiteSpace(displayName))
+            {
+                string trimmed = displayName.Trim();
+                if (!trimmed.Equals("(Exempt)", StringComparison.OrdinalIgnoreCase)
+                    && !trimmed.Equals("Exempt", StringComparison.OrdinalIgnoreCase))
+                {
+                    return displayName;
+                }
+            }
             return "-";
         }
-        return displayName;
+
+        // Au 1er tour uniquement, un emplacement vide ou (Exempt) s'affiche "-"
+        if (match.BracketRound <= 1)
+        {
+            if (string.IsNullOrWhiteSpace(displayName)) return "-";
+            string trimmed = displayName.Trim();
+            if (trimmed.Equals("(Exempt)", StringComparison.OrdinalIgnoreCase)
+                || trimmed.Equals("Exempt", StringComparison.OrdinalIgnoreCase))
+            {
+                return "-";
+            }
+            return displayName;
+        }
+
+        // À partir du 2e tour, remplacer "-" / "En attente..." par le vainqueur / perdant du tour précédent
+        var feederMatch = categoryMatches.FirstOrDefault(m => m.NextMatchId == match.Id && m.NextMatchCorner == corner);
+        if (feederMatch != null)
+        {
+            if (feederMatch.MatchNumber > 0)
+            {
+                return $"Vainqueur du combat #{feederMatch.MatchNumber}";
+            }
+            if (feederMatch.WinnerCompetitor != null)
+            {
+                return feederMatch.WinnerCompetitor.FullName;
+            }
+            return "Vainqueur du tour précédent";
+        }
+
+        if (match.IsBronzeMatch)
+        {
+            var semiFeeder = categoryMatches.FirstOrDefault(m => m.BronzeMatchId == match.Id && m.BronzeMatchCorner == corner);
+            if (semiFeeder != null)
+            {
+                return semiFeeder.MatchNumber > 0
+                    ? $"Perdant du combat #{semiFeeder.MatchNumber}"
+                    : "Perdant du tour précédent";
+            }
+        }
+
+        return "Vainqueur du tour précédent";
     }
 
     [CascadingParameter]
