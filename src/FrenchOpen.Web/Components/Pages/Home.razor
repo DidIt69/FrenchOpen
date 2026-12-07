@@ -1,4 +1,4 @@
-@page "/"
+﻿@page "/"
 @page "/live"
 @rendermode InteractiveServer
 @inject ITournamentService TournamentService
@@ -265,86 +265,70 @@
                                     }
                                     else
                                     {
-                                        <ul class="list-group list-group-flush">
+                                        <div class="d-flex flex-column gap-2">
                                             @foreach (var up in upcoming)
                                             {
-                                                <li class="list-group-item px-0 py-2">
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <div class="home-upcoming-card p-2 rounded-3">
+                                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
                                                         <div class="d-flex align-items-center gap-1">
-                                                            <span class="badge bg-secondary me-1">#@up.MatchNumber</span>
-                                                            <small class="badge bg-light text-dark">@Lang[up.RoundName]</small>
+                                                            <span class="badge rounded-pill bg-dark text-white">#@up.MatchNumber</span>
+                                                            <span class="badge rounded-pill bg-light text-dark border">@Lang[up.RoundName]</span>
                                                         </div>
-                                                            <small class="text-muted">@Lang[up.Category?.Name]</small>
+                                                        <small class="text-muted fw-semibold text-truncate" style="max-width: 55%;" title="@Lang[up.Category?.Name]">
+                                                            @Lang[up.Category?.Name]
+                                                        </small>
                                                     </div>
-                                                    
-                                                    <!-- Ligne AKA -->
-                                                    <div 
-                                                        class="d-flex align-items-center gap-1 text-nowrap" 
-                                                        style="overflow: hidden; max-width: 100%;"
-                                                    >
-                                                        <span class="badge bg-danger p-0 me-1 flex-shrink-0" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
 
-                                                        @if (up.AkaCompetitor != null)
-                                                        {
-                                                            <img 
-                                                                src="@up.AkaCompetitor.FlagImageUrl" 
-                                                                alt="@up.AkaCompetitor.Country" title="@up.AkaCompetitor.Country"
-                                                                class="border rounded-1 me-1 flex-shrink-0" 
-                                                                style="width: 18px; height: 12px; object-fit: cover;" 
-                                                            />
-                                                        }
-
-                                                        <strong class="text-danger me-1 flex-shrink-0">@up.AkaDisplayName</strong>
-                                                    </div>
-                                                    <div class="small px-5">
-                                                        @if (up.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(up.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(up.AkaCompetitor.GradeName)))
-                                                        {
-                                                            <div 
-                                                                class="auto-scroll-container flex-grow-1 text-muted" 
-                                                                title="@up.AkaCompetitor.Club • @up.AkaCompetitor.GradeName"
-                                                            >
-                                                                <small class="auto-scroll-content">@up.AkaCompetitor.Club • @up.AkaCompetitor.GradeName</small>
+                                                    <div class="d-flex flex-column gap-1">
+                                                        <!-- AKA -->
+                                                        <div class="home-upcoming-aka px-2 py-1 rounded-2">
+                                                            <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
+                                                                @if (up.AkaCompetitor != null && !string.IsNullOrEmpty(up.AkaCompetitor.FlagImageUrl))
+                                                                {
+                                                                    <img src="@up.AkaCompetitor.FlagImageUrl"
+                                                                         alt="@up.AkaCompetitor.Country"
+                                                                         title="@up.AkaCompetitor.Country"
+                                                                         class="border rounded-1 flex-shrink-0"
+                                                                         style="width: 18px; height: 12px; object-fit: cover;" />
+                                                                }
+                                                                <div class="auto-scroll-container flex-grow-1 fw-bold text-danger small" title="@up.AkaDisplayName">
+                                                                    <span class="auto-scroll-content">@up.AkaDisplayName</span>
+                                                                </div>
                                                             </div>
-                                                        }
-                                                    </div>
+                                                            @if (up.AkaCompetitor != null && (!string.IsNullOrWhiteSpace(up.AkaCompetitor.Club) || !string.IsNullOrWhiteSpace(up.AkaCompetitor.GradeName)))
+                                                            {
+                                                                <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@up.AkaCompetitor.Club • @up.AkaCompetitor.GradeName">
+                                                                    <span class="auto-scroll-content">@up.AkaCompetitor.Club • @up.AkaCompetitor.GradeName</span>
+                                                                </div>
+                                                            }
+                                                        </div>
 
-                                                    <!-- Ligne SHIRO -->
-                                                    <div 
-                                                        class="d-flex align-items-center gap-1 text-nowrap" 
-                                                        style="overflow: hidden; max-width: 100%;"
-                                                    >
-                                                        <span 
-                                                            class="badge bg-white border border-secondary p-0 me-1 flex-shrink-0" 
-                                                            style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"
-                                                        />
-                                                        
-                                                        @if (up.ShiroCompetitor != null)
-                                                        {
-                                                            <img 
-                                                                src="@up.ShiroCompetitor.FlagImageUrl" 
-                                                                alt="@up.ShiroCompetitor.Country" 
-                                                                title="@up.ShiroCompetitor.Country"
-                                                                class="border rounded-1 me-1 flex-shrink-0" 
-                                                                style="width: 18px; height: 12px; object-fit: cover;" 
-                                                            />
-                                                        }
-                                                        
-                                                        <strong class="me-1 flex-shrink-0">@up.ShiroDisplayName</strong>
-                                                    </div>
-                                                    <div class="small px-5">
-                                                        @if (up.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(up.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(up.ShiroCompetitor.GradeName)))
-                                                        {
-                                                            <div 
-                                                                class="auto-scroll-container flex-grow-1 text-muted" 
-                                                                title="@up.ShiroCompetitor.Club • @up.ShiroCompetitor.GradeName"
-                                                            >
-                                                                <small class="auto-scroll-content">@up.ShiroCompetitor.Club • @up.ShiroCompetitor.GradeName</small>
+                                                        <!-- SHIRO -->
+                                                        <div class="home-upcoming-shiro px-2 py-1 rounded-2">
+                                                            <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
+                                                                @if (up.ShiroCompetitor != null && !string.IsNullOrEmpty(up.ShiroCompetitor.FlagImageUrl))
+                                                                {
+                                                                    <img src="@up.ShiroCompetitor.FlagImageUrl"
+                                                                         alt="@up.ShiroCompetitor.Country"
+                                                                         title="@up.ShiroCompetitor.Country"
+                                                                         class="border rounded-1 flex-shrink-0"
+                                                                         style="width: 18px; height: 12px; object-fit: cover;" />
+                                                                }
+                                                                <div class="auto-scroll-container flex-grow-1 fw-bold text-dark small" title="@up.ShiroDisplayName">
+                                                                    <span class="auto-scroll-content">@up.ShiroDisplayName</span>
+                                                                </div>
                                                             </div>
-                                                        }
+                                                            @if (up.ShiroCompetitor != null && (!string.IsNullOrWhiteSpace(up.ShiroCompetitor.Club) || !string.IsNullOrWhiteSpace(up.ShiroCompetitor.GradeName)))
+                                                            {
+                                                                <div class="auto-scroll-container text-muted" style="font-size: 0.72rem;" title="@up.ShiroCompetitor.Club • @up.ShiroCompetitor.GradeName">
+                                                                    <span class="auto-scroll-content">@up.ShiroCompetitor.Club • @up.ShiroCompetitor.GradeName</span>
+                                                                </div>
+                                                            }
+                                                        </div>
                                                     </div>
-                                                </li>
+                                                </div>
                                             }
-                                        </ul>
+                                        </div>
                                     }
                                 </div>
                             }
@@ -428,33 +412,36 @@
                                 }
                                 else
                                 {
-                                    <ul class="list-group list-group-flush">
+                                    <div class="d-flex flex-column gap-2">
                                         @foreach (var up in upcomingKatas)
                                         {
-                                            <li class="list-group-item px-0 py-2">
-                                                <div class="d-flex justify-content-between align-items-start">
-                                                    <div>
-                                                        <span class="badge bg-info text-dark me-1">#@up.PerformanceOrder</span>
-                                                        <strong>@up.CompetitorDisplayName</strong>
+                                            <div class="home-upcoming-card p-2 rounded-3">
+                                                <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                                                    <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
+                                                        <span class="badge rounded-pill bg-info text-dark flex-shrink-0">#@up.PerformanceOrder</span>
+                                                        <strong class="text-truncate small">@up.CompetitorDisplayName</strong>
                                                     </div>
-                                                    <span class="badge bg-light text-dark">@(Lang[up.Round.ToString()])</span>
+                                                    <span class="badge rounded-pill bg-light text-dark border flex-shrink-0">@(Lang[up.Round.ToString()])</span>
                                                 </div>
                                                 @if (up.Competitor != null)
                                                 {
-                                                    <div class="d-flex align-items-center gap-1 mt-1 text-nowrap" style="overflow: hidden; max-width: 100%;">
-                                                        <img src="@up.Competitor.FlagImageUrl"
-                                                             alt="@up.Competitor.Country"
-                                                             title="@up.Competitor.Country"
-                                                             class="border rounded-1 me-1 flex-shrink-0"
-                                                             style="width: 20px; height: 14px; object-fit: cover; vertical-align: middle; box-shadow: 0 1px 2px rgba(0,0,0,0.15);" />
+                                                    <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
+                                                        @if (!string.IsNullOrEmpty(up.Competitor.FlagImageUrl))
+                                                        {
+                                                            <img src="@up.Competitor.FlagImageUrl"
+                                                                 alt="@up.Competitor.Country"
+                                                                 title="@up.Competitor.Country"
+                                                                 class="border rounded-1 flex-shrink-0"
+                                                                 style="width: 18px; height: 12px; object-fit: cover;" />
+                                                        }
                                                         <div class="auto-scroll-container flex-grow-1" title="@up.Competitor.Club • @up.Competitor.GradeName">
                                                             <small class="text-muted auto-scroll-content">@up.Competitor.Club • @up.Competitor.GradeName</small>
                                                         </div>
                                                     </div>
                                                 }
-                                            </li>
+                                            </div>
                                         }
-                                    </ul>
+                                    </div>
                                 }
                             </div>
                         }
@@ -550,296 +537,145 @@
         }
         else
         {
-            <ul class="list-group list-group-flush">
+            <div class="p-3 d-flex flex-column gap-2">
                 @foreach (var item in UnifiedSchedule)
                 {
                     var isFinished = item.Status == MatchStatus.Finished;
                     var isInProgress = !isFinished && item.IsCurrentOnTatami;
 
-                    <li class="list-group-item px-3 py-2 @(isFinished ? "opacity-75 bg-light" : "") @(isInProgress ? "border-start border-2 border-success bg-success bg-opacity-10" : "")">
-                        <!-- === MODE MOBILE (< 768px) : 3 lignes === -->
-                        <div class="d-md-none">
-                            <!-- Ligne 1 : Les badges (Tatami, Tour, Statut) -->
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <div class="d-flex align-items-center gap-1">
-                                    @if (!string.IsNullOrWhiteSpace(item.TatamiName))
-                                    {
-                                        <span class="badge bg-secondary" style="font-size:0.7rem;">@item.TatamiName</span>
-                                    }
-                                    <span class="badge bg-light text-dark border" style="font-size:0.7rem;">@Lang[item.RoundName]</span>
-                                </div>
-                                <div>
-                                    @if (isInProgress)
-                                    {
-                                        <span class="badge bg-success" style="font-size:0.7rem;">@Lang["InProgress"]</span>
-                                    }
-                                    else if (isFinished)
-                                    {
-                                        <span class="badge bg-dark" style="font-size:0.7rem;">@Lang["Finished"]</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary" style="font-size:0.7rem;">@Lang["Coming"]</span>
-                                    }
-                                </div>
+                    <div class="home-upcoming-card p-2 p-md-3 rounded-3 @(isFinished ? "home-schedule-finished" : "") @(isInProgress ? "home-schedule-inprogress" : "")">
+                        <!-- En-tête : Numéro, Discipline, Tatami, Tour, Catégorie, Statut -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-1">
+                                <span class="badge rounded-pill @(item.IsKata ? "bg-info text-dark" : "bg-dark text-white")">#@item.Number</span>
+                                <span class="badge rounded-pill @(item.IsKata ? "bg-primary" : "bg-danger")" style="font-size: 0.7rem;">
+                                    @(item.IsKata ? "KATA" : "KUMITÉ")
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(item.TatamiName))
+                                {
+                                    <span class="badge rounded-pill bg-secondary" style="font-size: 0.7rem;">@item.TatamiName</span>
+                                }
+                                <span class="badge rounded-pill bg-light text-dark border" style="font-size: 0.7rem;">@Lang[item.RoundName]</span>
+                                <span class="badge rounded-pill bg-light text-dark border"
+                                      style="cursor: pointer; font-size: 0.7rem;"
+                                      title="Filtrer uniquement sur cette catégorie"
+                                      @onclick="() => FilterSingleCategory(item.CategoryId)">
+                                    @Lang[item.CategoryName]
+                                </span>
                             </div>
 
-                            @if (item.IsKata)
-                            {
-                                <!-- Ligne 2 : Position (#numéro), Type (KATA) -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-                                    <span class="badge bg-info text-dark flex-shrink-0" style="font-size:0.7rem;">#@item.Number</span>
-                                    <span class="badge bg-primary flex-shrink-0" style="font-size:0.65rem;">KATA</span>
-                                </div>
-
-                                <!-- Ligne 3 : Compétiteur -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-                                    @if (!string.IsNullOrEmpty(item.KataFlagUrl))
-                                    {
-                                        <img 
-                                            src="@item.KataFlagUrl" 
-                                            alt="@item.KataCountry" 
-                                            title="@item.KataCountry"
-                                            class="border rounded-1 flex-shrink-0" 
-                                            style="width: 18px; height: 12px; object-fit: cover;" 
-                                        />
-                                    }
-                                    <strong>@item.KataCompetitorName</strong>
-                                </div>
-
-                                <!-- Ligne 4 : Compétiteur Club -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-                                    @if (!string.IsNullOrWhiteSpace(item.KataClub) || !string.IsNullOrWhiteSpace(item.KataGrade))
-                                    {
-                                        <small class="text-muted" style="font-size: 0.75rem;">@string.Join(" • ", new[] { item.KataClub, item.KataGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
-                                    }
-                                </div>
-                            }
-                            else
-                            {
-                                <!-- Ligne 2 : Position (#numéro), Type (KUMITÉ) -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-                                    <span class="badge bg-secondary flex-shrink-0" style="font-size:0.7rem;">#@item.Number</span>
-                                    <span class="badge bg-danger flex-shrink-0" style="font-size:0.65rem;">KUMITÉ</span>
-                                </div>
-
-                                <!-- Ligne 3 : AKA -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-                                    <span 
-                                        class="badge bg-danger p-0 me-1 flex-shrink-0" 
-                                        style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"
-                                    />
-
-                                    @if (!string.IsNullOrEmpty(item.AkaFlagUrl))
-                                    {
-                                        <img 
-                                            src="@item.AkaFlagUrl" 
-                                            alt="@item.AkaCountry" 
-                                            title="@item.AkaCountry"
-                                            class="border rounded-1 flex-shrink-0" 
-                                            style="width: 16px; height: 11px; object-fit: cover;" 
-                                        />
-                                    }
-                                    <strong class="text-danger">@item.AkaName</strong>
-                                </div>
-
-                                <!-- Ligne 4 : AKA Club - Grade -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap small px-4">
-                                    @if (!string.IsNullOrWhiteSpace(item.AkaClub) || !string.IsNullOrWhiteSpace(item.AkaGrade))
-                                    {
-                                        <small class="text-muted" style="font-size: 0.75rem;">@string.Join(" • ", new[] { item.AkaClub, item.AkaGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
-                                    }
-                                </div>
-
-                                <!-- Ligne 5 : SHIRO -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-                                    <span 
-                                        class="badge bg-white p-0 me-1 border border-secondary flex-shrink-0" 
-                                        style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"
-                                    />
-                                    
-                                    @if (!string.IsNullOrEmpty(item.ShiroFlagUrl))
-                                    {
-                                        <img 
-                                            src="@item.ShiroFlagUrl" 
-                                            alt="@item.ShiroCountry" 
-                                            title="@item.ShiroCountry"
-                                            class="border rounded-1 flex-shrink-0" 
-                                            style="width: 16px; height: 11px; object-fit: cover;" 
-                                        />
-                                    }
-                                    <strong>@item.ShiroName</strong>
-                                </div>
-
-                                <!-- Ligne 6 : SHIRO Club - Grade -->
-                                <div class="d-flex align-items-center gap-1 mb-1 flex-wrap small px-4">
-                                    @if (!string.IsNullOrWhiteSpace(item.ShiroClub) || !string.IsNullOrWhiteSpace(item.ShiroGrade))
-                                    {
-                                        <small class="text-muted" style="font-size: 0.75rem;">@string.Join(" • ", new[] { item.ShiroClub, item.ShiroGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
-                                    }
-                                </div>
-                            }
-
-                            <!-- Ligne 3 : Catégorie et Score / Vainqueur -->
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="d-flex align-items-center gap-1 flex-wrap">
-                                    <span class="badge bg-light text-dark border" style="cursor: pointer; font-size: 0.7rem;"
-                                          title="Filtrer uniquement sur cette catégorie"
-                                          @onclick="() => FilterSingleCategory(item.CategoryId)">
-                                        @Lang[item.CategoryName]
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="d-flex align-items-center gap-1 flex-wrap">
-                                    @if (item.IsKata && (!string.IsNullOrWhiteSpace(item.Notes) || !string.IsNullOrWhiteSpace(item.Score)))
-                                    {
-                                        <small class="text-muted">@item.Notes @item.Score</small>
-                                    }
-                                </div>
+                            <div class="d-flex align-items-center gap-2">
                                 @if (!string.IsNullOrWhiteSpace(item.WinnerInfo))
                                 {
-                                    <small class="text-success fw-bold ms-1">🏆 @item.WinnerInfo</small>
+                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success" style="font-size: 0.72rem;">
+                                        🏆 @item.WinnerInfo
+                                    </span>
+                                }
+                                @if (isInProgress)
+                                {
+                                    <span class="badge rounded-pill bg-success" style="font-size: 0.72rem;">@Lang["InProgress"]</span>
+                                }
+                                else if (isFinished)
+                                {
+                                    <span class="badge rounded-pill bg-dark" style="font-size: 0.72rem;">@Lang["Finished"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-secondary" style="font-size: 0.72rem;">@Lang["Coming"]</span>
                                 }
                             </div>
                         </div>
 
-                        <!-- === MODE DESKTOP (>= 768px) : colonnes alignées === -->
-                        <div class="d-none d-md-block">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                <div class="flex-grow-1" style="min-width: 0;">
-                                    @if (item.IsKata)
+                        @if (item.IsKata)
+                        {
+                            <div class="home-upcoming-kata px-2 py-2 rounded-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div style="min-width: 0;">
+                                    <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
+                                        @if (!string.IsNullOrEmpty(item.KataFlagUrl))
+                                        {
+                                            <img src="@item.KataFlagUrl"
+                                                 alt="@item.KataCountry"
+                                                 title="@item.KataCountry"
+                                                 class="border rounded-1 flex-shrink-0"
+                                                 style="width: 18px; height: 12px; object-fit: cover;" />
+                                        }
+                                        <strong class="text-truncate">@item.KataCompetitorName</strong>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.KataClub) || !string.IsNullOrWhiteSpace(item.KataGrade))
                                     {
-                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                            <span class="badge bg-info text-dark me-1 flex-shrink-0">#@item.Number</span>
-                                            <span class="badge bg-primary me-1 flex-shrink-0" style="font-size:0.65rem;">KATA</span>
-                                        </div>
-
-                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                            @if (!string.IsNullOrEmpty(item.KataFlagUrl))
-                                            {
-                                                <img src="@item.KataFlagUrl" alt="@item.KataCountry" title="@item.KataCountry"
-                                                     class="border rounded-1 me-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
-                                            }
-                                            <strong class="text-truncate me-1">@item.KataCompetitorName</strong>
-                                        </div>
-
-                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                            @if (!string.IsNullOrWhiteSpace(item.KataClub) || !string.IsNullOrWhiteSpace(item.KataGrade))
-                                            {
-                                                <small class="text-muted text-truncate me-2" style="font-size: 0.8rem;">@string.Join(" • ", new[] { item.KataClub, item.KataGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
-                                            }
-                                        </div>
+                                        <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">
+                                            @string.Join(" • ", new[] { item.KataClub, item.KataGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))
+                                        </small>
                                     }
-                                    else
-                                    {
-                                        <!-- Ligne 1 : Badge -->
-                                        <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
-                                            <span class="badge bg-secondary me-1 flex-shrink-0">#@item.Number</span>
-                                            <span class="badge bg-danger me-1 flex-shrink-0" style="font-size:0.65rem;">KUMITÉ</span>
-                                        </div>
-
-                                        <!-- Ligne 2 : AKA -->
-                                        <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
-                                            <span class="badge bg-danger p-0 me-1 flex-shrink-0" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(item.Notes) || !string.IsNullOrWhiteSpace(item.Score))
+                                {
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                        {
+                                            <small class="text-muted">@item.Notes</small>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(item.Score))
+                                        {
+                                            <span class="badge rounded-pill bg-primary fw-bold">@item.Score</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="row g-2">
+                                <!-- AKA -->
+                                <div class="col-12 col-md-6">
+                                    <div class="home-upcoming-aka px-2 py-2 rounded-2 h-100">
+                                        <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
                                             @if (!string.IsNullOrEmpty(item.AkaFlagUrl))
                                             {
-                                                <img 
-                                                    src="@item.AkaFlagUrl" 
-                                                    alt="@item.AkaCountry" 
-                                                    title="@item.AkaCountry"
-                                                    class="border rounded-1 me-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" 
-                                                />
+                                                <img src="@item.AkaFlagUrl"
+                                                     alt="@item.AkaCountry"
+                                                     title="@item.AkaCountry"
+                                                     class="border rounded-1 flex-shrink-0"
+                                                     style="width: 18px; height: 12px; object-fit: cover;" />
                                             }
-                                            <strong class="text-danger text-truncate me-1">@item.AkaName</strong>
+                                            <strong class="text-danger text-truncate">@item.AkaName</strong>
                                         </div>
+                                        @if (!string.IsNullOrWhiteSpace(item.AkaClub) || !string.IsNullOrWhiteSpace(item.AkaGrade))
+                                        {
+                                            <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">
+                                                @string.Join(" • ", new[] { item.AkaClub, item.AkaGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))
+                                            </small>
+                                        }
+                                    </div>
+                                </div>
 
-                                        <!-- Ligne 3 : AKA Club Kyu -->
-                                        <div class="d-flex align-items-center gap-1 flex-wrap ms-3">
-                                            @if (!string.IsNullOrWhiteSpace(item.AkaClub) || !string.IsNullOrWhiteSpace(item.AkaGrade))
-                                            {
-                                                <small class="text-muted text-truncate me-2" style="font-size: 0.8rem;">@string.Join(" • ", new[] { item.AkaClub, item.AkaGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
-                                            }
-                                        </div>
-
-                                        <!-- Ligne 4 : SHIRO sur sa propre ligne -->
-                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                            <span class="badge bg-white border border-secondary p-0 me-1 flex-shrink-0" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
+                                <!-- SHIRO -->
+                                <div class="col-12 col-md-6">
+                                    <div class="home-upcoming-shiro px-2 py-2 rounded-2 h-100">
+                                        <div class="d-flex align-items-center gap-1 text-nowrap overflow-hidden">
                                             @if (!string.IsNullOrEmpty(item.ShiroFlagUrl))
                                             {
-                                                <img src="@item.ShiroFlagUrl" alt="@item.ShiroCountry" title="@item.ShiroCountry"
-                                                     class="border rounded-1 me-1 flex-shrink-0" style="width: 18px; height: 12px; object-fit: cover;" />
+                                                <img src="@item.ShiroFlagUrl"
+                                                     alt="@item.ShiroCountry"
+                                                     title="@item.ShiroCountry"
+                                                     class="border rounded-1 flex-shrink-0"
+                                                     style="width: 18px; height: 12px; object-fit: cover;" />
                                             }
-                                            <strong class="text-truncate me-1">@item.ShiroName</strong>
+                                            <strong class="text-dark text-truncate">@item.ShiroName</strong>
                                         </div>
-
-                                        <!-- Ligne 5 : SHIRO Club Kyu -->
-                                        <div class="d-flex align-items-center gap-1 flex-wrap ms-3">
-                                            @if (!string.IsNullOrWhiteSpace(item.ShiroClub) || !string.IsNullOrWhiteSpace(item.ShiroGrade))
-                                            {
-                                                <small class="text-muted text-truncate" style="font-size: 0.8rem;">@string.Join(" • ", new[] { item.ShiroClub, item.ShiroGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
-                                            }
-                                        </div>
-                                    }
-                                </div>
-                                <!-- Colonne Statut alignée sur la 1ère ligne -->
-                                <div style="width: 80px;" class="text-center flex-shrink-0 ms-auto">
-                                    @if (isInProgress)
-                                    {
-                                        <span class="badge bg-success w-100" style="font-size:0.7rem;">@Lang["InProgress"]</span>
-                                    }
-                                    else if (isFinished)
-                                    {
-                                        <span class="badge bg-dark w-100" style="font-size:0.7rem;">@Lang["Finished"]</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary w-100" style="font-size:0.7rem;">@Lang["Coming"]</span>
-                                    }
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-1">
-                                <div class="d-flex align-items-center gap-2 flex-grow-1 text-truncate">
-                                    <small class="text-muted text-truncate">
-                                        <span class="badge bg-light text-dark border me-1" style="cursor: pointer; font-size: 0.7rem;"
-                                              title="Filtrer uniquement sur cette catégorie"
-                                              @onclick="() => FilterSingleCategory(item.CategoryId)">
-                                            @Lang[item.CategoryName]
-                                        </span>
-                                        @if (item.IsKata && (!string.IsNullOrWhiteSpace(item.Notes) || !string.IsNullOrWhiteSpace(item.Score)))
+                                        @if (!string.IsNullOrWhiteSpace(item.ShiroClub) || !string.IsNullOrWhiteSpace(item.ShiroGrade))
                                         {
-                                            <span>• @item.Notes @item.Score</span>
+                                            <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">
+                                                @string.Join(" • ", new[] { item.ShiroClub, item.ShiroGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))
+                                            </small>
                                         }
-                                    </small>
-                                    @if (!string.IsNullOrWhiteSpace(item.WinnerInfo))
-                                    {
-                                        <small class="text-success fw-bold text-truncate">🏆 @item.WinnerInfo</small>
-                                    }
-                                </div>
-                                <!-- Colonnes Tatami et Tour alignées sur la 2nde ligne -->
-                                <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0 ms-auto">
-                                    <div style="width: 75px;" class="text-center">
-                                        @if (!string.IsNullOrWhiteSpace(item.TatamiName))
-                                        {
-                                            <span class="badge bg-secondary w-100 text-truncate" title="@item.TatamiName" style="font-size:0.7rem;">@item.TatamiName</span>
-                                        }
-                                    </div>
-                                    <div class="text-center">
-                                        <span 
-                                            class="badge bg-light text-dark border w-100 text-truncate" 
-                                            title="@Lang[item.RoundName]" 
-                                            style="font-size:0.7rem;"
-                                        >
-                                            @Lang[item.RoundName]
-                                        </span>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </li>
+                        }
+                    </div>
                 }
-            </ul>
+            </div>
         }
         </div>
     </div>
@@ -1570,6 +1406,43 @@
     .home-kata-box {
         background: linear-gradient(135deg, rgba(255, 193, 7, 0.22) 0%, rgba(255, 193, 7, 0.08) 100%);
         border: 1.5px solid #fbbf24;
+    }
+
+    .home-upcoming-card {
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .home-upcoming-card:hover {
+        background: #f1f5f9;
+        border-color: rgba(15, 23, 42, 0.16);
+    }
+
+    .home-upcoming-aka {
+        background: rgba(220, 38, 38, 0.06);
+        border-left: 3px solid #dc2626;
+    }
+
+    .home-upcoming-shiro {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #64748b;
+    }
+
+    .home-upcoming-kata {
+        background: rgba(37, 99, 235, 0.06);
+        border: 1px solid rgba(37, 99, 235, 0.14);
+        border-left: 3px solid #2563eb;
+    }
+
+    .home-schedule-inprogress {
+        background: rgba(25, 135, 84, 0.06);
+        border: 1.5px solid rgba(25, 135, 84, 0.45);
+    }
+
+    .home-schedule-finished {
+        opacity: 0.78;
     }
 
     /* Boutons toggle tatami : neutralise le box-shadow de focus Bootstrap
