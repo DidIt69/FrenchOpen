@@ -9,34 +9,41 @@
 
 <PageTitle>@Lang["AdminTitle"]</PageTitle>
 
-<div class="container-fluid py-3">
-    <div class="align-items-center mb-3 flex-wrap gap-2">
-        <div>
-            <h2 class="fw-bold mb-1">@Lang["AdminTitle"]</h2>
-        </div>
-        <div class="d-flex gap-2 flex-wrap align-items-center">
-            <a href="/api/tournament/excel-template" target="_blank" class="btn btn-sm btn-outline-success">
-                📥 Modèle Excel (.xlsx)
-            </a>
-            <button class="btn btn-sm btn-warning" @onclick="LoadSampleData">
-                ⚡ Données d'exemple
-            </button>
-            <button class="btn btn-sm btn-outline-danger" @onclick="ResetData">
-                🗑️ Réinitialiser
-            </button>
+<div class="container-fluid py-3 px-3 px-md-4 admin-page">
+    <!-- Bannière Admin -->
+    <div class="admin-hero-banner p-3 p-md-4 mb-3 text-white shadow">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <h2 class="fw-bold mb-0 text-white">⚙️ @Lang["AdminTitle"]</h2>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">🥋 @tatamis.Count tatami(s)</span>
+                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">📂 @categories.Count catégorie(s)</span>
+                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">👥 @competitors.Count compétiteur(s)</span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+                <a href="/api/tournament/excel-template" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-semibold">
+                    📥 Modèle Excel (.xlsx)
+                </a>
+                <button class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" @onclick="ResetData">
+                    🗑️ Réinitialiser
+                </button>
+            </div>
         </div>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(statusMessage))
     {
-        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show shadow-sm" role="alert">
+        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show shadow-sm rounded-4" role="alert">
             <span>@statusMessage</span>
             <button type="button" class="btn-close" @onclick="() => statusMessage = null"></button>
         </div>
     }
 
     <!-- Barre Paramètres Globaux : Jour Actif -->
-    <div class="card shadow-sm border-0 mb-3 border-start border-4 border-warning">
+    <div class="card admin-settings-card shadow-sm border-0 mb-3">
         <div class="card-body py-2 px-3 d-flex align-items-center flex-wrap gap-3">
             <span class="fw-bold text-warning-emphasis small text-nowrap">🗓️ Jour actif (filtre Home) :</span>
             <div class="btn-group btn-group-sm">
@@ -55,13 +62,13 @@
             </div>
             @if (tournamentActiveDay.HasValue)
             {
-                <span class="badge bg-warning text-dark px-3 py-2">
+                <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
                     ✅ Affichage Home filtré sur le Jour @tournamentActiveDay
                 </span>
             }
             else
             {
-                <span class="badge bg-secondary px-3 py-2">
+                <span class="badge rounded-pill bg-secondary px-3 py-2">
                     Aucun filtre — tous les jours visibles sur Home
                 </span>
             }
@@ -71,14 +78,14 @@
                     <input type="number"
                            min="0"
                            max="60"
-                           class="form-control form-control-sm d-inline-block py-0 text-center"
+                           class="form-control form-control-sm d-inline-block py-0 text-center rounded-pill"
                            style="width: 68px;"
                            value="@scoreDisplayDelaySeconds"
                            @onchange="HandleChangeScoreDisplayDelay" />
                     <span>s</span>
                 </span>
                 <span class="text-muted small">Durée totale :
-                    <select class="form-select form-select-sm d-inline-block py-0 ms-1" style="width: auto;"
+                    <select class="form-select form-select-sm d-inline-block py-0 ms-1 rounded-pill" style="width: auto;"
                             value="@tournamentDaysCount"
                             @onchange="HandleChangeTournamentDaysCount">
                         <option value="1">1 Jour</option>
@@ -92,30 +99,30 @@
     </div>
 
     <!-- Onglets de Navigation Admin -->
-    <ul class="nav nav-pills mb-3 mb-md-4 bg-white p-1 p-md-2 rounded shadow-sm border flex-nowrap overflow-auto admin-tabs-nav">
+    <ul class="nav nav-pills mb-3 mb-md-4 bg-white p-2 shadow-sm border flex-nowrap overflow-auto admin-tabs-nav gap-1">
         <li class="nav-item">
-            <button class="nav-link fw-bold text-nowrap @(activeTab == "draws" ? "active" : "")" @onclick='() => activeTab = "draws"'>
+            <button class="nav-link rounded-pill fw-bold text-nowrap @(activeTab == "draws" ? "active" : "")" @onclick='() => activeTab = "draws"'>
                 @Lang["TabDraws"]
             </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link fw-bold text-nowrap @(activeTab == "tatamis" ? "active" : "")" @onclick='() => activeTab = "tatamis"'>
+            <button class="nav-link rounded-pill fw-bold text-nowrap @(activeTab == "tatamis" ? "active" : "")" @onclick='() => activeTab = "tatamis"'>
                 @Lang["TabTatamis"]
             </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link fw-bold text-nowrap @(activeTab == "categories" ? "active" : "")" @onclick='() => activeTab = "categories"'>
+            <button class="nav-link rounded-pill fw-bold text-nowrap @(activeTab == "categories" ? "active" : "")" @onclick='() => activeTab = "categories"'>
                 @Lang["TabCategories"]
             </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link fw-bold text-nowrap @(activeTab == "competitors" ? "active" : "")" @onclick='() => activeTab = "competitors"'>
+            <button class="nav-link rounded-pill fw-bold text-nowrap @(activeTab == "competitors" ? "active" : "")" @onclick='() => activeTab = "competitors"'>
                 @Lang["TabCompetitors"] (@competitors.Count)
             </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link fw-bold text-nowrap @(activeTab == "ads" ? "active" : "")" @onclick='() => activeTab = "ads"'>
-                📢 Publicités & Pauses
+            <button class="nav-link rounded-pill fw-bold text-nowrap @(activeTab == "ads" ? "active" : "")" @onclick='() => activeTab = "ads"'>
+                📢 Publicités
             </button>
         </li>
     </ul>
@@ -129,11 +136,11 @@
             <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <span class="fs-5 fw-bold">🎯 Modification des Tirages au Sort</span>
-                    <select class="form-select form-select-sm" style="min-width: 260px;" @bind="selectedCategoryId" @bind:after="OnCategoryChanged">
-                        @foreach (var cat in categories.OrderBy(c => c.CompetitionDay).ThenBy(c => c.OrderIndex).ThenBy(c => c.Name))
+                    <select class="form-select form-select-sm admin-category-select" @bind="selectedCategoryId" @bind:after="OnCategoryChanged">
+                        @foreach (var cat in categories.OrderBy(c => c.OrderIndex).ThenBy(c => c.CompetitionDay).ThenBy(c => c.Name))
                         {
                             <option value="@cat.Id">
-                                [#@cat.OrderIndex] 📅 Jour @(cat.CompetitionDay) • @(cat.Type == CompetitionType.Kumite ? "🥊" : "🥋") @cat.Name @(!cat.AssignedTatamiId.HasValue ? "(🚫 Sans tatami)" : "") (@cat.Competitors.Count inscrits)
+                                📅 J@(cat.CompetitionDay) • @(cat.Type == CompetitionType.Kumite ? "🥊" : "🥋") @cat.Name @(!cat.AssignedTatamiId.HasValue ? "(🚫 Sans tatami)" : "") (@cat.Competitors.Count)
                             </option>
                         }
                     </select>
@@ -204,11 +211,11 @@
                     @if (selectedCategory != null)
                     {
                         <a href="@($"/api/tournament/draws-pdf/{selectedCategoryId}")" target="_blank" class="btn btn-sm btn-danger fw-bold" title="Exporter le tirage de cette catégorie en PDF">
-                            📄 Export PDF (Catégorie)
+                            📄 Export Catégorie
                         </a>
                     }
                     <a href="/api/tournament/draws-pdf" target="_blank" class="btn btn-sm btn-outline-light fw-bold" title="Exporter les tirages de toutes les catégories en PDF">
-                        📚 Export PDF (Toutes)
+                        📚 Export Toutes
                     </a>
                 </div>
             </div>
@@ -800,7 +807,7 @@
                                                     <span class="badge bg-warning text-dark ms-1">🥉 Petite Finale</span>
                                                 }
                                             </td>
-                                            <td><span class="badge bg-warning text-dark ms-1">@Lang[m.Category?.Name]</span></td>
+                                            <td><span class="badge bg-warning text-dark ms-1">@(!string.IsNullOrEmpty(m.Category?.Name) ? Lang[m.Category.Name] : string.Empty)</span></td>
                                             <td><span class="badge bg-warning text-dark ms-1">@Lang[m.RoundName]</span></td>
                                             <td class="d-flex row">
                                                 <span class="text-danger fw-bold">🔴 @m.AkaDisplayName</span>
@@ -3229,9 +3236,57 @@
         font-size: 0.85rem;
     }
 
+    .admin-hero-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-left: 5px solid #f59e0b;
+        border-radius: 16px;
+    }
+
+    .admin-settings-card {
+        border-radius: 16px;
+        border-left: 5px solid #f59e0b !important;
+    }
+
     .admin-tabs-nav {
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
+        border-radius: 16px !important;
+    }
+
+    .admin-tabs-nav .nav-link.active {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+
+    .admin-page .card:not(.admin-settings-card) {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .admin-page .bracket-match-card {
+        border-radius: 12px;
+        border-width: 1.5px;
+    }
+
+    .admin-page .encounter-card {
+        border-radius: 12px;
+    }
+
+    .admin-page .modal-content {
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .admin-page .table thead th {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
+    }
+
+    .admin-category-select {
+        width: auto;
+        max-width: 320px;
     }
 
     @@media (max-width: 576px) {
