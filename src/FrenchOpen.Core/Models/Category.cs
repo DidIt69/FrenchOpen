@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using FrenchOpen.Core.Enums;
 
 namespace FrenchOpen.Core.Models;
@@ -56,6 +57,9 @@ public class Category
     public List<Competitor> Competitors { get; set; } = new();
     public List<KumiteMatch> Matches { get; set; } = new();
     public List<KataPerformance> KataPerformances { get; set; } = new();
+
+    [NotMapped]
+    public bool NeedsDrawRegeneration { get; set; } = false;
 
     public string DisplayDetails => Type == CompetitionType.Kumite
         ? $"{Name} - {KumiteRegularDurationSeconds}s (Prolong: {KumiteExtensionDurationSeconds}s)"

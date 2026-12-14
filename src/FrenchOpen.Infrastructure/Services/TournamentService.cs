@@ -138,6 +138,12 @@ public class TournamentService : ITournamentService, IHostedService
                     {
                         if (!cat.Competitors.Any(c => c.Id == competitor.Id)) cat.Competitors.Add(competitor);
                         if (!competitor.Categories.Any(c => c.Id == cat.Id)) competitor.Categories.Add(cat);
+                        if (CategoryHasGeneratedDraw(cat))
+                        {
+                            competitor.IsModifiedAfterDraw = true;
+                            competitor.ModificationReason = "Ajouté après tirage";
+                            cat.NeedsDrawRegeneration = true;
+                        }
                     }
                 }
             }
@@ -155,6 +161,13 @@ public class TournamentService : ITournamentService, IHostedService
             var comp = _competitors.FirstOrDefault(c => c.Id == updated.Id);
             if (comp == null) return;
 
+            bool statusChanged = comp.Status != updated.Status;
+            bool detailsChanged = Math.Abs(comp.Weight - updated.Weight) > 0.01
+                || comp.Age != updated.Age
+                || comp.Gender != updated.Gender
+                || comp.IsKumiteRegistered != updated.IsKumiteRegistered
+                || comp.IsKataRegistered != updated.IsKataRegistered;
+
             comp.BibNumber = updated.BibNumber;
             comp.FirstName = updated.FirstName?.Trim() ?? "";
             comp.LastName = updated.LastName?.Trim() ?? "";
@@ -169,6 +182,7 @@ public class TournamentService : ITournamentService, IHostedService
             comp.IsKataRegistered = updated.IsKataRegistered;
             comp.Status = updated.Status;
 
+            bool anyCategoryChanged = false;
             if (categoryIds != null)
             {
                 foreach (var cat in _categories)
@@ -179,10 +193,20 @@ public class TournamentService : ITournamentService, IHostedService
                     if (shouldBeInCat && !isInCat)
                     {
                         cat.Competitors.Add(comp);
+                        anyCategoryChanged = true;
+                        if (CategoryHasGeneratedDraw(cat))
+                        {
+                            cat.NeedsDrawRegeneration = true;
+                        }
                     }
                     else if (!shouldBeInCat && isInCat)
                     {
                         cat.Competitors.RemoveAll(c => c.Id == comp.Id);
+                        anyCategoryChanged = true;
+                        if (CategoryHasGeneratedDraw(cat))
+                        {
+                            cat.NeedsDrawRegeneration = true;
+                        }
                     }
 
                     bool inCompCat = comp.Categories.Any(c => c.Id == cat.Id);
@@ -194,6 +218,24 @@ public class TournamentService : ITournamentService, IHostedService
                     {
                         comp.Categories.RemoveAll(c => c.Id == cat.Id);
                     }
+                }
+            }
+
+            if (anyCategoryChanged)
+            {
+                comp.IsModifiedAfterDraw = true;
+                comp.ModificationReason = "Catégorie modifiée après tirage";
+            }
+            else if (statusChanged || detailsChanged)
+            {
+                comp.IsModifiedAfterDraw = true;
+                comp.ModificationReason = statusChanged
+                    ? "Présence / état modifié après tirage"
+                    : "Profil / poids modifié après tirage";
+
+                foreach (var cat in _categories.Where(c => c.Competitors.Any(x => x.Id == comp.Id) && CategoryHasGeneratedDraw(c)))
+                {
+                    cat.NeedsDrawRegeneration = true;
                 }
             }
 
@@ -209,7 +251,18 @@ public class TournamentService : ITournamentService, IHostedService
             var comp = _competitors.FirstOrDefault(c => c.Id == competitorId);
             if (comp == null) return;
 
-            comp.Status = status;
+            if (comp.Status != status)
+            {
+                comp.Status = status;
+                comp.IsModifiedAfterDraw = true;
+                comp.ModificationReason = "Présence / état modifié après tirage";
+
+                foreach (var cat in _categories.Where(c => c.Competitors.Any(x => x.Id == comp.Id) && CategoryHasGeneratedDraw(c)))
+                {
+                    cat.NeedsDrawRegeneration = true;
+                }
+            }
+
             SaveCompetitorStateToDatabase(comp.Id);
             NotifyChange();
         }
@@ -225,7 +278,10 @@ public class TournamentService : ITournamentService, IHostedService
             _competitors.Remove(comp);
             foreach (var cat in _categories)
             {
-                cat.Competitors.RemoveAll(c => c.Id == competitorId);
+                if (cat.Competitors.RemoveAll(c => c.Id == competitorId) > 0 && CategoryHasGeneratedDraw(cat))
+                {
+                    cat.NeedsDrawRegeneration = true;
+                }
             }
 
             SaveAllToDatabase();
@@ -393,6 +449,14 @@ public class TournamentService : ITournamentService, IHostedService
             // 3. Appliquer la numérotation chronologique globale par jour :
             ApplyChronologicalNumbering();
 
+            // Réinitialiser les marqueurs de modification après régénération globale
+            foreach (var cat in _categories) cat.NeedsDrawRegeneration = false;
+            foreach (var comp in _competitors)
+            {
+                comp.IsModifiedAfterDraw = false;
+                comp.ModificationReason = null;
+            }
+
             // 4. Dispatch initial sur les tatamis
             DistributeToTatamis();
             SaveAllToDatabase();
@@ -448,6 +512,18 @@ public class TournamentService : ITournamentService, IHostedService
                 }
 
                 category.KataPerformances = _kataPerformances.Where(p => p.CategoryId == category.Id).ToList();
+            }
+
+            category.NeedsDrawRegeneration = false;
+            foreach (var comp in category.Competitors)
+            {
+                bool stillInDirtyCategory = _categories.Any(c =>
+                    c.Id != categoryId && c.NeedsDrawRegeneration && c.Competitors.Any(x => x.Id == comp.Id));
+                if (!stillInDirtyCategory)
+                {
+                    comp.IsModifiedAfterDraw = false;
+                    comp.ModificationReason = null;
+                }
             }
 
             ApplyChronologicalNumbering();
@@ -804,6 +880,13 @@ public class TournamentService : ITournamentService, IHostedService
             SaveAllToDatabase();
             NotifyChange();
         }
+    }
+
+    private bool CategoryHasGeneratedDraw(Category category)
+    {
+        return category.Type == CompetitionType.Kumite
+            ? _matches.Any(m => m.CategoryId == category.Id)
+            : _kataPerformances.Any(p => p.CategoryId == category.Id);
     }
 
     public void SetCategoryTatami(int categoryId, int? tatamiId)
@@ -3619,12 +3702,23 @@ public class TournamentService : ITournamentService, IHostedService
         station.Competitor = comp;
         station.KumiteCategory = comp.Categories.FirstOrDefault(c => c.Type == CompetitionType.Kumite);
         station.KataCategory = comp.Categories.FirstOrDefault(c => c.Type == CompetitionType.Kata);
-        station.WeighedWeight = comp.ActualWeight ?? comp.Weight;
+        bool isKataOnly = !comp.IsKumiteRegistered && comp.IsKataRegistered;
+        station.WeighedWeight = isKataOnly ? null : (comp.ActualWeight ?? comp.Weight);
         station.Status = comp.IsWeighInValidated ? WeighInStatus.Validated : WeighInStatus.Checking;
-        station.StatusMessage = comp.IsWeighInValidated ? "Pesée déjà validée" : "Compétiteur identifié - Veuillez vérifier le poids";
+        station.StatusMessage = isKataOnly
+            ? (comp.IsWeighInValidated ? "Présence Kata déjà validée" : "Compétiteur Kata uniquement - Veuillez valider la présence")
+            : (comp.IsWeighInValidated ? "Pesée déjà validée" : "Compétiteur identifié - Veuillez vérifier le poids");
         station.LastUpdated = DateTime.Now;
 
-        CalculateWeightDifference(station);
+        if (isKataOnly)
+        {
+            station.IsWeightValid = true;
+            station.WeightDifference = null;
+        }
+        else
+        {
+            CalculateWeightDifference(station);
+        }
 
         OnWeighInStationUpdated?.Invoke(stationId, station);
         return station;
@@ -3650,18 +3744,30 @@ public class TournamentService : ITournamentService, IHostedService
         if (station.Competitor == null) return station;
 
         var comp = station.Competitor;
-        comp.ActualWeight = weighedWeight;
+        bool isKataOnly = !comp.IsKumiteRegistered && comp.IsKataRegistered;
+
+        comp.ActualWeight = isKataOnly ? null : weighedWeight;
         comp.IsWeighInValidated = true;
         comp.WeighInDate = DateTime.Now;
         comp.WeighInStation = station.StationName;
         comp.Status = CompetitorStatus.Present;
 
-        station.WeighedWeight = weighedWeight;
+        station.WeighedWeight = isKataOnly ? null : weighedWeight;
         station.Status = WeighInStatus.Validated;
-        station.StatusMessage = $"Pesée validée : {comp.FullName} ({weighedWeight:F1} kg)";
+        station.StatusMessage = isKataOnly
+            ? $"Présence Kata validée : {comp.FullName}"
+            : $"Pesée validée : {comp.FullName} ({weighedWeight:F1} kg)";
         station.LastUpdated = DateTime.Now;
 
-        CalculateWeightDifference(station);
+        if (isKataOnly)
+        {
+            station.IsWeightValid = true;
+            station.WeightDifference = null;
+        }
+        else
+        {
+            CalculateWeightDifference(station);
+        }
 
         SaveCompetitorStateToDatabase(comp.Id);
         NotifyChange();
@@ -3675,7 +3781,19 @@ public class TournamentService : ITournamentService, IHostedService
         station.Status = WeighInStatus.Rejected;
         station.StatusMessage = reason ?? "Poids non conforme à la catégorie";
         station.LastUpdated = DateTime.Now;
+
+        if (station.Competitor != null)
+        {
+            station.Competitor.IsModifiedAfterDraw = true;
+            station.Competitor.ModificationReason = station.StatusMessage;
+        }
+        if (station.KumiteCategory != null && CategoryHasGeneratedDraw(station.KumiteCategory))
+        {
+            station.KumiteCategory.NeedsDrawRegeneration = true;
+        }
+
         OnWeighInStationUpdated?.Invoke(stationId, station);
+        NotifyChange();
         return station;
     }
 

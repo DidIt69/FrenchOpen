@@ -63,10 +63,11 @@
             <!-- 2. ÉTAT PESÉE VALIDÉE (SUCCÈS TRIOMPHAL)       -->
             <!-- ============================================== -->
             var comp = stationState.Competitor;
+            bool isKataOnlyValidated = !comp.IsKumiteRegistered && comp.IsKataRegistered;
             <div class="validated-screen animate-scale-up text-center">
                 <div class="validated-banner mb-3">
                     <span class="validated-check">✅</span>
-                    <h2 class="validated-title mb-0">PESÉE VALIDÉE !</h2>
+                    <h2 class="validated-title mb-0">@(isKataOnlyValidated ? "PRÉSENCE VALIDÉE !" : "PESÉE VALIDÉE !")</h2>
                 </div>
 
                 <div class="athlete-validated-card">
@@ -83,8 +84,16 @@
 
                     <div class="validated-specs-grid mt-4">
                         <div class="spec-box">
-                            <div class="spec-label">POIDS OFFICIEL RETENU</div>
-                            <div class="spec-value text-success">@((stationState.WeighedWeight ?? comp.ActualWeight ?? comp.Weight).ToString("F1")) <span class="spec-unit">kg</span></div>
+                            @if (isKataOnlyValidated)
+                            {
+                                <div class="spec-label">DISCIPLINE</div>
+                                <div class="spec-value text-info">🥋 KATA <span class="spec-unit">(Sans pesée)</span></div>
+                            }
+                            else
+                            {
+                                <div class="spec-label">POIDS OFFICIEL RETENU</div>
+                                <div class="spec-value text-success">@((stationState.WeighedWeight ?? comp.ActualWeight ?? comp.Weight).ToString("F1")) <span class="spec-unit">kg</span></div>
+                            }
                         </div>
 
                         <div class="spec-box">
@@ -151,11 +160,11 @@
                     </div>
                 </div>
 
-                <div class="rejected-footer mt-4">
+                @* <div class="rejected-footer mt-4">
                     <div class="alert alert-danger fs-4 py-3 fw-bold shadow-lg">
                         ⚠️ Merci de vous présenter auprès des arbitres et de la table officielle de pesée.
                     </div>
-                </div>
+                </div> *@
             </div>
         }
         else
@@ -164,6 +173,7 @@
             <!-- 4. ÉTAT EN COURS DE PESÉE (CHECKING)           -->
             <!-- ============================================== -->
             var comp = stationState.Competitor;
+            bool isKataOnlyChecking = !comp.IsKumiteRegistered && comp.IsKataRegistered;
             <div class="checking-screen animate-fade-in">
                 <!-- En-tête Athlète -->
                 <div class="athlete-main-banner mb-3 mb-lg-4">
@@ -188,7 +198,7 @@
 
                         <div class="pulse-indicator">
                             <span class="pulse-dot"></span>
-                            <span class="fw-bold text-warning text-uppercase">Pesée en cours</span>
+                            <span class="fw-bold text-warning text-uppercase">@(isKataOnlyChecking ? "Contrôle présence" : "Pesée en cours")</span>
                         </div>
                     </div>
                 </div>
@@ -196,33 +206,62 @@
                 <!-- Grille Centrale : Poids & Épreuves côte à côte -->
                 <div class="row g-3 g-lg-4 align-items-stretch">
                     <div class="col-12 col-lg-7">
-                        <div class="weight-display-card h-100 d-flex flex-column justify-content-between @(stationState.IsWeightValid ? "compliant" : "non-compliant")">
-                            <div class="weight-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                <span class="weight-title">POIDS SUR LA BALANCE</span>
-                                <span class="badge rounded-pill @(stationState.IsWeightValid ? "bg-success" : "bg-danger") fs-5 px-3 py-2">
-                                    @(stationState.IsWeightValid ? "✅ CONFORME" : "⚠️ NON CONFORME")
-                                </span>
-                            </div>
-
-                            <div class="weight-giant-number text-center">
-                                @((stationState.WeighedWeight ?? comp.Weight).ToString("F1"))
-                                <span class="weight-giant-unit">kg</span>
-                            </div>
-
-                            <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                <div>
-                                    <span class="text-white-50">Poids déclaré :</span>
-                                    <strong class="text-white ms-1 fs-5">@comp.Weight.ToString("F1") kg</strong>
+                        @if (isKataOnlyChecking)
+                        {
+                            <div class="weight-display-card compliant h-100 d-flex flex-column justify-content-between">
+                                <div class="weight-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span class="weight-title">CONTRÔLE PRÉSENCE KATA</span>
+                                    <span class="badge rounded-pill bg-info text-dark fs-5 px-3 py-2">
+                                        🥋 SANS PESÉE
+                                    </span>
                                 </div>
-                                @if (stationState.KumiteCategory != null)
-                                {
+
+                                <div class="text-center my-4">
+                                    <div class="display-1 mb-2">🥋</div>
+                                    <div class="fs-2 fw-bold text-white">Aucune pesée requise</div>
+                                    <div class="fs-5 text-white-50">Validation de présence uniquement</div>
+                                </div>
+
+                                <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div>
-                                        <span class="text-white-50">Limite catégorie :</span>
-                                        <strong class="text-warning ms-1 fs-5">@stationState.KumiteCategory.WeightLimitDisplay</strong>
+                                        <span class="text-white-50">Statut actuel :</span>
+                                        <strong class="ms-1 fs-5 @(comp.Status == CompetitorStatus.Present ? "text-success" : "text-warning")">
+                                            @(comp.Status == CompetitorStatus.Present ? "🟢 Présent" : "🔴 En attente")
+                                        </strong>
                                     </div>
-                                }
+                                </div>
                             </div>
-                        </div>
+                        }
+                        else
+                        {
+                            <div class="weight-display-card h-100 d-flex flex-column justify-content-between @(stationState.IsWeightValid ? "compliant" : "non-compliant")">
+                                <div class="weight-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span class="weight-title">POIDS SUR LA BALANCE</span>
+                                    <span class="badge rounded-pill @(stationState.IsWeightValid ? "bg-success" : "bg-danger") fs-5 px-3 py-2">
+                                        @(stationState.IsWeightValid ? "✅ CONFORME" : "⚠️ NON CONFORME")
+                                    </span>
+                                </div>
+
+                                <div class="weight-giant-number text-center">
+                                    @((stationState.WeighedWeight ?? comp.Weight).ToString("F1"))
+                                    <span class="weight-giant-unit">kg</span>
+                                </div>
+
+                                <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div>
+                                        <span class="text-white-50">Poids déclaré :</span>
+                                        <strong class="text-white ms-1 fs-5">@comp.Weight.ToString("F1") kg</strong>
+                                    </div>
+                                    @if (stationState.KumiteCategory != null)
+                                    {
+                                        <div>
+                                            <span class="text-white-50">Limite catégorie :</span>
+                                            <strong class="text-warning ms-1 fs-5">@stationState.KumiteCategory.WeightLimitDisplay</strong>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
                     </div>
 
                     <div class="col-12 col-lg-5">

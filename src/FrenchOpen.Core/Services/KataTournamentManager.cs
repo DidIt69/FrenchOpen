@@ -83,33 +83,52 @@ public class KataTournamentManager : IKataTournamentManager
     }
 
     /// <summary>
+    /// Compare deux performances pour le classement (ordre décroissant : meilleur en premier, &lt; 0 si a est devant b).
+    /// Règle Kata :
+    /// 1. Score final (FinalScore) le plus élevé.
+    /// 2. En cas d'égalité : note individuelle la plus haute (max).
+    /// 3. Si les notes les plus hautes sont identiques : note individuelle la plus basse la plus élevée (min).
+    /// 4. Si encore identique : ex-aequo (retourne 0).
+    /// </summary>
+    public static int CompareForRanking(KataPerformance a, KataPerformance b)
+    {
+        // 1. Score final le plus élevé en premier
+        int scoreComp = b.FinalScore.CompareTo(a.FinalScore);
+        if (scoreComp != 0) return scoreComp;
+
+        var aScores = a.JudgeScores?.Where(s => s > 0).ToList() ?? new List<double>();
+        var bScores = b.JudgeScores?.Where(s => s > 0).ToList() ?? new List<double>();
+
+        if (aScores.Count == 0 && bScores.Count == 0) return 0;
+        if (aScores.Count == 0) return 1;
+        if (bScores.Count == 0) return -1;
+
+        // 2. Note la plus haute (la plus élevée en premier)
+        double aMax = a.DroppedHighestScore ?? aScores.Max();
+        double bMax = b.DroppedHighestScore ?? bScores.Max();
+        int maxComp = bMax.CompareTo(aMax);
+        if (maxComp != 0) return maxComp;
+
+        // 3. Note la plus basse la plus haute (la plus élevée en premier)
+        double aMin = a.DroppedLowestScore ?? aScores.Min();
+        double bMin = b.DroppedLowestScore ?? bScores.Min();
+        int minComp = bMin.CompareTo(aMin);
+        if (minComp != 0) return minComp;
+
+        // 4. Ex-aequo
+        return 0;
+    }
+
+    /// <summary>
     /// Compare deux performances pour l'ordre de passage du Tour 2 :
-    /// Ordre croissant (le compétiteur avec le moins de points passe en premier).
-    /// En cas d'égalité sur FinalScore : celui qui a la plus petite note dans les différents juges passe en premier.
-    /// Si encore égalité : comparaison note par note en ordre croissant des notes de juges.
+    /// Ordre inverse du classement (le moins bien classé passe en premier).
     /// </summary>
     public static int CompareForRound2Order(KataPerformance a, KataPerformance b)
     {
-        // 1. Note finale (FinalScore) croissant : le plus petit score passe en premier
-        int scoreComp = a.FinalScore.CompareTo(b.FinalScore);
-        if (scoreComp != 0) return scoreComp;
+        int rankComp = -CompareForRanking(a, b);
+        if (rankComp != 0) return rankComp;
 
-        // 2. En cas d'ex-aequo : comparer les notes individuelles des juges triées par ordre croissant
-        // Celui qui a la plus petite note passe en premier
-        var aScores = a.JudgeScores != null && a.JudgeScores.Count > 0 ? a.JudgeScores.OrderBy(s => s).ToList() : new List<double>();
-        var bScores = b.JudgeScores != null && b.JudgeScores.Count > 0 ? b.JudgeScores.OrderBy(s => s).ToList() : new List<double>();
-
-        int count = Math.Min(aScores.Count, bScores.Count);
-        for (int i = 0; i < count; i++)
-        {
-            int noteComp = aScores[i].CompareTo(bScores[i]);
-            if (noteComp != 0) return noteComp; // plus petite note passe en premier
-        }
-
-        int countComp = aScores.Count.CompareTo(bScores.Count);
-        if (countComp != 0) return countComp;
-
-        // 3. Dernier recours : Grade (le plus petit grade passe en premier) ou Id
+        // Départage déterministe uniquement pour l'ordre de passage en cas d'ex-aequo strict
         int aGrade = a.Competitor != null ? (int)a.Competitor.Grade : 0;
         int bGrade = b.Competitor != null ? (int)b.Competitor.Grade : 0;
         int gradeComp = aGrade.CompareTo(bGrade);
@@ -242,17 +261,19 @@ public class KataTournamentManager : IKataTournamentManager
     public List<KataPerformance> FinalizeRound1AndQualify(Category category, List<KataPerformance> round1Performances)
     {
         var ranked = round1Performances
-            .OrderBy(p => p, Comparer<KataPerformance>.Create((a, b) => -CompareForRound2Order(a, b)))
+            .OrderBy(p => p, Comparer<KataPerformance>.Create((a, b) =>
+            {
+                int cmp = CompareForRanking(a, b);
+                return cmp != 0 ? cmp : a.PerformanceOrder.CompareTo(b.PerformanceOrder);
+            }))
             .ToList();
 
-        int rank = 1;
         int qualifiersCount = category.KataQualifiersCount > 0 ? category.KataQualifiersCount : 4;
+        AssignRanksWithTies(ranked);
 
         foreach (var perf in ranked)
         {
-            perf.RankInRound = rank;
-            perf.IsQualifiedForTour2 = (rank <= qualifiersCount && perf.FinalScore > 0);
-            rank++;
+            perf.IsQualifiedForTour2 = (perf.RankInRound <= qualifiersCount && perf.FinalScore > 0);
         }
 
         return ranked;
@@ -291,20 +312,34 @@ public class KataTournamentManager : IKataTournamentManager
     }
 
     /// <summary>
-    /// Classement final du Tour 2 (Podium)
+    /// Classement final du Tour 2 (Podium) avec gestion des ex-aequos.
     /// </summary>
     public List<KataPerformance> FinalizeRound2(List<KataPerformance> round2Performances)
     {
         var ranked = round2Performances
-            .OrderBy(p => p, Comparer<KataPerformance>.Create((a, b) => -CompareForRound2Order(a, b)))
+            .OrderBy(p => p, Comparer<KataPerformance>.Create((a, b) =>
+            {
+                int cmp = CompareForRanking(a, b);
+                return cmp != 0 ? cmp : a.PerformanceOrder.CompareTo(b.PerformanceOrder);
+            }))
             .ToList();
 
-        int rank = 1;
-        foreach (var perf in ranked)
-        {
-            perf.RankInRound = rank++;
-        }
-
+        AssignRanksWithTies(ranked);
         return ranked;
+    }
+
+    private static void AssignRanksWithTies(List<KataPerformance> ranked)
+    {
+        for (int i = 0; i < ranked.Count; i++)
+        {
+            if (i > 0 && CompareForRanking(ranked[i - 1], ranked[i]) == 0)
+            {
+                ranked[i].RankInRound = ranked[i - 1].RankInRound;
+            }
+            else
+            {
+                ranked[i].RankInRound = i + 1;
+            }
+        }
     }
 }

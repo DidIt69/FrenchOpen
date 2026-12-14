@@ -132,15 +132,39 @@
     <!-- ========================================== -->
     @if (activeTab == "draws")
     {
+        var dirtyDrawCategories = CategoriesNeedingRegeneration.ToList();
+        @if (dirtyDrawCategories.Any())
+        {
+            <div class="alert alert-warning border-warning shadow-sm rounded-4 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <div class="fw-bold mb-1">⚠️ Catégories modifiées après tirage (@dirtyDrawCategories.Count) — à vérifier / régénérer :</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var dirtyCat in dirtyDrawCategories)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-dark rounded-pill px-2 py-0"
+                                    @onclick="() => RegenerateCategory(dirtyCat.Id)"
+                                    title="Cliquer pour régénérer cette catégorie">
+                                🔄 @dirtyCat.Name
+                            </button>
+                        }
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill px-3" @onclick="RegenerateModifiedCategories">
+                    🔄 Tout régénérer (@dirtyDrawCategories.Count)
+                </button>
+            </div>
+        }
+
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <span class="fs-5 fw-bold">🎯 Modification des Tirages au Sort</span>
                     <select class="form-select form-select-sm admin-category-select" @bind="selectedCategoryId" @bind:after="OnCategoryChanged">
-                        @foreach (var cat in categories.OrderBy(c => c.OrderIndex).ThenBy(c => c.CompetitionDay).ThenBy(c => c.Name))
+                        @foreach (var cat in categories.Where(c => c.Competitors.Count > 0).OrderBy(c => c.OrderIndex).ThenBy(c => c.CompetitionDay).ThenBy(c => c.Name))
                         {
                             <option value="@cat.Id">
-                                📅 J@(cat.CompetitionDay) • @(cat.Type == CompetitionType.Kumite ? "🥊" : "🥋") @cat.Name @(!cat.AssignedTatamiId.HasValue ? "(🚫 Sans tatami)" : "") (@cat.Competitors.Count)
+                                @(IsCategoryNeedingRegeneration(cat) ? "⚠️ " : "")📅 J@(cat.CompetitionDay) • @(cat.Type == CompetitionType.Kumite ? "🥊" : "🥋") @cat.Name @(!cat.AssignedTatamiId.HasValue ? "(🚫 Sans tatami)" : "") (@cat.Competitors.Count)
                             </option>
                         }
                     </select>
@@ -881,6 +905,30 @@
     <!-- ========================================== -->
     @if (activeTab == "categories")
     {
+        var dirtyCatList = CategoriesNeedingRegeneration.ToList();
+        @if (dirtyCatList.Any())
+        {
+            <div class="alert alert-warning border-warning shadow-sm rounded-4 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <div class="fw-bold mb-1">⚠️ Catégories à régénérer suite aux modifications / pesée (@dirtyCatList.Count) :</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var dirtyCat in dirtyCatList)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-dark rounded-pill px-2 py-0"
+                                    @onclick="() => RegenerateCategory(dirtyCat.Id)"
+                                    title="Cliquer pour régénérer cette catégorie">
+                                🔄 @dirtyCat.Name
+                            </button>
+                        }
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill px-3" @onclick="RegenerateModifiedCategories">
+                    🔄 Tout régénérer (@dirtyCatList.Count)
+                </button>
+            </div>
+        }
+
         <!-- Excel Upload Card -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-dark text-white py-3">
@@ -939,261 +987,317 @@
                     <span class="badge bg-secondary ms-2">@competitors.Count compétiteur(s) inscrits</span>
                 </div>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="min-width: 110px;"># Ordre</th>
-                            <th>Catégorie</th>
-                            <th>Discipline</th>
-                            <th>Âge</th>
-                            <th>Poids</th>
-                            <th>Jour</th>
-                            <th>Tatami Assigné</th>
-                            <th>Inscrits</th>
-                            <th>Durée (s)</th>
-                            <th>Demi-finale (s)</th>
-                            <th>Finale (s)</th>
-                            <th>Prolong. 1 (s)</th>
-                            <th>Prolong. 2 (s)</th>
-                            <th>Prolong. 3 (s)</th>
-                            <th>Écart Poids (kg)</th>
-                            <th>Petite Finale</th>
-                            <th>Katas (T1 / T2)</th>
-                            <th>Qualifiés</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var cat in categories.Where(c => selectedDayFilter == 0 || c.CompetitionDay == selectedDayFilter).OrderBy(c => c.CompetitionDay).ThenBy(c => c.OrderIndex).ThenBy(c => c.Name))
-                        {
+            @{
+                var filteredCategories = categories
+                    .Where(c => selectedDayFilter == 0 || c.CompetitionDay == selectedDayFilter)
+                    .OrderBy(c => c.CompetitionDay)
+                    .ThenBy(c => c.OrderIndex)
+                    .ThenBy(c => c.Name)
+                    .ToList();
+                var kataCategories = filteredCategories.Where(c => c.Type == CompetitionType.Kata).ToList();
+                var kumiteCategories = filteredCategories.Where(c => c.Type == CompetitionType.Kumite).ToList();
+            }
+
+            <!-- Tableau 1 : Catégories Kata -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-primary text-white py-2 px-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">🥋 Catégories Kata (@kataCategories.Count)</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 admin-categories-table">
+                        <thead class="table-light">
                             <tr>
-                                <td>
-                                    <div class="d-flex align-items-center gap-1">
-                                        <input type="number" class="form-control form-control-sm text-center fw-bold border-primary" style="width: 55px;"
-                                               value="@cat.OrderIndex"
-                                               min="1"
-                                               @onchange="(e) => HandleChangeCategoryOrder(cat.Id, e)"
-                                               title="Modifier l'ordre de passage de cette catégorie" />
-                                        <div class="btn-group-vertical btn-group-sm">
-                                            <button class="btn btn-outline-secondary py-0 px-1" style="font-size: 0.65rem; line-height: 1;"
-                                                    @onclick="() => HandleMoveCategoryOrder(cat.Id, -1)"
-                                                    title="Faire passer plus tôt (Monter)">▲</button>
-                                            <button class="btn btn-outline-secondary py-0 px-1" style="font-size: 0.65rem; line-height: 1;"
-                                                    @onclick="() => HandleMoveCategoryOrder(cat.Id, 1)"
-                                                    title="Faire passer plus tard (Descendre)">▼</button>
+                                <th style="width: 82px;">Ordre</th>
+                                <th>Catégorie</th>
+                                <th style="width: 140px;">Âge</th>
+                                <th style="width: 170px;">Jour / Tatami</th>
+                                <th style="width: 240px;">Katas (T1 / T2)</th>
+                                <th style="width: 90px;">Qualifiés</th>
+                                <th style="width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (kataCategories.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-3">
+                                        <em>Aucune catégorie Kata pour ce filtre.</em>
+                                    </td>
+                                </tr>
+                            }
+                            @foreach (var cat in kataCategories)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <input type="number" class="form-control form-control-sm text-center fw-bold border-primary px-1" style="width: 46px;"
+                                                   value="@cat.OrderIndex"
+                                                   min="1"
+                                                   @onchange="(e) => HandleChangeCategoryOrder(cat.Id, e)"
+                                                   title="Modifier l'ordre de passage de cette catégorie" />
+                                            <div class="btn-group-vertical btn-group-sm">
+                                                <button class="btn btn-outline-secondary py-0 px-1" style="font-size: 0.65rem; line-height: 1;"
+                                                        @onclick="() => HandleMoveCategoryOrder(cat.Id, -1)"
+                                                        title="Faire passer plus tôt (Monter)">▲</button>
+                                                <button class="btn btn-outline-secondary py-0 px-1" style="font-size: 0.65rem; line-height: 1;"
+                                                        @onclick="() => HandleMoveCategoryOrder(cat.Id, 1)"
+                                                        title="Faire passer plus tard (Descendre)">▼</button>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td><span class="badge bg-warning text-dark ms-1">@Lang[cat.Name]</span></td>
-                                <td>
-                                    <span class="badge @(cat.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")">
-                                        @cat.Type
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-1" style="min-width: 105px;">
-                                        <input type="number" class="form-control form-control-sm text-center p-1" style="width: 45px;"
-                                               min="4" max="99"
-                                               @bind="cat.MinAge" title="Âge minimum" />
-                                        <span>-</span>
-                                        <input type="number" class="form-control form-control-sm text-center p-1" style="width: 45px;"
-                                               min="4" max="99"
-                                               @bind="cat.MaxAge" title="Âge maximum" />
-                                        <span class="small text-muted">ans</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <div class="d-flex align-items-center gap-1" style="min-width: 120px;">
-                                            <input type="number" step="0.5" class="form-control form-control-sm text-center p-1" style="width: 50px;"
-                                                   @bind="cat.MinWeight" placeholder="Min" title="Poids minimum (kg)" />
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark mb-1" style="line-height: 1.2;">@Lang[cat.Name]</div>
+                                        <div class="d-flex align-items-center flex-wrap gap-1">
+                                            <span class="badge rounded-pill bg-light text-dark border">@cat.Competitors.Count inscrits</span>
+                                            @if (IsCategoryNeedingRegeneration(cat))
+                                            {
+                                                <span class="badge rounded-pill bg-warning text-dark">⚠️ À régénérer</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <input type="number" class="form-control form-control-sm text-center p-1" style="width: 46px;"
+                                                   min="4" max="99"
+                                                   @bind="cat.MinAge" title="Âge minimum" />
                                             <span>-</span>
-                                            <input type="number" step="0.5" class="form-control form-control-sm text-center p-1" style="width: 50px;"
-                                                   @bind="cat.MaxWeight" placeholder="Max" title="Poids maximum (kg)" />
-                                            <span class="small text-muted">kg</span>
+                                            <input type="number" class="form-control form-control-sm text-center p-1" style="width: 46px;"
+                                                   min="4" max="99"
+                                                   @bind="cat.MaxAge" title="Âge maximum" />
+                                            <span class="small text-muted">ans</span>
                                         </div>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted small">Sans limite</span>
-                                    }
-                                </td>
-                                <td>
-                                    <select 
-                                        class="form-select form-select-sm fw-bold border-warning" 
-                                        style="min-width: 105px;"
-                                        value="@cat.CompetitionDay"
-                                        @onchange="(e) => HandleChangeCategoryDay(cat.Id, e)"
-                                    >
-                                        @for (int d = 1; d <= tournamentDaysCount; d++)
-                                        {
-                                            <option value="@d">📅 Jour @d</option>
-                                        }
-                                    </select>
-                                </td>
-                                <td>
-                                    <select 
-                                        class="form-select form-select-sm" 
-                                        style="min-width: 145px;"
-                                        value="@(cat.AssignedTatamiId ?? -1)"
-                                        @onchange="(e) => HandleChangeCategoryTatami(cat.Id, e)"
-                                    >
-                                        <option value="-1">🚫 Aucun tatami</option>
-                                        @foreach (var t in tatamis)
-                                        {
-                                            <option value="@t.Id">🥋 @t.Name</option>
-                                        }
-                                    </select>
-                                </td>
-                                <td><span class="badge bg-light text-dark border">@cat.Competitors.Count inscrits</span></td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 80px;"
-                                               value="@cat.KumiteRegularDurationSeconds"
-                                               @onchange="(e) => HandleChangeKumiteRegularDuration(cat.Id, e)" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="0" class="form-control form-control-sm text-center" style="width: 75px;"
-                                               value="@cat.KumiteSemiFinalDurationSeconds"
-                                               placeholder="@cat.KumiteRegularDurationSeconds"
-                                               title="Durée spécifique pour les demi-finales (vide = durée normale)"
-                                               @onchange="(e) => HandleChangeKumiteSemiFinalDuration(cat.Id, e)" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="0" class="form-control form-control-sm text-center" style="width: 75px;"
-                                               value="@cat.KumiteFinalDurationSeconds"
-                                               placeholder="@cat.KumiteRegularDurationSeconds"
-                                               title="Durée spécifique pour la finale / petite finale (vide = durée normale)"
-                                               @onchange="(e) => HandleChangeKumiteFinalDuration(cat.Id, e)" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 75px;"
-                                               value="@cat.KumiteExtensionDurationSeconds"
-                                               @onchange="(e) => HandleChangeKumiteExtensionDuration(cat.Id, e)" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 75px;"
-                                               value="@cat.KumiteExtension2DurationSeconds"
-                                               @onchange="(e) => HandleChangeKumiteExtension2Duration(cat.Id, e)" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="10" class="form-control form-control-sm text-center" style="width: 75px;"
-                                               value="@cat.KumiteExtension3DurationSeconds"
-                                               @onchange="(e) => HandleChangeKumiteExtension3Duration(cat.Id, e)" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <input type="number" min="0" step="0.5" class="form-control form-control-sm text-center" style="width: 75px;"
-                                               value="@cat.WeightDifferenceThresholdKg.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                                               @onchange="(e) => HandleChangeWeightDifferenceThreshold(cat.Id, e)"
-                                               title="Écart de poids (kg) permettant de désigner le gagnant entre la 2e et la 3e prolongation" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kumite)
-                                    {
-                                        <div class="form-check form-switch d-flex justify-content-center">
-                                            <input class="form-check-input" type="checkbox"
-                                                   checked="@cat.HasBronzeMatch"
-                                                   @onchange="(e) => ToggleCategoryBronzeMatch(cat.Id, e)"
-                                                   title="Activer la petite finale pour la 3e place" />
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm fw-bold border-warning mb-1 py-0"
+                                                value="@cat.CompetitionDay"
+                                                @onchange="(e) => HandleChangeCategoryDay(cat.Id, e)">
+                                            @for (int d = 1; d <= tournamentDaysCount; d++)
+                                            {
+                                                <option value="@d">📅 Jour @d</option>
+                                            }
+                                        </select>
+                                        <select class="form-select form-select-sm py-0"
+                                                value="@(cat.AssignedTatamiId ?? -1)"
+                                                @onchange="(e) => HandleChangeCategoryTatami(cat.Id, e)">
+                                            <option value="-1">🚫 Sans tatami</option>
+                                            @foreach (var t in tatamis)
+                                            {
+                                                <option value="@t.Id">🥋 @t.Name</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            <input type="text" class="form-control form-control-sm py-0" title="Kata Tour 1" @bind="cat.KataRound1MandatoryKata" placeholder="Kata Tour 1" />
+                                            <input type="text" class="form-control form-control-sm py-0" title="Kata Tour 2" @bind="cat.KataRound2MandatoryKata" placeholder="Kata Tour 2" />
                                         </div>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kata)
-                                    {
-                                        <div class="input-group input-group-sm">
-                                            <input type="text" class="form-control" title="Kata Tour 1" @bind="cat.KataRound1MandatoryKata" placeholder="Kata Tour 1" />
-                                            <span class="input-group-text">/</span>
-                                            <input type="text" class="form-control" title="Kata Tour 2" @bind="cat.KataRound2MandatoryKata" placeholder="Kata Tour 2" />
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (cat.Type == CompetitionType.Kata)
-                                    {
-                                        <input type="number" class="form-control form-control-sm text-center" style="width: 70px;"
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm text-center px-1" style="width: 60px;"
                                                min="1" max="32"
                                                value="@cat.KataQualifiersCount"
                                                @onchange="(e) => HandleChangeKataQualifiersCount(cat.Id, e)"
                                                title="Nombre de qualifiés pour le Tour 2" />
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-1">
-                                        <button class="btn btn-sm btn-outline-primary" @onclick="() => RegenerateCategory(cat.Id)">
-                                            Tirage
-                                        </button>
-                                        <a href="@($"/api/tournament/draws-pdf/{cat.Id}")" target="_blank" class="btn btn-sm btn-outline-danger" title="Exporter le tirage de cette catégorie en PDF">
-                                            📄 PDF
-                                        </a>
-                                    </div>
-                                </td>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            <button class="btn btn-sm btn-outline-primary py-0 px-2" @onclick="() => RegenerateCategory(cat.Id)">
+                                                🎯 Tirage
+                                            </button>
+                                            <a href="@($"/api/tournament/draws-pdf/{cat.Id}")" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2" title="Exporter le tirage de cette catégorie en PDF">
+                                                📄 PDF
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tableau 2 : Catégories Kumité -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-danger text-white py-2 px-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">🥊 Catégories Kumité (@kumiteCategories.Count)</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 admin-categories-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 82px;">Ordre</th>
+                                <th>Catégorie</th>
+                                <th style="width: 150px;">Âge / Poids</th>
+                                <th style="width: 165px;">Jour / Tatami</th>
+                                <th style="width: 180px;">Durées (s)</th>
+                                <th style="width: 165px;">Prolongations (s)</th>
+                                <th style="width: 110px;">Écart / 3e pl.</th>
+                                <th style="width: 115px;">Actions</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @if (kumiteCategories.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-3">
+                                        <em>Aucune catégorie Kumité pour ce filtre.</em>
+                                    </td>
+                                </tr>
+                            }
+                            @foreach (var cat in kumiteCategories)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <input type="number" class="form-control form-control-sm text-center fw-bold border-primary px-1" style="width: 46px;"
+                                                   value="@cat.OrderIndex"
+                                                   min="1"
+                                                   @onchange="(e) => HandleChangeCategoryOrder(cat.Id, e)"
+                                                   title="Modifier l'ordre de passage de cette catégorie" />
+                                            <div class="btn-group-vertical btn-group-sm">
+                                                <button class="btn btn-outline-secondary py-0 px-1" style="font-size: 0.65rem; line-height: 1;"
+                                                        @onclick="() => HandleMoveCategoryOrder(cat.Id, -1)"
+                                                        title="Faire passer plus tôt (Monter)">▲</button>
+                                                <button class="btn btn-outline-secondary py-0 px-1" style="font-size: 0.65rem; line-height: 1;"
+                                                        @onclick="() => HandleMoveCategoryOrder(cat.Id, 1)"
+                                                        title="Faire passer plus tard (Descendre)">▼</button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark mb-1" style="line-height: 1.2;">@Lang[cat.Name]</div>
+                                        <div class="d-flex align-items-center flex-wrap gap-1">
+                                            <span class="badge rounded-pill bg-light text-dark border">@cat.Competitors.Count inscrits</span>
+                                            @if (IsCategoryNeedingRegeneration(cat))
+                                            {
+                                                <span class="badge rounded-pill bg-warning text-dark">⚠️ À régénérer</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1 mb-1">
+                                            <span class="small text-muted" style="width: 26px;">Âge</span>
+                                            <input type="number" class="form-control form-control-sm text-center p-1" style="width: 42px;"
+                                                   min="4" max="99"
+                                                   @bind="cat.MinAge" title="Âge minimum" />
+                                            <span>-</span>
+                                            <input type="number" class="form-control form-control-sm text-center p-1" style="width: 42px;"
+                                                   min="4" max="99"
+                                                   @bind="cat.MaxAge" title="Âge maximum" />
+                                        </div>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="small text-muted" style="width: 26px;">kg</span>
+                                            <input type="number" step="0.5" class="form-control form-control-sm text-center p-1" style="width: 46px;"
+                                                   @bind="cat.MinWeight" placeholder="Min" title="Poids minimum (kg)" />
+                                            <span>-</span>
+                                            <input type="number" step="0.5" class="form-control form-control-sm text-center p-1" style="width: 46px;"
+                                                   @bind="cat.MaxWeight" placeholder="Max" title="Poids maximum (kg)" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm fw-bold border-warning mb-1 py-0"
+                                                value="@cat.CompetitionDay"
+                                                @onchange="(e) => HandleChangeCategoryDay(cat.Id, e)">
+                                            @for (int d = 1; d <= tournamentDaysCount; d++)
+                                            {
+                                                <option value="@d">📅 Jour @d</option>
+                                            }
+                                        </select>
+                                        <select class="form-select form-select-sm py-0"
+                                                value="@(cat.AssignedTatamiId ?? -1)"
+                                                @onchange="(e) => HandleChangeCategoryTatami(cat.Id, e)">
+                                            <option value="-1">🚫 Sans tatami</option>
+                                            @foreach (var t in tatamis)
+                                            {
+                                                <option value="@t.Id">🥋 @t.Name</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <div class="text-center">
+                                                <div class="text-muted" style="font-size: 0.65rem;">Norm.</div>
+                                                <input type="number" min="10" class="form-control form-control-sm text-center px-1" style="width: 52px;"
+                                                       value="@cat.KumiteRegularDurationSeconds"
+                                                       title="Durée normale (s)"
+                                                       @onchange="(e) => HandleChangeKumiteRegularDuration(cat.Id, e)" />
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="text-muted" style="font-size: 0.65rem;">1/2</div>
+                                                <input type="number" min="0" class="form-control form-control-sm text-center px-1" style="width: 52px;"
+                                                       value="@cat.KumiteSemiFinalDurationSeconds"
+                                                       placeholder="@cat.KumiteRegularDurationSeconds"
+                                                       title="Durée demi-finales (s)"
+                                                       @onchange="(e) => HandleChangeKumiteSemiFinalDuration(cat.Id, e)" />
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="text-muted" style="font-size: 0.65rem;">Fin.</div>
+                                                <input type="number" min="0" class="form-control form-control-sm text-center px-1" style="width: 52px;"
+                                                       value="@cat.KumiteFinalDurationSeconds"
+                                                       placeholder="@cat.KumiteRegularDurationSeconds"
+                                                       title="Durée finale / petite finale (s)"
+                                                       @onchange="(e) => HandleChangeKumiteFinalDuration(cat.Id, e)" />
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <div class="text-center">
+                                                <div class="text-muted" style="font-size: 0.65rem;">P1</div>
+                                                <input type="number" min="10" class="form-control form-control-sm text-center px-1" style="width: 48px;"
+                                                       value="@cat.KumiteExtensionDurationSeconds"
+                                                       title="Prolongation 1 (s)"
+                                                       @onchange="(e) => HandleChangeKumiteExtensionDuration(cat.Id, e)" />
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="text-muted" style="font-size: 0.65rem;">P2</div>
+                                                <input type="number" min="10" class="form-control form-control-sm text-center px-1" style="width: 48px;"
+                                                       value="@cat.KumiteExtension2DurationSeconds"
+                                                       title="Prolongation 2 (s)"
+                                                       @onchange="(e) => HandleChangeKumiteExtension2Duration(cat.Id, e)" />
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="text-muted" style="font-size: 0.65rem;">P3</div>
+                                                <input type="number" min="10" class="form-control form-control-sm text-center px-1" style="width: 48px;"
+                                                       value="@cat.KumiteExtension3DurationSeconds"
+                                                       title="Prolongation 3 (s)"
+                                                       @onchange="(e) => HandleChangeKumiteExtension3Duration(cat.Id, e)" />
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1 align-items-start">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <input type="number" min="0" step="0.5" class="form-control form-control-sm text-center px-1" style="width: 52px;"
+                                                       value="@cat.WeightDifferenceThresholdKg.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                       @onchange="(e) => HandleChangeWeightDifferenceThreshold(cat.Id, e)"
+                                                       title="Écart de poids (kg) entre 2e et 3e prolongation" />
+                                                <span class="small text-muted">kg</span>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input" type="checkbox" id="bronze_@cat.Id"
+                                                       checked="@cat.HasBronzeMatch"
+                                                       @onchange="(e) => ToggleCategoryBronzeMatch(cat.Id, e)"
+                                                       title="Activer la petite finale pour la 3e place" />
+                                                <label class="form-check-label small" for="bronze_@cat.Id">3e pl.</label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            <button class="btn btn-sm btn-outline-primary py-0 px-2" @onclick="() => RegenerateCategory(cat.Id)">
+                                                🎯 Tirage
+                                            </button>
+                                            <a href="@($"/api/tournament/draws-pdf/{cat.Id}")" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2" title="Exporter le tirage de cette catégorie en PDF">
+                                                📄 PDF
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     }
@@ -1278,6 +1382,7 @@
                                 <option value="present">🟢 Présents (@competitors.Count(c => c.Status == CompetitorStatus.Present))</option>
                                 <option value="absent">🔴 Absents (@competitors.Count(c => c.Status == CompetitorStatus.Absent))</option>
                                 <option value="eliminated">⚫ Éliminés (@competitors.Count(c => c.Status == CompetitorStatus.Eliminated))</option>
+                                <option value="modified">⚠️ Modifiés après tirage (@competitors.Count(c => c.IsModifiedAfterDraw))</option>
                             </select>
                         </div>
                     </div>
@@ -1321,7 +1426,15 @@
                                         @(c.BibNumber.HasValue ? $"#{c.BibNumber.Value}" : $"-")
                                     </span>
                                 </td>
-                                <td><strong>@c.FullName</strong></td>
+                                <td>
+                                    <strong>@c.FullName</strong>
+                                    @if (c.IsModifiedAfterDraw)
+                                    {
+                                        <span class="badge rounded-pill bg-warning text-dark ms-1" title="@(c.ModificationReason ?? "Modifié après tirage")">
+                                            ⚠️ Modifié
+                                        </span>
+                                    }
+                                </td>
                                 <td>
                                     <div class="dropdown">
                                         <button class="btn btn-sm @c.StatusBadgeClass dropdown-toggle py-0 px-2 fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cliquer pour changer l'état">
@@ -1894,10 +2007,17 @@
         allKataPerformances = TournamentService.GetKataPerformances();
         advertisements = TournamentService.GetAdvertisements();
 
-        if (categories.Count > 0 && selectedCategory == null)
+        var drawCategories = categories
+            .Where(c => c.Competitors.Count > 0)
+            .OrderBy(c => c.OrderIndex)
+            .ThenBy(c => c.CompetitionDay)
+            .ThenBy(c => c.Name)
+            .ToList();
+
+        if (drawCategories.Count > 0 && (selectedCategory == null || selectedCategory.Competitors.Count == 0))
         {
-            selectedCategoryId = categories[0].Id;
-            selectedCategory = categories[0];
+            selectedCategoryId = drawCategories[0].Id;
+            selectedCategory = drawCategories[0];
         }
         else if (selectedCategory != null)
         {
@@ -2603,6 +2723,60 @@
         isError = false;
     }
 
+    private IEnumerable<Category> CategoriesNeedingRegeneration =>
+        categories.Where(IsCategoryNeedingRegeneration)
+                  .OrderBy(c => c.CompetitionDay)
+                  .ThenBy(c => c.OrderIndex)
+                  .ThenBy(c => c.Name);
+
+    private bool IsCategoryNeedingRegeneration(Category cat)
+    {
+        if (cat.NeedsDrawRegeneration) return true;
+
+        if (cat.Type == CompetitionType.Kumite)
+        {
+            var catMatches = allMatches.Where(m => m.CategoryId == cat.Id).ToList();
+            if (catMatches.Count == 0) return false;
+
+            var drawnIds = catMatches
+                .SelectMany(m => new[] { m.AkaCompetitorId, m.ShiroCompetitorId })
+                .Where(id => id.HasValue)
+                .Select(id => id!.Value)
+                .ToHashSet();
+            var registeredIds = cat.Competitors
+                .Where(c => c.IsKumiteRegistered)
+                .Select(c => c.Id)
+                .ToHashSet();
+            return !drawnIds.SetEquals(registeredIds);
+        }
+        else
+        {
+            var catPerfs = allKataPerformances.Where(p => p.CategoryId == cat.Id && p.Round == KataRound.Turn1).ToList();
+            if (catPerfs.Count == 0) return false;
+
+            var drawnIds = catPerfs
+                .Where(p => p.CompetitorId.HasValue)
+                .Select(p => p.CompetitorId!.Value)
+                .ToHashSet();
+            var registeredIds = cat.Competitors
+                .Where(c => c.IsKataRegistered)
+                .Select(c => c.Id)
+                .ToHashSet();
+            return !drawnIds.SetEquals(registeredIds);
+        }
+    }
+
+    private void RegenerateModifiedCategories()
+    {
+        var toRegenerate = CategoriesNeedingRegeneration.ToList();
+        foreach (var cat in toRegenerate)
+        {
+            TournamentService.GenerateCategoryBracket(cat.Id);
+        }
+        statusMessage = $"{toRegenerate.Count} catégorie(s) régénérée(s) avec succès.";
+        isError = false;
+    }
+
     private void RegenerateCategory(int catId)
     {
         TournamentService.GenerateCategoryBracket(catId);
@@ -2822,6 +2996,10 @@
             else if (selectedCompetitorStatusFilter == "eliminated")
             {
                 result = result.Where(c => c.Status == CompetitorStatus.Eliminated);
+            }
+            else if (selectedCompetitorStatusFilter == "modified")
+            {
+                result = result.Where(c => c.IsModifiedAfterDraw);
             }
 
             if (!string.IsNullOrWhiteSpace(competitorFilter))
@@ -3287,6 +3465,11 @@
     .admin-category-select {
         width: auto;
         max-width: 320px;
+    }
+
+    .admin-categories-table th,
+    .admin-categories-table td {
+        padding: 0.45rem 0.5rem;
     }
 
     @@media (max-width: 576px) {

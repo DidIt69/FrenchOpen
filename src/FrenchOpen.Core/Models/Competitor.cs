@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using FrenchOpen.Core.Enums;
 
 namespace FrenchOpen.Core.Models;
@@ -24,6 +25,12 @@ public class Competitor
     public bool IsWeighInValidated { get; set; } = false;
     public DateTime? WeighInDate { get; set; }
     public string? WeighInStation { get; set; }
+
+    [NotMapped]
+    public bool IsModifiedAfterDraw { get; set; } = false;
+
+    [NotMapped]
+    public string? ModificationReason { get; set; }
 
     public List<Category> Categories { get; set; } = new();
 
