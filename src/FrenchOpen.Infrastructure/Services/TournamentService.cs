@@ -1636,6 +1636,211 @@ public class TournamentService : ITournamentService, IHostedService
         }
     }
 
+    public void OverrideKumiteMatchWinner(int matchId, CornerColor winnerCorner)
+    {
+        lock (_lock)
+        {
+            var match = _matches.FirstOrDefault(m => m.Id == matchId);
+            if (match == null) return;
+
+            var winner = (winnerCorner == CornerColor.Aka) ? match.AkaCompetitor : match.ShiroCompetitor;
+            var loser = (winnerCorner == CornerColor.Aka) ? match.ShiroCompetitor : match.AkaCompetitor;
+            if (winner == null) return;
+
+            int? oldWinnerId = match.WinnerCompetitorId;
+            int? oldLoserId = oldWinnerId.HasValue
+                ? (oldWinnerId == match.AkaCompetitorId ? match.ShiroCompetitorId : match.AkaCompetitorId)
+                : null;
+
+            match.WinnerCompetitorId = winner.Id;
+            match.WinnerCompetitor = winner;
+            if (match.Status != MatchStatus.Finished)
+            {
+                match.WinnerReason = MatchWinnerReason.Hantei;
+            }
+            match.Status = MatchStatus.Finished;
+            match.IsTimerRunning = false;
+
+            if (match.NextMatch != null)
+            {
+                if (oldWinnerId.HasValue && oldWinnerId.Value != winner.Id)
+                {
+                    ClearDownstreamWinner(match.NextMatch, oldWinnerId.Value);
+                }
+
+                if (match.NextMatchCorner == CornerColor.Aka)
+                {
+                    match.NextMatch.AkaCompetitorId = winner.Id;
+                    match.NextMatch.AkaCompetitor = winner;
+                }
+                else
+                {
+                    match.NextMatch.ShiroCompetitorId = winner.Id;
+                    match.NextMatch.ShiroCompetitor = winner;
+                }
+
+                if (match.NextMatch.AkaCompetitorId.HasValue && match.NextMatch.ShiroCompetitorId.HasValue
+                    && match.NextMatch.Status == MatchStatus.Pending)
+                {
+                    match.NextMatch.Status = MatchStatus.Ready;
+                }
+            }
+
+            if (match.BronzeMatch != null && loser != null)
+            {
+                if (oldLoserId.HasValue && oldLoserId.Value != loser.Id && match.BronzeMatch.WinnerCompetitorId == oldLoserId.Value)
+                {
+                    match.BronzeMatch.WinnerCompetitorId = null;
+                    match.BronzeMatch.WinnerCompetitor = null;
+                    match.BronzeMatch.Status = MatchStatus.Ready;
+                }
+
+                if (match.BronzeMatchCorner == CornerColor.Aka)
+                {
+                    match.BronzeMatch.AkaCompetitorId = loser.Id;
+                    match.BronzeMatch.AkaCompetitor = loser;
+                }
+                else
+                {
+                    match.BronzeMatch.ShiroCompetitorId = loser.Id;
+                    match.BronzeMatch.ShiroCompetitor = loser;
+                }
+
+                if (match.BronzeMatch.AkaCompetitorId.HasValue && match.BronzeMatch.ShiroCompetitorId.HasValue
+                    && match.BronzeMatch.Status == MatchStatus.Pending)
+                {
+                    match.BronzeMatch.Status = MatchStatus.Ready;
+                }
+            }
+
+            SaveAllToDatabase();
+            NotifyChange(match.TatamiId ?? 0);
+        }
+    }
+
+    private void ClearDownstreamWinner(KumiteMatch downstream, int previousCompetitorId)
+    {
+        if (downstream.WinnerCompetitorId == previousCompetitorId)
+        {
+            downstream.WinnerCompetitorId = null;
+            downstream.WinnerCompetitor = null;
+            if (downstream.Status == MatchStatus.Finished)
+            {
+                downstream.Status = (downstream.AkaCompetitorId.HasValue && downstream.ShiroCompetitorId.HasValue)
+                    ? MatchStatus.Ready
+                    : MatchStatus.Pending;
+            }
+
+            if (downstream.NextMatch != null)
+            {
+                if (downstream.NextMatchCorner == CornerColor.Aka && downstream.NextMatch.AkaCompetitorId == previousCompetitorId)
+                {
+                    downstream.NextMatch.AkaCompetitorId = null;
+                    downstream.NextMatch.AkaCompetitor = null;
+                }
+                else if (downstream.NextMatchCorner == CornerColor.Shiro && downstream.NextMatch.ShiroCompetitorId == previousCompetitorId)
+                {
+                    downstream.NextMatch.ShiroCompetitorId = null;
+                    downstream.NextMatch.ShiroCompetitor = null;
+                }
+                ClearDownstreamWinner(downstream.NextMatch, previousCompetitorId);
+            }
+        }
+    }
+
+    public void MoveKataWinnerRank(int performanceId, int direction)
+    {
+        if (direction == 0) return;
+
+        lock (_lock)
+        {
+            var perf = _kataPerformances.FirstOrDefault(p => p.Id == performanceId);
+            if (perf == null) return;
+
+            var rankedList = _kataPerformances
+                .Where(p => p.CategoryId == perf.CategoryId && p.Round == perf.Round && (p.Status == MatchStatus.Finished || p.RankInRound.HasValue))
+                .OrderBy(p => p.RankInRound ?? 999)
+                .ThenBy(p => p.PerformanceOrder)
+                .ToList();
+
+            int currentIndex = rankedList.FindIndex(p => p.Id == performanceId);
+            if (currentIndex < 0) return;
+
+            int targetIndex = currentIndex + (direction < 0 ? -1 : 1);
+            if (targetIndex < 0 || targetIndex >= rankedList.Count) return;
+
+            // Normaliser les rangs séquentiels (1..N) puis échanger la position demandée
+            (rankedList[currentIndex], rankedList[targetIndex]) = (rankedList[targetIndex], rankedList[currentIndex]);
+            for (int i = 0; i < rankedList.Count; i++)
+            {
+                rankedList[i].RankInRound = i + 1;
+            }
+
+            if (perf.Round == KataRound.Turn1)
+            {
+                var category = _categories.FirstOrDefault(c => c.Id == perf.CategoryId);
+                int qualifiersCount = category?.KataQualifiersCount > 0 ? category.KataQualifiersCount : 4;
+                foreach (var p in rankedList)
+                {
+                    p.IsQualifiedForTour2 = p.RankInRound <= qualifiersCount && p.FinalScore > 0;
+                }
+
+                var r2Slots = _kataPerformances
+                    .Where(p => p.CategoryId == perf.CategoryId && p.Round == KataRound.Turn2)
+                    .OrderBy(p => p.PerformanceOrder)
+                    .ToList();
+                bool r2Started = r2Slots.Any(p => p.Status == MatchStatus.Finished || p.Status == MatchStatus.InProgress);
+                if (!r2Started && r2Slots.Count > 0)
+                {
+                    _kataManager.AssignRound2Qualifiers(rankedList.Where(p => p.IsQualifiedForTour2).ToList(), r2Slots);
+                }
+            }
+
+            SaveAllToDatabase();
+            NotifyChange();
+        }
+    }
+
+    public void SetKataWinnerRank(int performanceId, int newRank)
+    {
+        if (newRank < 1) return;
+
+        lock (_lock)
+        {
+            var perf = _kataPerformances.FirstOrDefault(p => p.Id == performanceId);
+            if (perf == null) return;
+
+            perf.RankInRound = newRank;
+
+            if (perf.Round == KataRound.Turn1)
+            {
+                var category = _categories.FirstOrDefault(c => c.Id == perf.CategoryId);
+                int qualifiersCount = category?.KataQualifiersCount > 0 ? category.KataQualifiersCount : 4;
+                var r1List = _kataPerformances
+                    .Where(p => p.CategoryId == perf.CategoryId && p.Round == KataRound.Turn1)
+                    .ToList();
+
+                foreach (var p in r1List)
+                {
+                    p.IsQualifiedForTour2 = p.RankInRound.HasValue && p.RankInRound.Value <= qualifiersCount && p.FinalScore > 0;
+                }
+
+                var r2Slots = _kataPerformances
+                    .Where(p => p.CategoryId == perf.CategoryId && p.Round == KataRound.Turn2)
+                    .OrderBy(p => p.PerformanceOrder)
+                    .ToList();
+                bool r2Started = r2Slots.Any(p => p.Status == MatchStatus.Finished || p.Status == MatchStatus.InProgress);
+                if (!r2Started && r2Slots.Count > 0)
+                {
+                    _kataManager.AssignRound2Qualifiers(r1List.Where(p => p.IsQualifiedForTour2).ToList(), r2Slots);
+                }
+            }
+
+            SaveAllToDatabase();
+            NotifyChange();
+        }
+    }
+
     public void SetTatamiCurrentKata(int tatamiId, int performanceId)
     {
         lock (_lock)

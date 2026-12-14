@@ -74,6 +74,7 @@ public interface ITournamentService
     void AddExtension(int tatamiId); // prolongation dynamique
     void AddScore(int matchId, CornerColor corner, string type); // wazaari, ippon, chui, genten
     void DeclareWinner(int matchId, CornerColor winnerCorner, MatchWinnerReason reason);
+    void OverrideKumiteMatchWinner(int matchId, CornerColor winnerCorner);
 
     // Contrôle Tatami Kata
     void SetTatamiCurrentKata(int tatamiId, int performanceId);
@@ -82,6 +83,8 @@ public interface ITournamentService
     void SubmitKataScores(int performanceId, List<double> scores);
     void QualifyKataRound1(int categoryId);
     void FinalizeKataRound2(int categoryId);
+    void MoveKataWinnerRank(int performanceId, int direction);
+    void SetKataWinnerRank(int performanceId, int newRank);
 
     // Statut Compétition Kata vs Kumite (Katas en premier)
     bool IsKataCompetitionFinished(int? competitionDay = null, int? tatamiId = null);
