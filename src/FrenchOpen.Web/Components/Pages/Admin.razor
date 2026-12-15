@@ -85,6 +85,15 @@
             }
             <div class="ms-auto d-flex align-items-center flex-wrap gap-3">
                 <span class="text-muted small d-flex align-items-center gap-1">
+                    <span>📍 Lieu :</span>
+                    <input type="text"
+                           class="form-control form-control-sm d-inline-block py-0 px-2 rounded-pill"
+                           style="width: 170px;"
+                           placeholder="Ex: Paris, France"
+                           value="@tournamentLocation"
+                           @onchange="HandleChangeTournamentLocation" />
+                </span>
+                <span class="text-muted small d-flex align-items-center gap-1">
                     <span>🗓️ Début :</span>
                     <input type="datetime-local"
                            class="form-control form-control-sm d-inline-block py-0 rounded-pill"
@@ -1986,6 +1995,7 @@
     private int tournamentDaysCount = 2;
     private int? tournamentActiveDay = null; // Jour actif défini par l'admin (0 = aucun / compte à rebours)
     private DateTime tournamentStartDate = DateTime.Today.AddHours(9);
+    private string tournamentLocation = "Paris, France";
     private int scoreDisplayDelaySeconds = 5;
 
     // Tatami Management Form
@@ -2018,6 +2028,7 @@
             tournamentDaysCount = Math.Max(1, tournament.DaysCount);
             tournamentActiveDay = tournament.ActiveDay;
             tournamentStartDate = tournament.Date;
+            tournamentLocation = tournament.Location;
             scoreDisplayDelaySeconds = Math.Clamp(tournament.ScoreDisplayDelaySeconds, 0, 60);
         }
 
@@ -2233,6 +2244,15 @@
             statusMessage = $"Date et heure de début de la compétition définies : {parsedDate:dd/MM/yyyy HH:mm}.";
             isError = false;
         }
+    }
+
+    private void HandleChangeTournamentLocation(ChangeEventArgs e)
+    {
+        string loc = e.Value?.ToString()?.Trim() ?? string.Empty;
+        tournamentLocation = string.IsNullOrWhiteSpace(loc) ? "Paris, France" : loc;
+        TournamentService.SetTournamentLocation(tournamentLocation);
+        statusMessage = $"Lieu de la compétition défini sur : {tournamentLocation}.";
+        isError = false;
     }
 
     private void HandleChangeScoreDisplayDelay(ChangeEventArgs e)

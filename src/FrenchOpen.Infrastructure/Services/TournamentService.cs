@@ -1069,6 +1069,16 @@ public class TournamentService : ITournamentService, IHostedService
         }
     }
 
+    public void SetTournamentLocation(string location)
+    {
+        lock (_lock)
+        {
+            _tournament.Location = string.IsNullOrWhiteSpace(location) ? "Paris, France" : location.Trim();
+            SaveAllToDatabase();
+            NotifyChange();
+        }
+    }
+
     public void SetScoreDisplayDelaySeconds(int seconds)
     {
         lock (_lock)
