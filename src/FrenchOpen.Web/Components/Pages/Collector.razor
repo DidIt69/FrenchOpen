@@ -495,6 +495,7 @@
         }
 
         tatamis = TournamentService.GetTatamis();
+        checkedKeys = TournamentService.GetCollectorCheckedKeys();
         BuildCollectorList();
     }
 
@@ -674,19 +675,13 @@
 
     private void ToggleChecked(string key)
     {
-        if (checkedKeys.Contains(key))
-        {
-            checkedKeys.Remove(key);
-        }
-        else
-        {
-            checkedKeys.Add(key);
-        }
+        bool nextState = !checkedKeys.Contains(key);
+        TournamentService.SetCollectorCheckedKey(key, nextState);
     }
 
     private void ClearCheckedKeys()
     {
-        checkedKeys.Clear();
+        TournamentService.ClearCollectorCheckedKeys();
     }
 
     private async void HandleTatamiUpdated(int updatedTatamiId)

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
+using FrenchOpen.Core.Enums;
 using FrenchOpen.Core.Services;
 using FrenchOpen.Infrastructure.Data;
 using FrenchOpen.Infrastructure.Services;
@@ -194,6 +195,247 @@ app.MapGet("/api/tournament/draws-pdf/{categoryId:int}", (int categoryId, ITourn
     var safeName = string.Concat(category.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
     return Results.File(bytes, "application/pdf", $"Tirage_{safeName}.pdf");
 }).RequireAuthorization(policy => policy.RequireRole("Admin"));
+
+// Bot / Test automation endpoints (Development sans auth ou Admin authentifié)
+var botGroup = app.MapGroup("/api/bots");
+if (!app.Environment.IsDevelopment())
+{
+    botGroup.RequireAuthorization(policy => policy.RequireRole("Admin"));
+}
+
+botGroup.MapGet("/status", (ITournamentService ts) =>
+{
+    var competitors = ts.GetCompetitors();
+    var tatamis = ts.GetTatamis();
+    var checkedKeys = ts.GetCollectorCheckedKeys();
+    return Results.Ok(new
+    {
+        competitorsTotal = competitors.Count,
+        competitorsPresent = competitors.Count(c => c.Status == CompetitorStatus.Present),
+        competitorsAbsent = competitors.Count(c => c.Status == CompetitorStatus.Absent),
+        weighInPending = competitors.Count(c => !c.IsWeighInValidated && c.Status == CompetitorStatus.Absent),
+        collectorChecked = checkedKeys.Count,
+        tatamis = tatamis.Select(t => new
+        {
+            t.Id,
+            t.Name,
+            t.IsPaused,
+            kataFinished = ts.IsKataCompetitionFinished(tatamiId: t.Id),
+            currentKata = t.CurrentKataPerformance?.CompetitorDisplayName,
+            currentKumite = t.CurrentKumiteMatch != null ? $"{t.CurrentKumiteMatch.AkaDisplayName} vs {t.CurrentKumiteMatch.ShiroDisplayName}" : null
+        })
+    });
+});
+
+botGroup.MapPost("/weighin/step", (ITournamentService ts, int stationId = 1, int overweightRate = 5, int absentRate = 5) =>
+{
+    var rng = Random.Shared;
+    var pending = ts.GetCompetitors()
+        .Where(c => !c.IsWeighInValidated && c.Status == CompetitorStatus.Absent && !c.IsModifiedAfterDraw)
+        .ToList();
+
+    if (pending.Count == 0)
+    {
+        return Results.Ok(new { done = true, message = "Aucun compétiteur en attente de pesée." });
+    }
+
+    var comp = pending[0];
+    if (rng.Next(100) < Math.Clamp(absentRate, 0, 100))
+    {
+        ts.SetCompetitorStatus(comp.Id, CompetitorStatus.Absent);
+        // Marquer comme traité pour ne pas boucler indéfiniment
+        comp.IsModifiedAfterDraw = true;
+        comp.ModificationReason = "Absent simulé (Bot Pesée)";
+        return Results.Ok(new { done = false, action = "absent", competitor = comp.FullName, remaining = pending.Count - 1, message = $"🔴 Absent simulé : {comp.FullName}" });
+    }
+
+    string code = comp.BibNumber.HasValue ? comp.BibNumber.Value.ToString() : comp.Id.ToString();
+    var station = ts.ScanCompetitorForWeighIn(stationId, code);
+    bool isKataOnly = !comp.IsKumiteRegistered && comp.IsKataRegistered;
+
+    if (isKataOnly)
+    {
+        ts.ValidateWeighIn(stationId, comp.Weight);
+        return Results.Ok(new { done = false, action = "kata_present", competitor = comp.FullName, remaining = pending.Count - 1, message = $"🥋 Présence Kata validée : {comp.FullName}" });
+    }
+
+    double maxAllowed = station.KumiteCategory?.EffectiveMaxWeight ?? (comp.Weight + 2.0);
+    double minAllowed = station.KumiteCategory?.EffectiveMinWeight ?? 0;
+    bool simulateOverweight = rng.Next(100) < Math.Clamp(overweightRate, 0, 100);
+
+    if (simulateOverweight && station.KumiteCategory?.EffectiveMaxWeight != null)
+    {
+        double overweight = Math.Round(maxAllowed + 0.8, 1);
+        ts.UpdateWeighedWeight(stationId, overweight);
+        ts.RejectWeighIn(stationId, $"Hors poids simulé ({overweight:F1} kg)");
+        return Results.Ok(new { done = false, action = "rejected", competitor = comp.FullName, weight = overweight, remaining = pending.Count - 1, message = $"⚠️ Hors poids simulé : {comp.FullName} ({overweight:F1} kg)" });
+    }
+
+    double validWeight = comp.Weight;
+    if (station.KumiteCategory?.EffectiveMaxWeight is double maxW && validWeight > maxW)
+    {
+        validWeight = Math.Max(minAllowed, Math.Round(maxW - 0.5, 1));
+    }
+    else
+    {
+        validWeight = Math.Round(Math.Max(minAllowed, validWeight + (rng.NextDouble() * 0.6 - 0.3)), 1);
+    }
+
+    ts.ValidateWeighIn(stationId, validWeight);
+    return Results.Ok(new { done = false, action = "validated", competitor = comp.FullName, weight = validWeight, remaining = pending.Count - 1, message = $"✅ Pesée validée : {comp.FullName} ({validWeight:F1} kg)" });
+});
+
+botGroup.MapPost("/collector/step", (ITournamentService ts) =>
+{
+    var tatamis = ts.GetTatamis();
+    var allKata = ts.GetKataPerformances();
+    var checkedKeys = ts.GetCollectorCheckedKeys();
+
+    foreach (var t in tatamis)
+    {
+        var kataPending = t.AssignedKataPerformances
+            .Concat(allKata.Where(p => p.TatamiId == t.Id))
+            .GroupBy(p => p.Id)
+            .Select(g => g.First())
+            .Where(p => p.Status != MatchStatus.Finished)
+            .OrderBy(p => p.CompetitionDay)
+            .ThenBy(p => p.Round)
+            .ThenBy(p => p.PerformanceOrder);
+
+        foreach (var p in kataPending)
+        {
+            string key = $"p_{p.Id}";
+            if (!checkedKeys.Contains(key))
+            {
+                ts.SetCollectorCheckedKey(key, true);
+                return Results.Ok(new { done = false, key, tatami = t.Name, competitor = p.CompetitorDisplayName, message = $"✅ En place (Kata) : {t.Name} — {p.CompetitorDisplayName} (#{p.PerformanceOrder})" });
+            }
+        }
+
+        if (ts.IsKataCompetitionFinished(tatamiId: t.Id))
+        {
+            var kumitePending = t.AssignedKumiteMatches
+                .Where(m => m.Status != MatchStatus.Finished)
+                .OrderBy(m => m.CompetitionDay)
+                .ThenBy(m => m.MatchNumber);
+
+            foreach (var m in kumitePending)
+            {
+                if (m.AkaCompetitor != null || !string.IsNullOrWhiteSpace(m.AkaDisplayName))
+                {
+                    string akaKey = $"k_{m.Id}_aka";
+                    if (!checkedKeys.Contains(akaKey))
+                    {
+                        ts.SetCollectorCheckedKey(akaKey, true);
+                        return Results.Ok(new { done = false, key = akaKey, tatami = t.Name, competitor = m.AkaDisplayName, message = $"✅ En place (AKA) : {t.Name} — {m.AkaDisplayName} (#{m.MatchNumber})" });
+                    }
+                }
+                if (m.ShiroCompetitor != null || !string.IsNullOrWhiteSpace(m.ShiroDisplayName))
+                {
+                    string shiroKey = $"k_{m.Id}_shiro";
+                    if (!checkedKeys.Contains(shiroKey))
+                    {
+                        ts.SetCollectorCheckedKey(shiroKey, true);
+                        return Results.Ok(new { done = false, key = shiroKey, tatami = t.Name, competitor = m.ShiroDisplayName, message = $"✅ En place (SHIRO) : {t.Name} — {m.ShiroDisplayName} (#{m.MatchNumber})" });
+                    }
+                }
+            }
+        }
+    }
+
+    return Results.Ok(new { done = true, message = "Tous les compétiteurs actifs sont déjà en place." });
+});
+
+botGroup.MapPost("/table/step", (ITournamentService ts, int tatamiId = 0) =>
+{
+    var rng = Random.Shared;
+    var tatamis = ts.GetTatamis()
+        .Where(t => tatamiId <= 0 || t.Id == tatamiId)
+        .Where(t => !t.IsPaused)
+        .ToList();
+
+    var actions = new List<string>();
+
+    foreach (var t in tatamis)
+    {
+        bool kataFinished = ts.IsKataCompetitionFinished(tatamiId: t.Id);
+        if (!kataFinished && t.CurrentKataPerformance != null && t.CurrentKataPerformance.Status != MatchStatus.Finished)
+        {
+            var perf = t.CurrentKataPerformance;
+            if (!perf.CompetitorId.HasValue && perf.Round == FrenchOpen.Core.Enums.KataRound.Turn2)
+            {
+                continue;
+            }
+
+            int baseNote = rng.Next(64, 86);
+            var scores = Enumerable.Range(0, 5)
+                .Select(_ => (double)Math.Clamp(baseNote + rng.Next(-3, 4), 55, 100))
+                .ToList();
+
+            ts.SubmitKataScores(perf.Id, scores);
+
+            var catPerfs = ts.GetKataPerformances()
+                .Where(p => p.CategoryId == perf.CategoryId && p.Round == perf.Round)
+                .ToList();
+            if (catPerfs.All(p => p.Status == MatchStatus.Finished))
+            {
+                if (perf.Round == FrenchOpen.Core.Enums.KataRound.Turn1)
+                {
+                    ts.QualifyKataRound1(perf.CategoryId);
+                }
+                else
+                {
+                    ts.FinalizeKataRound2(perf.CategoryId);
+                }
+            }
+
+            actions.Add($"🥋 {t.Name} : {perf.CompetitorDisplayName} ({perf.FinalScore:0} pts)");
+        }
+        else if (kataFinished && t.CurrentKumiteMatch != null && t.CurrentKumiteMatch.Status != MatchStatus.Finished)
+        {
+            var m = t.CurrentKumiteMatch;
+            if (!m.AkaCompetitorId.HasValue || !m.ShiroCompetitorId.HasValue) continue;
+
+            bool akaAbsent = m.AkaCompetitor?.Status == CompetitorStatus.Absent;
+            bool shiroAbsent = m.ShiroCompetitor?.Status == CompetitorStatus.Absent;
+
+            CornerColor winner;
+            MatchWinnerReason reason;
+            if (akaAbsent && !shiroAbsent)
+            {
+                winner = CornerColor.Shiro;
+                reason = MatchWinnerReason.Kiken;
+            }
+            else if (shiroAbsent && !akaAbsent)
+            {
+                winner = CornerColor.Aka;
+                reason = MatchWinnerReason.Kiken;
+            }
+            else
+            {
+                winner = rng.Next(2) == 0 ? CornerColor.Aka : CornerColor.Shiro;
+                reason = rng.Next(3) switch
+                {
+                    0 => MatchWinnerReason.Ippon,
+                    1 => MatchWinnerReason.WazaAriDecision,
+                    _ => MatchWinnerReason.Hantei
+                };
+                if (reason == MatchWinnerReason.Ippon) ts.AddScore(m.Id, winner, "ippon");
+                else if (reason == MatchWinnerReason.WazaAriDecision) ts.AddScore(m.Id, winner, "wazaari");
+            }
+
+            ts.DeclareWinner(m.Id, winner, reason);
+            actions.Add($"🥊 {t.Name} : Combat #{m.MatchNumber} → {(winner == CornerColor.Aka ? m.AkaDisplayName : m.ShiroDisplayName)} ({reason})");
+        }
+    }
+
+    if (actions.Count == 0)
+    {
+        return Results.Ok(new { done = true, message = "Aucune rencontre active sur les tatamis sélectionnés." });
+    }
+
+    return Results.Ok(new { done = false, actions, message = string.Join(" | ", actions) });
+});
 
 // Authentication endpoints for Cookie Sign-in and Sign-out
 app.MapMethods("/api/auth/login", ["GET", "POST"], async (HttpContext httpContext, IAuthService authService) =>

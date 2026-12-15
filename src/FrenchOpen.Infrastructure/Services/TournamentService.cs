@@ -4096,4 +4096,39 @@ public class TournamentService : ITournamentService, IHostedService
             station.WeightDifference = 0;
         }
     }
+
+    private readonly HashSet<string> _collectorCheckedKeys = new();
+
+    public HashSet<string> GetCollectorCheckedKeys()
+    {
+        lock (_lock)
+        {
+            return new HashSet<string>(_collectorCheckedKeys);
+        }
+    }
+
+    public void SetCollectorCheckedKey(string key, bool isChecked)
+    {
+        lock (_lock)
+        {
+            if (isChecked)
+            {
+                _collectorCheckedKeys.Add(key);
+            }
+            else
+            {
+                _collectorCheckedKeys.Remove(key);
+            }
+            NotifyChange();
+        }
+    }
+
+    public void ClearCollectorCheckedKeys()
+    {
+        lock (_lock)
+        {
+            _collectorCheckedKeys.Clear();
+            NotifyChange();
+        }
+    }
 }

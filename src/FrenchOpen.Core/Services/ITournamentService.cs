@@ -111,4 +111,9 @@ public interface ITournamentService
     Competitor? FindCompetitorByCode(string code);
     List<Competitor> GetRecentWeighedCompetitors(int count = 10, int? stationId = null);
     void CancelWeighInValidation(int competitorId);
+
+    // Récupérateurs (Collector)
+    HashSet<string> GetCollectorCheckedKeys();
+    void SetCollectorCheckedKey(string key, bool isChecked);
+    void ClearCollectorCheckedKeys();
 }
