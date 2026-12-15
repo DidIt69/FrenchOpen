@@ -38,7 +38,7 @@
                         {
                             bool finished = IsCategoryFinished(cat);
                             <option value="@cat.Id">
-                                @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) J@(cat.CompetitionDay) • @Lang[cat.Name]@(finished ? $" ({Lang["Finished"]})" : "")
+                                @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) J@(cat.CompetitionDay) • @Lang[cat.Name]
                             </option>
                         }
                     </select>
@@ -1518,6 +1518,15 @@
         overflow: hidden;
         text-overflow: ellipsis;
         cursor: pointer;
+    }
+
+    @@media (max-width: 575.98px) {
+        .brackets-category-select,
+        .brackets-day-select {
+            font-size: 0.78rem;
+            padding-left: 0.7rem !important;
+            padding-right: 1.85rem !important;
+        }
     }
 
     @@media (min-width: 576px) {
