@@ -294,6 +294,12 @@ public class LanguageService : ILanguageService
         ["WeightExceeded"] = new() { ["fr"] = "Surcharge de poids", ["en"] = "Weight exceeded" },
         ["WeighInWelcome"] = new() { ["fr"] = "Bienvenue à la pesée officielle", ["en"] = "Welcome to official weigh-in" },
         ["PresentQrPrompt"] = new() { ["fr"] = "Veuillez présenter votre QR Code ou dossard", ["en"] = "Please present your QR Code or bib" },
-        ["RecentWeighIns"] = new() { ["fr"] = "Dernières pesées validées", ["en"] = "Recent validated weigh-ins" }
+        ["RecentWeighIns"] = new() { ["fr"] = "Dernières pesées validées", ["en"] = "Recent validated weigh-ins" },
+
+        // HOME
+        ["Days"] = new() { ["fr"] = "Jours", ["en"] = "Days" },
+        ["Hours"] = new() { ["fr"] = "Heures", ["en"] = "Hours" },
+        ["Minutes"] = new() { ["fr"] = "Minutes", ["en"] = "Minutes" },
+        ["Seconds"] = new() { ["fr"] = "Secondes", ["en"] = "Seconds" }
     };
 }
