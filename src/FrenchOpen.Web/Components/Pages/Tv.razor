@@ -180,13 +180,13 @@
                 {
                     <!-- Match Details Bar -->
                     <div class="match-info-bar px-3 py-2">
-                        <div class="d-flex flex-wrap justify-content-center align-items-center text-center gap-2 gap-md-3">
-                            <span class="fw-bold text-white tv-match-category">
-                                @(!(String.IsNullOrEmpty(match.Category?.Name)) ? Lang[match.Category.Name] : String.Empty)
-                            </span>
+                        <div class="d-flex flex-wrap justify-content-center align-items-center text-center gap-2 gap-md-3" style="min-width: 0;">
+                            <div class="auto-scroll-container fw-bold text-white tv-match-category">
+                                <span class="auto-scroll-content">@(!(String.IsNullOrEmpty(match.Category?.Name)) ? Lang[match.Category.Name] : String.Empty)</span>
+                            </div>
                             @if (!string.IsNullOrWhiteSpace(match.RoundName))
                             {
-                                <span class="badge rounded-pill tv-round-pill text-uppercase fw-semibold tv-match-round">
+                                <span class="badge rounded-pill tv-round-pill text-uppercase fw-semibold tv-match-round flex-shrink-0">
                                     @Lang[match.RoundName]
                                 </span>
                             }
@@ -214,14 +214,16 @@
                         <!-- AKA Corner -->
                         <div class="corner-box aka-corner @(match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished ? "winner-glow" : "")">
                             <span class="badge rounded-pill tv-corner-pill tv-corner-aka">🔴 AKA</span>
-                            <div class="fighter-name d-flex flex-column justify-content-center align-items-center text-center gap-1">
+                            <div class="fighter-name d-flex flex-column justify-content-center align-items-center text-center gap-1 w-100" style="min-width: 0;">
                                 @if (match.AkaCompetitor?.BibNumber.HasValue == true)
                                 {
                                     <span class="badge rounded-pill bg-warning text-dark tv-bib-badge">#@match.AkaCompetitor.BibNumber</span>
                                 }
-                                <span>@(match.AkaCompetitor?.FullName ?? "En attente...")</span>
+                                <div class="auto-scroll-container w-100">
+                                    <span class="auto-scroll-content">@(match.AkaCompetitor?.FullName ?? "En attente...")</span>
+                                </div>
                             </div>
-                            <div class="fighter-details d-flex align-items-center justify-content-center text-center">
+                            <div class="fighter-details d-flex align-items-center justify-content-center text-center w-100" style="min-width: 0;">
                                 @if (!string.IsNullOrEmpty(match.AkaCompetitor?.FlagImageUrl))
                                 {
                                     <img src="@match.AkaCompetitor.FlagImageUrl"
@@ -229,7 +231,9 @@
                                          title="@match.AkaCompetitor.Country"
                                          class="border rounded-1 me-2 flex-shrink-0 tv-flag-img" />
                                 }
-                                @(match.AkaCompetitor != null ? $"{match.AkaCompetitor.Club}" : "")
+                                <div class="auto-scroll-container">
+                                    <span class="auto-scroll-content">@(match.AkaCompetitor != null ? $"{match.AkaCompetitor.Club}" : "")</span>
+                                </div>
                             </div>
 
                             @if (match.WinnerCompetitorId == match.AkaCompetitorId && match.Status == MatchStatus.Finished)
@@ -245,14 +249,16 @@
                         <!-- SHIRO Corner -->
                         <div class="corner-box shiro-corner @(match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished ? "winner-glow" : "")">
                             <span class="badge rounded-pill tv-corner-pill tv-corner-shiro">⚪ SHIRO</span>
-                            <div class="fighter-name d-flex flex-column justify-content-center align-items-center text-center gap-1">
+                            <div class="fighter-name d-flex flex-column justify-content-center align-items-center text-center gap-1 w-100" style="min-width: 0;">
                                 @if (match.ShiroCompetitor?.BibNumber.HasValue == true)
                                 {
                                     <span class="badge rounded-pill bg-warning text-dark tv-bib-badge">#@match.ShiroCompetitor.BibNumber</span>
                                 }
-                                <span>@(match.ShiroCompetitor?.FullName ?? "En attente...")</span>
+                                <div class="auto-scroll-container w-100">
+                                    <span class="auto-scroll-content">@(match.ShiroCompetitor?.FullName ?? "En attente...")</span>
+                                </div>
                             </div>
-                            <div class="fighter-details d-flex align-items-center justify-content-center text-center">
+                            <div class="fighter-details d-flex align-items-center justify-content-center text-center w-100" style="min-width: 0;">
                                 @if (!string.IsNullOrEmpty(match.ShiroCompetitor?.FlagImageUrl))
                                 {
                                     <img src="@match.ShiroCompetitor.FlagImageUrl"
@@ -260,7 +266,9 @@
                                          title="@match.ShiroCompetitor.Country"
                                          class="border rounded-1 me-2 flex-shrink-0 tv-flag-img" />
                                 }
-                                @(match.ShiroCompetitor != null ? $"{match.ShiroCompetitor.Club}" : "")
+                                <div class="auto-scroll-container">
+                                    <span class="auto-scroll-content">@(match.ShiroCompetitor != null ? $"{match.ShiroCompetitor.Club}" : "")</span>
+                                </div>
                             </div>
 
                             @if (match.WinnerCompetitorId == match.ShiroCompetitorId && match.Status == MatchStatus.Finished)
@@ -287,29 +295,33 @@
             {
                 <!-- Match Details Bar -->
                 <div class="match-info-bar px-3 py-2">
-                    <div class="d-flex flex-wrap justify-content-center align-items-center text-center gap-2 gap-md-3">
-                        <span class="fw-bold text-white tv-match-category">
-                            @(!string.IsNullOrEmpty(kata.Category?.Name) ? Lang[kata.Category.Name] : string.Empty)
-                        </span>
-                        <span class="badge rounded-pill tv-round-pill text-uppercase fw-semibold tv-match-round">
+                    <div class="d-flex flex-wrap justify-content-center align-items-center text-center gap-2 gap-md-3" style="min-width: 0;">
+                        <div class="auto-scroll-container fw-bold text-white tv-match-category">
+                            <span class="auto-scroll-content">@(!string.IsNullOrEmpty(kata.Category?.Name) ? Lang[kata.Category.Name] : string.Empty)</span>
+                        </div>
+                        <span class="badge rounded-pill tv-round-pill text-uppercase fw-semibold tv-match-round flex-shrink-0">
                             @(kata.Round == KataRound.Turn1 ? "Éliminatoire" : "Finale")
                         </span>
                     </div>
                 </div>
 
                 <div class="kata-details-card text-center my-2">
-                    <div class="tv-kata-hero">
-                        <div class="fw-bolder text-warning text-uppercase mb-2 tv-kata-name">@kata.KataName</div>
+                    <div class="tv-kata-hero w-100" style="min-width: 0;">
+                        <div class="auto-scroll-container fw-bolder text-warning text-uppercase mb-2 tv-kata-name">
+                            <span class="auto-scroll-content">@kata.KataName</span>
+                        </div>
 
-                        <div class="fighter-name d-flex justify-content-center align-items-center tv-kata-fighter-name">
+                        <div class="fighter-name d-flex justify-content-center align-items-center tv-kata-fighter-name w-100" style="min-width: 0;">
                             @if (kata.Competitor?.BibNumber.HasValue == true)
                             {
-                                <span class="badge rounded-pill bg-warning text-dark me-3 align-middle tv-bib-badge">#@kata.Competitor.BibNumber</span>
+                                <span class="badge rounded-pill bg-warning text-dark me-3 align-middle tv-bib-badge flex-shrink-0">#@kata.Competitor.BibNumber</span>
                             }
-                            @kata.Competitor?.FullName
+                            <div class="auto-scroll-container">
+                                <span class="auto-scroll-content">@kata.Competitor?.FullName</span>
+                            </div>
                         </div>
                         <div class="tv-kata-fighter-meta mt-1">
-                            <div class="fighter-details d-flex align-items-center justify-content-center text-center tv-kata-fighter-club">
+                            <div class="fighter-details d-flex align-items-center justify-content-center text-center tv-kata-fighter-club w-100" style="min-width: 0;">
                                 @if (!string.IsNullOrEmpty(kata.Competitor?.FlagImageUrl))
                                 {
                                     <img src="@kata.Competitor.FlagImageUrl"
@@ -317,7 +329,9 @@
                                          title="@kata.Competitor.Country"
                                          class="border rounded-1 me-2 flex-shrink-0 tv-flag-img" />
                                 }
-                                @(kata.Competitor != null ? $"{kata.Competitor.Club}" : "")
+                                <div class="auto-scroll-container">
+                                    <span class="auto-scroll-content">@(kata.Competitor != null ? $"{kata.Competitor.Club}" : "")</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -667,6 +681,7 @@
 
     .corner-box {
         position: relative;
+        min-width: 0;
         border-radius: 22px;
         padding: 16px;
         display: flex;

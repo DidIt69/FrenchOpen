@@ -694,13 +694,15 @@
                                                  class="border rounded-1 flex-shrink-0"
                                                  style="width: 18px; height: 12px; object-fit: cover;" />
                                         }
-                                        <strong class="text-truncate">@item.KataCompetitorName</strong>
+                                        <div class="auto-scroll-container fw-bold" style="min-width: 0;">
+                                            <span class="auto-scroll-content">@item.KataCompetitorName</span>
+                                        </div>
                                     </div>
                                     @if (!string.IsNullOrWhiteSpace(item.KataClub) || !string.IsNullOrWhiteSpace(item.KataGrade))
                                     {
-                                        <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">
-                                            @string.Join(" • ", new[] { item.KataClub, item.KataGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))
-                                        </small>
+                                        <div class="auto-scroll-container text-muted" style="font-size: 0.75rem;">
+                                            <small class="auto-scroll-content">@string.Join(" • ", new[] { item.KataClub, item.KataGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                        </div>
                                     }
                                 </div>
                                 @if (item.KataJudgeScores.Any(s => s > 0) || !string.IsNullOrWhiteSpace(item.Score))
@@ -749,13 +751,15 @@
                                                      class="border rounded-1 flex-shrink-0"
                                                      style="width: 18px; height: 12px; object-fit: cover;" />
                                             }
-                                            <strong class="text-danger text-truncate">@item.AkaName</strong>
+                                            <div class="auto-scroll-container text-danger fw-bold" style="min-width: 0;">
+                                                <span class="auto-scroll-content">@item.AkaName</span>
+                                            </div>
                                         </div>
                                         @if (!string.IsNullOrWhiteSpace(item.AkaClub) || !string.IsNullOrWhiteSpace(item.AkaGrade))
                                         {
-                                            <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">
-                                                @string.Join(" • ", new[] { item.AkaClub, item.AkaGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))
-                                            </small>
+                                            <div class="auto-scroll-container text-muted" style="font-size: 0.75rem;">
+                                                <small class="auto-scroll-content">@string.Join(" • ", new[] { item.AkaClub, item.AkaGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                            </div>
                                         }
                                     </div>
                                 </div>
@@ -772,13 +776,15 @@
                                                      class="border rounded-1 flex-shrink-0"
                                                      style="width: 18px; height: 12px; object-fit: cover;" />
                                             }
-                                            <strong class="text-dark text-truncate">@item.ShiroName</strong>
+                                            <div class="auto-scroll-container text-dark fw-bold" style="min-width: 0;">
+                                                <span class="auto-scroll-content">@item.ShiroName</span>
+                                            </div>
                                         </div>
                                         @if (!string.IsNullOrWhiteSpace(item.ShiroClub) || !string.IsNullOrWhiteSpace(item.ShiroGrade))
                                         {
-                                            <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">
-                                                @string.Join(" • ", new[] { item.ShiroClub, item.ShiroGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))
-                                            </small>
+                                            <div class="auto-scroll-container text-muted" style="font-size: 0.75rem;">
+                                                <small class="auto-scroll-content">@string.Join(" • ", new[] { item.ShiroClub, item.ShiroGrade }.Where(s => !string.IsNullOrWhiteSpace(s)))</small>
+                                            </div>
                                         }
                                     </div>
                                 </div>

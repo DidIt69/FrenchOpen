@@ -79,8 +79,12 @@
                         <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
                     </div>
 
-                    <h1 class="validated-name">@comp.FullName</h1>
-                    <div class="validated-club">@comp.Club • @comp.Country</div>
+                    <div class="auto-scroll-container validated-name">
+                        <span class="auto-scroll-content">@comp.FullName</span>
+                    </div>
+                    <div class="auto-scroll-container validated-club">
+                        <span class="auto-scroll-content">@comp.Club • @comp.Country</span>
+                    </div>
 
                     <div class="validated-specs-grid mt-4">
                         <div class="spec-box">
@@ -136,8 +140,12 @@
                         <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
                     </div>
 
-                    <h1 class="validated-name text-white">@comp.FullName</h1>
-                    <div class="validated-club text-white-50">@comp.Club • @comp.Country</div>
+                    <div class="auto-scroll-container validated-name text-white">
+                        <span class="auto-scroll-content">@comp.FullName</span>
+                    </div>
+                    <div class="auto-scroll-container validated-club text-white-50">
+                        <span class="auto-scroll-content">@comp.Club • @comp.Country</span>
+                    </div>
 
                     <div class="rejected-specs-grid mt-4">
                         <div class="spec-box border-danger">
@@ -183,7 +191,7 @@
                             {
                                 <img src="@comp.FlagImageUrl" alt="@comp.Country" class="athlete-flag-lg" />
                             }
-                            <div>
+                            <div style="min-width: 0; flex: 1;">
                                 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
                                     <span class="badge rounded-pill bg-primary fs-5 px-3 py-2">
                                         @(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")
@@ -191,8 +199,12 @@
                                     <span class="badge rounded-pill bg-secondary fs-6 px-3 py-2">@comp.GradeName</span>
                                     <span class="badge rounded-pill bg-dark border border-secondary fs-6 px-3 py-2">@comp.Age ans</span>
                                 </div>
-                                <h1 class="athlete-name-display mb-1">@comp.FullName</h1>
-                                <div class="athlete-club-display text-white-50">@comp.Club @(!string.IsNullOrEmpty(comp.Country) ? "" : "")</div>
+                                <div class="auto-scroll-container athlete-name-display mb-1">
+                                    <span class="auto-scroll-content">@comp.FullName</span>
+                                </div>
+                                <div class="auto-scroll-container athlete-club-display text-white-50">
+                                    <span class="auto-scroll-content">@comp.Club</span>
+                                </div>
                             </div>
                         </div>
 
