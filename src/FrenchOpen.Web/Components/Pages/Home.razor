@@ -15,28 +15,95 @@
         <div class="d-flex flex-row align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h1 class="h3 fw-bold mb-0 fs-4">🥋 @Lang["FrenchOpen2027"]</h1>
-                <span class="badge rounded-pill bg-danger bg-opacity-75 text-white d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
-                    <span class="home-live-dot"></span> LIVE
-                </span>
+                @if (activeDay == 0)
+                {
+                    <span class="badge rounded-pill bg-warning text-dark d-inline-flex align-items-center gap-1 px-2 py-1 fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        ⏳ BIENTÔT
+                    </span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill bg-danger bg-opacity-75 text-white d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        <span class="home-live-dot"></span> LIVE
+                    </span>
+                }
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <label for="tatamiSelect" class="form-label text-warning mb-0 fw-bold small text-nowrap d-none d-sm-inline">
-                    🥋 @Lang["Tatami"] :
-                </label>
-                <select id="tatamiSelect" class="form-select form-select-sm bg-dark text-white border-secondary fw-semibold shadow-sm rounded-pill px-3"
-                        style="min-width: 170px; max-width: 240px; cursor: pointer;"
-                        value="@selectedTatamiId"
-                        @onchange="OnTatamiSelectChanged">
-                    <option value="0">🌐 @Lang["AllTatamis"]</option>
-                    @foreach (var t in tatamis)
-                    {
-                        <option value="@t.Id">@t.Name</option>
-                    }
-                </select>
-            </div>
+            @if (activeDay != 0)
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <label for="tatamiSelect" class="form-label text-warning mb-0 fw-bold small text-nowrap d-none d-sm-inline">
+                        🥋 @Lang["Tatami"] :
+                    </label>
+                    <select id="tatamiSelect" class="form-select form-select-sm bg-dark text-white border-secondary fw-semibold shadow-sm rounded-pill px-3"
+                            style="min-width: 170px; max-width: 240px; cursor: pointer;"
+                            value="@selectedTatamiId"
+                            @onchange="OnTatamiSelectChanged">
+                        <option value="0">🌐 @Lang["AllTatamis"]</option>
+                        @foreach (var t in tatamis)
+                        {
+                            <option value="@t.Id">@t.Name</option>
+                        }
+                    </select>
+                </div>
+            }
         </div>
     </div>
 
+    @if (activeDay == 0)
+    {
+        var remaining = tournamentStartDate - DateTime.Now;
+        if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
+
+        <div class="card home-countdown-card border-0 shadow-lg text-white text-center mb-4 overflow-hidden">
+            <div class="card-body p-4 p-md-5">
+                <div class="badge rounded-pill bg-warning text-dark fw-bold px-3 py-2 mb-3">
+                    ⏳ DÉBUT DE LA COMPÉTITION
+                </div>
+                <h2 class="fw-bold mb-1">@tournamentName</h2>
+                <p class="text-white-50 mb-4">
+                    📍 @tournamentLocation • 🗓️ @tournamentStartDate.ToString("dd/MM/yyyy HH:mm")
+                </p>
+
+                @if (remaining == TimeSpan.Zero)
+                {
+                    <div class="display-6 fw-bold text-warning py-3">
+                        🥋 Coup d'envoi imminent !
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-2 g-md-3 justify-content-center" style="max-width: 680px; margin: 0 auto;">
+                        <div class="col-3">
+                            <div class="home-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="home-countdown-num">@((int)remaining.TotalDays)</div>
+                                <div class="home-countdown-label">Jours</div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="home-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="home-countdown-num">@remaining.Hours.ToString("00")</div>
+                                <div class="home-countdown-label">Heures</div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="home-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="home-countdown-num">@remaining.Minutes.ToString("00")</div>
+                                <div class="home-countdown-label">Minutes</div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="home-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="home-countdown-num text-warning">@remaining.Seconds.ToString("00")</div>
+                                <div class="home-countdown-label">Secondes</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
     <!-- Multi-Tatamis Live Grid -->
     @if (!DisplayedTatamis.Any())
     {
@@ -910,6 +977,7 @@
             </div>
         </div>
     }
+    }
 </div>
 
 @code {
@@ -1190,6 +1258,11 @@
         return "col-lg-4 col-md-6";
     }
 
+    private DateTime tournamentStartDate = DateTime.Today.AddHours(9);
+    private string tournamentName = "Open de France de Karaté Kyokushinkai";
+    private string tournamentLocation = "Lyon, France";
+    private System.Threading.Timer? _countdownTimer;
+
     protected override void OnInitialized()
     {
         RefreshData();
@@ -1200,6 +1273,14 @@
         {
             selectedTatamiId = Preferences.SelectedTatamiId.Value;
         }
+
+        _countdownTimer = new System.Threading.Timer(_ =>
+        {
+            if (activeDay == 0)
+            {
+                InvokeAsync(StateHasChanged);
+            }
+        }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
     }
 
     private void RefreshData()
@@ -1209,7 +1290,11 @@
         allMatches = TournamentService.GetMatches();
         allKatas = TournamentService.GetKataPerformances();
         allCompetitors = TournamentService.GetCompetitors();
-        activeDay = TournamentService.GetTournament().ActiveDay;
+        var tournament = TournamentService.GetTournament();
+        activeDay = tournament.ActiveDay;
+        tournamentStartDate = tournament.Date;
+        tournamentName = tournament.Name;
+        tournamentLocation = tournament.Location;
     }
 
     private async void HandleStateChanged()
@@ -1416,6 +1501,7 @@
     {
         TournamentService.OnStateChanged -= HandleStateChanged;
         Lang.OnLanguageChanged -= HandleLanguageChanged;
+        _countdownTimer?.Dispose();
     }
 }
 
@@ -1595,5 +1681,32 @@
             max-height: 55vh !important;
             margin-top: 0.5rem;
         }
+    }
+
+    .home-countdown-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border: 1px solid rgba(255, 193, 7, 0.35) !important;
+        border-radius: 20px;
+    }
+
+    .home-countdown-box {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .home-countdown-num {
+        font-family: 'Courier New', Courier, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(1.8rem, 5vw, 3.2rem);
+        font-weight: 900;
+        line-height: 1.05;
+    }
+
+    .home-countdown-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 0.25rem;
     }
 </style>

@@ -47,6 +47,11 @@
         <div class="card-body py-2 px-3 d-flex align-items-center flex-wrap gap-3">
             <span class="fw-bold text-warning-emphasis small text-nowrap">🗓️ Jour actif (filtre Home) :</span>
             <div class="btn-group btn-group-sm">
+                <button class="btn @(tournamentActiveDay == 0 ? "btn-danger text-white fw-bold" : "btn-outline-danger")"
+                        @onclick="() => SetActiveDayAdmin(0)"
+                        title="Afficher le compte à rebours avant le début de la compétition">
+                    ⏳ Aucun jour
+                </button>
                 <button class="btn @(tournamentActiveDay == null ? "btn-warning fw-bold" : "btn-outline-secondary")"
                         @onclick="() => SetActiveDayAdmin(null)">
                     Tous les jours
@@ -60,7 +65,13 @@
                     </button>
                 }
             </div>
-            @if (tournamentActiveDay.HasValue)
+            @if (tournamentActiveDay == 0)
+            {
+                <span class="badge rounded-pill bg-danger text-white px-3 py-2">
+                    ⏳ Compte à rebours affiché sur Home
+                </span>
+            }
+            else if (tournamentActiveDay.HasValue)
             {
                 <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
                     ✅ Affichage Home filtré sur le Jour @tournamentActiveDay
@@ -73,6 +84,14 @@
                 </span>
             }
             <div class="ms-auto d-flex align-items-center flex-wrap gap-3">
+                <span class="text-muted small d-flex align-items-center gap-1">
+                    <span>🗓️ Début :</span>
+                    <input type="datetime-local"
+                           class="form-control form-control-sm d-inline-block py-0 rounded-pill"
+                           style="width: auto;"
+                           value="@tournamentStartDate.ToString("yyyy-MM-ddTHH:mm")"
+                           @onchange="HandleChangeTournamentStartDate" />
+                </span>
                 <span class="text-muted small d-flex align-items-center gap-1">
                     <span>⏱️ Délai affichage résultats :</span>
                     <input type="number"
@@ -1965,7 +1984,8 @@
     private int selectedBoardDayFilter = 0;
     private int selectedBoardTatamiFilter = 0;
     private int tournamentDaysCount = 2;
-    private int? tournamentActiveDay = null; // Jour actif défini par l'admin
+    private int? tournamentActiveDay = null; // Jour actif défini par l'admin (0 = aucun / compte à rebours)
+    private DateTime tournamentStartDate = DateTime.Today.AddHours(9);
     private int scoreDisplayDelaySeconds = 5;
 
     // Tatami Management Form
@@ -1997,6 +2017,7 @@
         {
             tournamentDaysCount = Math.Max(1, tournament.DaysCount);
             tournamentActiveDay = tournament.ActiveDay;
+            tournamentStartDate = tournament.Date;
             scoreDisplayDelaySeconds = Math.Clamp(tournament.ScoreDisplayDelaySeconds, 0, 60);
         }
 
@@ -2195,10 +2216,23 @@
     {
         tournamentActiveDay = day;
         TournamentService.SetActiveDay(day);
-        statusMessage = day.HasValue
-            ? $"Jour actif défini sur le Jour {day}."
-            : "Filtre de jour actif réinitialisé (tous les jours).";
+        statusMessage = day == 0
+            ? "Aucun jour actif : le compte à rebours avant compétition est affiché sur Home."
+            : (day.HasValue
+                ? $"Jour actif défini sur le Jour {day}."
+                : "Filtre de jour actif réinitialisé (tous les jours).");
         isError = false;
+    }
+
+    private void HandleChangeTournamentStartDate(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var parsedDate))
+        {
+            tournamentStartDate = parsedDate;
+            TournamentService.SetTournamentDate(parsedDate);
+            statusMessage = $"Date et heure de début de la compétition définies : {parsedDate:dd/MM/yyyy HH:mm}.";
+            isError = false;
+        }
     }
 
     private void HandleChangeScoreDisplayDelay(ChangeEventArgs e)

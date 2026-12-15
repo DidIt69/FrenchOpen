@@ -221,7 +221,7 @@ public class LanguageService : ILanguageService
 
         // General / Nav
         ["AppTitle"] = new() { ["fr"] = "Open de France", ["en"] = "French Open" },
-        ["NavPublicLive"] = new() { ["fr"] = "🥋 Direct Public (Tatamis)", ["en"] = "🥋 Public Live (Tatamis)" },
+        ["NavPublicLive"] = new() { ["fr"] = "🥋 Direct Public", ["en"] = "🥋 Public Live" },
         ["NavBrackets"] = new() { ["fr"] = "🏆 Tirages & Tableaux", ["en"] = "🏆 Brackets & Draws" },
         ["NavScoreboards"] = new() { ["fr"] = "Tables de Marque", ["en"] = "Scoreboards" },
         ["NavTvScreens"] = new() { ["fr"] = "Écrans Télé Tatamis", ["en"] = "Tatami TV Screens" },

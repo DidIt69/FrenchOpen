@@ -1059,6 +1059,16 @@ public class TournamentService : ITournamentService, IHostedService
         }
     }
 
+    public void SetTournamentDate(DateTime startDate)
+    {
+        lock (_lock)
+        {
+            _tournament.Date = startDate;
+            SaveAllToDatabase();
+            NotifyChange();
+        }
+    }
+
     public void SetScoreDisplayDelaySeconds(int seconds)
     {
         lock (_lock)

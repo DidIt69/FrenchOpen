@@ -757,7 +757,7 @@
                                                     }
                                                     @if (p.FinalScore > 0)
                                                     {
-                                                        <span class="badge rounded-pill bg-primary fw-bold ms-1">@p.FinalScore.ToString("0") pts</span>
+                                                        <span class="badge rounded-pill bg-primary fw-bold ms-1">@p.FinalScore.ToString("0")</span>
                                                     }
                                                 </div>
                                             }
@@ -920,7 +920,7 @@
                                             };
                                             string podiumLabel = p.RankInRound switch
                                             {
-                                                1 => "🥇 1er",
+                                                1 => "🥇 1e",
                                                 2 => "🥈 2e",
                                                 3 => "🥉 3e",
                                                 4 => "4e",
@@ -929,8 +929,9 @@
 
                                             <li class="list-group-item px-3 py-2 @(p.RankInRound == 1 ? "border-start border-4 border-warning bg-warning bg-opacity-10" : "")">
                                                 <div class="d-flex align-items-center justify-content-between gap-2">
-                                                    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
-                                                        <span class="badge rounded-pill @podiumBadgeClass px-3 py-2 fs-6">@podiumLabel</span>
+                                                    <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 0; overflow: hidden;">
+                                                        <span class="d-none d-sm-inline-block badge rounded-pill @podiumBadgeClass px-3 py-2 fs-6 flex-shrink-0">@podiumLabel</span>
+                                                        <span class="d-inline-block d-sm-none badge @podiumBadgeClass flex-shrink-0" style="font-size: 0.72rem;">@(p.RankInRound == 1 ? "1e" : $"{p.RankInRound}e")</span>
                                                         @if (p.Competitor != null && !string.IsNullOrEmpty(p.Competitor.FlagImageUrl))
                                                         {
                                                             <img src="@p.Competitor.FlagImageUrl"
@@ -939,7 +940,7 @@
                                                                  class="border rounded-1 flex-shrink-0"
                                                                  style="width: 22px; height: 15px; object-fit: cover;" />
                                                         }
-                                                        <div class="min-w-0 flex-grow-1">
+                                                        <div class="flex-grow-1" style="min-width: 0; overflow: hidden;">
                                                             <div class="auto-scroll-container fw-bold" title="@(p.Competitor?.FullName ?? "-")">
                                                                 <span class="auto-scroll-content">@(p.Competitor?.FullName ?? "-")</span>
                                                             </div>
@@ -955,7 +956,7 @@
                                                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                                         @if (p.FinalScore > 0)
                                                         {
-                                                            <strong class="text-success fs-5">@p.FinalScore.ToString("0") pts</strong>
+                                                            <strong class="text-success brackets-result-score">@p.FinalScore.ToString("0")</strong>
                                                         }
                                                         @if (isAdmin && tour2ResultsList.Count > 1)
                                                         {
@@ -967,7 +968,7 @@
                                                                 @for (int r = 1; r <= tour2ResultsList.Count; r++)
                                                                 {
                                                                     int rankVal = r;
-                                                                    <option value="@rankVal">@(rankVal == 1 ? "1er" : $"{rankVal}e")</option>
+                                                                    <option value="@rankVal">@(rankVal == 1 ? "1e" : $"{rankVal}e")</option>
                                                                 }
                                                             </select>
                                                             <div class="btn-group btn-group-sm">
@@ -981,6 +982,31 @@
                                                         }
                                                     </div>
                                                 </div>
+                                                @if (p.JudgeScores.Any(s => s > 0))
+                                                {
+                                                    int? resLowIdx = null;
+                                                    int? resHighIdx = null;
+                                                    if (p.DroppedLowestScore.HasValue && p.DroppedHighestScore.HasValue && p.JudgeScores.Count(s => s >= 50) >= 5)
+                                                    {
+                                                        resLowIdx = p.JudgeScores.IndexOf(p.DroppedLowestScore.Value);
+                                                        resHighIdx = p.JudgeScores.LastIndexOf(p.DroppedHighestScore.Value);
+                                                    }
+                                                    <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                                        @for (int j = 0; j < p.JudgeScores.Count; j++)
+                                                        {
+                                                            double s = p.JudgeScores[j];
+                                                            bool isLow = resLowIdx.HasValue && j == resLowIdx.Value;
+                                                            bool isHigh = resHighIdx.HasValue && j == resHighIdx.Value;
+                                                            string pillClass = isLow ? "brackets-judge-pill-low" : (isHigh ? "brackets-judge-pill-high" : "brackets-judge-pill");
+                                                            <span class="badge rounded-pill @pillClass"
+                                                                  title="@(isLow ? $"{Lang["Judge"]} {j + 1} — {Lang["LowestScore"]}" : (isHigh ? $"{Lang["Judge"]} {j + 1} — {Lang["HighestScore"]}" : $"{Lang["Judge"]} {j + 1}"))">
+                                                                @if (isLow) { <span>↓ </span> }
+                                                                else if (isHigh) { <span>↑ </span> }
+                                                                @(s > 0 ? s.ToString("0") : "--")
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                }
                                             </li>
                                         }
                                     </ul>
@@ -1527,6 +1553,14 @@
             padding-left: 0.7rem !important;
             padding-right: 1.85rem !important;
         }
+
+        .brackets-result-score {
+            font-size: 0.9rem;
+        }
+    }
+
+    .brackets-result-score {
+        font-size: 1.15rem;
     }
 
     @@media (min-width: 576px) {

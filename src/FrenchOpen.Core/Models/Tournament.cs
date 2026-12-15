@@ -7,7 +7,7 @@ public class Tournament
     public DateTime Date { get; set; } = DateTime.Today;
     public int DaysCount { get; set; } = 2; // Nombre de jours de la compétition (ex: Samedi et Dimanche)
     public int? ActiveDay { get; set; } = null; // Jour actif défini par l'admin (null = tous les jours)
-    public string Location { get; set; } = "Paris, France";
+    public string Location { get; set; } = "Lyon, France";
     public int TatamisCount { get; set; } = 3;
     public int ScoreDisplayDelaySeconds { get; set; } = 5;
 
