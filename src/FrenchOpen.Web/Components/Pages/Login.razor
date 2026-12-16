@@ -1,7 +1,9 @@
 @page "/login"
 @inject NavigationManager Navigation
+@inject ILanguageService Lang
+@implements IDisposable
 
-<PageTitle>Connexion - Open de France Kyokushinkai</PageTitle>
+<PageTitle>@Lang["LoginPageTitle"]</PageTitle>
 
 <div class="container py-5">
     <div class="row justify-content-center">
@@ -9,24 +11,24 @@
             <div class="card shadow border-0" style="border-radius: 12px; overflow: hidden;">
                 <div class="card-header bg-dark text-white text-center py-4">
                     <div class="display-4 mb-2">🥋</div>
-                    <h3 class="fw-bold mb-0 text-warning">Espace Officiels</h3>
-                    <small class="text-white-50">Open de France de Karaté Kyokushinkai</small>
+                    <h3 class="fw-bold mb-0 text-warning">@Lang["OfficialsArea"]</h3>
+                    <small class="text-white-50">@Lang["KyokushinFullTitle"]</small>
                 </div>
 
                 <div class="card-body p-4">
                     <AuthorizeView>
                         <Authorized>
                             <div class="alert alert-success text-center">
-                                <h5>Vous êtes connecté !</h5>
-                                <p class="mb-1">Utilisateur : <strong>@context.User.Identity?.Name</strong></p>
+                                <h5>@Lang["YouAreConnected"]</h5>
+                                <p class="mb-1">@Lang["UserLabel"] <strong>@context.User.Identity?.Name</strong></p>
                                 <p class="mb-3">
-                                    Rôle :
+                                    @Lang["RoleLabel"]
                                     <span class="badge bg-primary">
                                         @context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
                                     </span>
                                 </p>
                                 <a href="/api/auth/logout" class="btn btn-outline-danger w-100 fw-bold">
-                                    Déconnexion
+                                    @Lang["Logout"]
                                 </a>
                             </div>
                         </Authorized>
@@ -34,14 +36,14 @@
                             @if (!string.IsNullOrWhiteSpace(ReturnUrl))
                             {
                                 <div class="alert alert-warning py-2 small mb-3 text-center">
-                                    🔒 Veuillez vous connecter pour accéder à la page demandée.
+                                    @Lang["LoginRequiredNotice"]
                                 </div>
                             }
 
                             @if (error == "invalid")
                             {
                                 <div class="alert alert-danger" role="alert">
-                                    Identifiant ou mot de passe incorrect.
+                                    @Lang["InvalidCredentials"]
                                 </div>
                             }
 
@@ -49,17 +51,17 @@
                                 <input type="hidden" name="returnUrl" value="@ReturnUrl" />
 
                                 <div class="mb-3">
-                                    <label class="form-label fw-bold">Nom d'utilisateur</label>
-                                    <input type="text" name="username" class="form-control form-control-lg" placeholder="admin, table, tv, streamer, collector ou pesee" required autofocus />
+                                    <label class="form-label fw-bold">@Lang["Username"]</label>
+                                    <input type="text" name="username" class="form-control form-control-lg" placeholder="@Lang["UsernamePlaceholder"]" required autofocus />
                                 </div>
 
                                 <div class="mb-4">
-                                    <label class="form-label fw-bold">Mot de passe</label>
+                                    <label class="form-label fw-bold">@Lang["Password"]</label>
                                     <input type="password" name="password" class="form-control form-control-lg" placeholder="••••••••" required />
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-@(IsDebugMode ? "4" : "0")">
-                                    Se connecter
+                                    @Lang["SignIn"]
                                 </button>
                             </form>
 
@@ -70,44 +72,44 @@
                                 <!-- Connexions rapides pour faciliter l'accès en développement -->
                                 <div class="text-center mb-3">
                                     <small class="text-uppercase text-secondary fw-bold">
-                                        ⚡ Connexion Rapide par Rôle
+                                        @Lang["QuickLoginByRole"]
                                     </small>
                                 </div>
 
                                 <div class="d-grid gap-2">
                                     <a href="@($"/api/auth/login?quick=admin&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
                                        class="btn btn-outline-dark d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                        <span>👑 <strong>Administrateur</strong></span>
+                                        <span>👑 <strong>@Lang["RoleAdmin"]</strong></span>
                                         <span class="badge bg-dark" style="width:90px;">admin</span>
                                     </a>
 
                                     <a href="@($"/api/auth/login?quick=table&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
                                        class="btn btn-outline-primary d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                        <span>⏱️ <strong>Table</strong></span>
+                                        <span>⏱️ <strong>@Lang["RoleTable"]</strong></span>
                                         <span class="badge bg-primary" style="width:90px;">table</span>
                                     </a>
 
                                     <a href="@($"/api/auth/login?quick=tv&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
                                        class="btn btn-outline-info d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                        <span>📺 <strong>Écran</strong></span>
+                                        <span>📺 <strong>@Lang["RoleTv"]</strong></span>
                                         <span class="badge bg-info text-dark" style="width:90px;">tv</span>
                                     </a>
 
                                     <a href="@($"/api/auth/login?quick=streamer&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
                                        class="btn btn-outline-warning d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                        <span>🎬 <strong>Streamer</strong></span>
+                                        <span>🎬 <strong>@Lang["RoleStreamer"]</strong></span>
                                         <span class="badge bg-warning text-dark" style="width:90px;">streamer</span>
                                     </a>
 
                                     <a href="@($"/api/auth/login?quick=collector&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
                                        class="btn btn-outline-success d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                        <span>🏃 <strong>Collector</strong></span>
+                                        <span>🏃 <strong>@Lang["RoleCollector"]</strong></span>
                                         <span class="badge bg-success" style="width:90px;">collector</span>
                                     </a>
 
                                     <a href="@($"/api/auth/login?quick=pesee&returnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")"
                                        class="btn btn-outline-warning d-flex justify-content-between align-items-center py-2 text-decoration-none">
-                                        <span>⚖️ <strong>Pesée</strong></span>
+                                        <span>⚖️ <strong>@Lang["RoleWeighIn"]</strong></span>
                                         <span class="badge bg-warning text-dark" style="width:90px;">pesee</span>
                                     </a>
                                 </div>
@@ -118,7 +120,7 @@
 
                 <div class="card-footer bg-light text-center py-3">
                     <a href="/" class="text-decoration-none small text-secondary">
-                        ← Retourner à la vue publique (Consultation libre)
+                        @Lang["BackToPublicView"]
                     </a>
                 </div>
             </div>
@@ -150,9 +152,17 @@
 
     protected override void OnInitialized()
     {
+        Lang.OnLanguageChanged += HandleLanguageChanged;
         if (logout == true)
         {
             Navigation.NavigateTo("/api/auth/logout", forceLoad: true);
         }
+    }
+
+    private async void HandleLanguageChanged() => await InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Lang.OnLanguageChanged -= HandleLanguageChanged;
     }
 }

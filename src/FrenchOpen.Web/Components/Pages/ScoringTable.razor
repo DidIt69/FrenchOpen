@@ -6,12 +6,12 @@
 @implements IDisposable
 @inject ILanguageService Lang
 
-<PageTitle>Table de Marque - Tatami @TatamiId</PageTitle>
+<PageTitle>@Lang["ScoreboardPageTitle"] - Tatami @TatamiId</PageTitle>
 
 <div class="container-fluid py-3">
     @if (tatami == null)
     {
-        <div class="alert alert-danger">Tatami @TatamiId non trouvé.</div>
+        <div class="alert alert-danger">@Lang["TatamiNotFound"] (#@TatamiId)</div>
     }
     else
     {
@@ -19,7 +19,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2">
                     <h2 class="mb-0 fw-bold fs-4">
-                        ⏱️ Table - @tatami.Name
+                        ⏱️ @tatami.Name
                     </h2>
                     <span class="badge rounded-pill @(tatami.IsPaused ? "bg-warning text-dark" : (tatami.CurrentDiscipline == CompetitionType.Kumite ? "bg-danger" : "bg-primary"))">
                         @tatami.CurrentDiscipline
@@ -28,7 +28,7 @@
                 <div class="d-flex gap-2 flex-wrap">
                     <button class="btn btn-sm rounded-pill px-3 @(tatami.IsPaused ? "btn-success fw-bold" : "btn-warning text-dark fw-bold")"
                             @onclick="TogglePause">
-                        @(tatami.IsPaused ? "▶ Reprendre" : "⏸ Pause")
+                        @(tatami.IsPaused ? Lang["Resume"] : Lang["Pause"])
                     </button>
                 </div>
             </div>
@@ -37,12 +37,12 @@
         @if (tatami.IsPaused)
         {
             <div class="alert alert-warning border-warning d-flex align-items-center gap-3 mb-3 flex-wrap">
-                <span class="fs-5">⏸ <strong>TATAMI EN PAUSE</strong> — L'écran TV affiche la publicité/pause.</span>
+                <span class="fs-5">⏸ <strong>@Lang["TatamiPausedBanner"]</strong></span>
                 <div class="d-flex align-items-center gap-2 flex-grow-1">
                     <input type="text" class="form-control form-control-sm"
-                           placeholder="Message de pause (optionnel, affiché si aucune pub)"
+                           placeholder="@Lang["PauseMessagePlaceholder"]"
                            @bind="pauseMessage" @bind:event="oninput" style="max-width: 320px;" />
-                    <button class="btn btn-sm btn-outline-dark" @onclick="UpdatePauseMessage">Mettre à jour</button>
+                    <button class="btn btn-sm btn-outline-dark" @onclick="UpdatePauseMessage">@Lang["Update"]</button>
                 </div>
             </div>
         }
@@ -79,8 +79,8 @@
             if (match == null)
             {
                 <div class="card p-4 text-center my-4">
-                    <h4>Aucun combat en cours sur ce tatami</h4>
-                    <p class="text-muted">Sélectionnez un combat dans la liste ci-dessous pour démarrer.</p>
+                    <h4>@Lang["NoFightOnTatami"]</h4>
+                    <p class="text-muted">@Lang["SelectMatchBelowToStart"]</p>
                 </div>
             }
             else
@@ -89,7 +89,7 @@
                 <div class="card controller-card controller-dark-header text-white mb-3 border-0">
                     <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="d-flex align-items-center flex-wrap gap-2">
-                            <span class="badge rounded-pill bg-dark border border-warning text-warning fs-6 px-3">Combat #@match.MatchNumber</span>
+                            <span class="badge rounded-pill bg-dark border border-warning text-warning fs-6 px-3">@Lang["Match"] #@match.MatchNumber</span>
                             <span class="badge rounded-pill bg-secondary fs-6 px-3">
                                 @Lang[match.Category?.Name] • @Lang[match.RoundName]
                             </span>
@@ -102,7 +102,7 @@
                                 </span>
                             }
                             <span class="badge rounded-pill @(match.IsTimerRunning ? "bg-success" : "bg-warning text-dark") fs-6 px-3 py-2">
-                                @(match.IsTimerRunning ? "En cours" : "Arrêté")
+                                @(match.IsTimerRunning ? Lang["InProgress"] : Lang["Stopped"])
                             </span>
                         </div>
                     </div>
@@ -116,10 +116,10 @@
 
                     <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
                         <button class="btn @(match.IsTimerRunning ? "btn-warning" : "btn-success") btn-lg px-3 px-md-4 py-2 py-md-3 fs-5 fs-md-4 fw-bold flex-grow-1 flex-md-grow-0" @onclick="ToggleTimer" style="min-height: 52px;">
-                            @(match.IsTimerRunning ? "⏸ Pause" : "▶ Démarrer")
+                            @(match.IsTimerRunning ? Lang["Pause"] : Lang["Start"])
                         </button>
                         <button class="btn btn-secondary btn-lg px-3 py-2 fs-6 fs-md-5" @onclick="ResetTimer" style="min-height: 52px;">
-                            🔄 Remise à zéro
+                            @Lang["Reset"]
                         </button>
                     </div>
 
@@ -216,7 +216,7 @@
                             <div class="card-body text-center d-flex align-items-center justify-content-center">
                                 <div class="d-grid w-100">
                                     <button class="btn btn-danger btn-lg fw-bold rounded-pill py-2" @onclick="() => DeclareWinner(CornerColor.Aka, MatchWinnerReason.WazaAriDecision)">
-                                        🏆 DÉCLARER VAINQUEUR AKA
+                                        @Lang["DeclareWinnerAka"]
                                     </button>
                                 </div>
                             </div>
@@ -256,7 +256,7 @@
                             <div class="card-body text-center d-flex align-items-center justify-content-center">
                                 <div class="d-grid w-100">
                                     <button class="btn btn-dark btn-lg fw-bold rounded-pill py-2" @onclick="() => DeclareWinner(CornerColor.Shiro, MatchWinnerReason.WazaAriDecision)">
-                                        🏆 DÉCLARER VAINQUEUR SHIRO
+                                        @Lang["DeclareWinnerShiro"]
                                     </button>
                                 </div>
                             </div>
@@ -410,8 +410,8 @@
                     @if (kata == null)
                     {
                         <div class="text-center py-4">
-                            <h5>Aucun passage en cours</h5>
-                            <p class="text-muted">Sélectionnez un compétiteur dans la liste ci-dessous.</p>
+                            <h5>@Lang["NoPassageInProgress"]</h5>
+                            <p class="text-muted">@Lang["SelectCompetitorBelow"]</p>
                         </div>
                     }
                     else
@@ -441,17 +441,17 @@
                                 </div>
                             </div>
                             <div class="col-md-5 text-end">
-                                <div class="text-muted">Note Finale Retenue :</div>
+                                <div class="text-muted">@Lang["FinalScore"]</div>
                                 <div class="display-3 fw-bold text-primary">@(kata.FinalScore > 0 ? kata.FinalScore.ToString("0") : "-")</div>
                             </div>
                         </div>
 
                         <!-- Formulaire 5 juges -->
                         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                            <h5 class="fw-bold mb-0">Notes des 5 Juges (de 50 à 99) :</h5>
+                            <h5 class="fw-bold mb-0">@Lang["JudgesScoresRange"] :</h5>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-outline-warning" @onclick="ResetCurrentScores" type="button" title="Réinitialiser les notes">
-                                    🔄 Réinitialiser
+                                <button class="btn btn-sm btn-outline-warning" @onclick="ResetCurrentScores" type="button" title="@Lang["ResetShort"]">
+                                    @Lang["ResetShort"]
                                 </button>
                             </div>
                         </div>
@@ -460,7 +460,7 @@
                             {
                                 int idx = i;
                                 <div class="col-4 col-sm-4 col-md">
-                                    <label class="form-label fw-bold small text-nowrap">Juge @(idx + 1)</label>
+                                    <label class="form-label fw-bold small text-nowrap">@Lang["Judge"] @(idx + 1)</label>
                                     <input type="number"
                                            step="1"
                                            min="50"

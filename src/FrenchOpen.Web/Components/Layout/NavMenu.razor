@@ -4,9 +4,9 @@
 
 <div class="top-row ps-3 pe-2 navbar navbar-dark bg-dark d-flex justify-content-between align-items-center">
     <div class="container-fluid d-flex justify-content-between align-items-center px-0">
-        <a class="navbar-brand text-warning fw-bold mb-0" href="" @onclick="HandleNavClick">🥋 Open de France 2027</a>
+        <a class="navbar-brand text-warning fw-bold mb-0" href="" @onclick="HandleNavClick">🥋 @Lang["FrenchOpen2027"]</a>
         <div class="d-flex align-items-center gap-1">
-            <button class="btn btn-sm btn-outline-secondary text-white d-md-none border-0 px-2 py-1" @onclick="HandleNavClick" title="Fermer">
+            <button class="btn btn-sm btn-outline-secondary text-white d-md-none border-0 px-2 py-1" @onclick="HandleNavClick" title="@Lang["Close"]">
                 ✕
             </button>
         </div>
@@ -51,7 +51,7 @@
         <AuthorizeView Roles="Admin,Streamer">
             <Authorized>
                 <div class="nav-item px-3 mt-3 text-uppercase text-secondary small fw-bold">
-                    🎬 Régie Streamer
+                    @Lang["NavStreamerControl"]
                 </div>
 
                 @foreach (var tatami in tatamis)
@@ -59,7 +59,7 @@
                     <div class="nav-item px-3">
                         <NavLink class="nav-link text-warning" href="@($"tatami/{tatami.Id}/streamer")" @onclick="HandleNavClick">
                             <span class="bi bi-camera-video me-2"></span>
-                            Stream @tatami.Name
+                            @Lang["Stream"] @tatami.Name
                         </NavLink>
                     </div>
                 }
@@ -70,13 +70,13 @@
         <AuthorizeView Roles="Admin,Table,Collector">
             <Authorized>
                 <div class="nav-item px-3 mt-3 text-uppercase text-secondary small fw-bold">
-                    🏃 Chambre d'Appel
+                    @Lang["NavCallRoom"]
                 </div>
 
                 <div class="nav-item px-3">
                     <NavLink class="nav-link text-success" href="collector" @onclick="HandleNavClick">
                         <span class="bi bi-people-fill me-2"></span>
-                        Collecte Compétiteurs
+                        @Lang["NavCollectCompetitors"]
                     </NavLink>
                 </div>
             </Authorized>
@@ -98,13 +98,13 @@
 
                 <div class="nav-item px-3">
                     <NavLink class="nav-link text-info" href="weighin/display/1" target="_blank" @onclick="HandleNavClick">
-                        <span class="bi bi-display me-2"></span> 📺 Écran Pesée 1
+                        <span class="bi bi-display me-2"></span> @Lang["NavWeighInScreen"] 1
                     </NavLink>
                 </div>
 
                 <div class="nav-item px-3">
                     <NavLink class="nav-link text-info" href="weighin/display/2" target="_blank" @onclick="HandleNavClick">
-                        <span class="bi bi-display me-2"></span> 📺 Écran Pesée 2
+                        <span class="bi bi-display me-2"></span> @Lang["NavWeighInScreen"] 2
                     </NavLink>
                 </div>
             </Authorized>
@@ -132,7 +132,7 @@
         <AuthorizeView Roles="Admin">
             <Authorized>
                 <div class="nav-item px-3 mt-3 text-uppercase text-secondary small fw-bold">
-                    Administration
+                    @Lang["NavAdministration"]
                 </div>
 
                 <div class="nav-item px-3">
@@ -150,7 +150,7 @@
                         class="btn btn-warning btn-sm w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2"
                         @onclick="HandleInstallClick">
                     <span>📲</span>
-                    <span>Installer l'application</span>
+                    <span>@Lang["InstallApp"]</span>
                 </button>
             </div>
         }

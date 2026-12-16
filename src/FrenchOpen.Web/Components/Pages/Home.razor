@@ -7,7 +7,7 @@
 @inject UserPreferencesService Preferences
 @implements IDisposable
 
-<PageTitle>Open de France 2027</PageTitle>
+<PageTitle>@Lang["FrenchOpen2027"]</PageTitle>
 
 <div class="container-fluid py-3 home-page-wrapper">
     <!-- Top Hero Banner -->
@@ -613,17 +613,17 @@
             @if (!UnifiedSchedule.Any())
         {
             <div class="p-4 text-center text-muted">
-                <em>Aucune rencontre ou kata ne correspond aux filtres sélectionnés.</em>
+                <em>@Lang["NoMatchingEvent"]</em>
                 @if (selectedCategoryIds.Count > 0 || selectedTatamiId > 0 || !string.IsNullOrWhiteSpace(searchTerm) || hideFinished)
                 {
                     <div class="mt-2 d-flex justify-content-center gap-2">
                         <button class="btn btn-sm btn-outline-secondary" @onclick="ResetAllProgramFilters">
-                            Réinitialiser les filtres
+                            @Lang["ResetFilters"]
                         </button>
                         @if (hideFinished && GetFinishedCount() > 0)
                         {
                             <button class="btn btn-sm btn-outline-primary" @onclick="() => hideFinished = false">
-                                👁️ Afficher les @GetFinishedCount() terminés
+                                @Lang["ShowFinishedCountPrefix"] @GetFinishedCount() @Lang["ShowFinishedCountSuffix"]
                             </button>
                         }
                     </div>
@@ -653,7 +653,7 @@
                                 <span class="badge rounded-pill bg-light text-dark border" style="font-size: 0.7rem;">@Lang[item.RoundName]</span>
                                 <span class="badge rounded-pill bg-light text-dark border"
                                       style="cursor: pointer; font-size: 0.7rem;"
-                                      title="Filtrer uniquement sur cette catégorie"
+                                      title="@Lang["FilterSingleCategoryTooltip"]"
                                       @onclick="() => FilterSingleCategory(item.CategoryId)">
                                     @Lang[item.CategoryName]
                                 </span>
@@ -942,7 +942,7 @@
                                             @if (!FilteredCategoryChoices.Any())
                                             {
                                                 <div class="text-muted text-center py-2 small">
-                                                    <em>Aucune catégorie</em>
+                                                    <em>@Lang["NoCategory"]</em>
                                                 </div>
                                             }
                                         </div>

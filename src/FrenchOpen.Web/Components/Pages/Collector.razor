@@ -5,14 +5,14 @@
 @implements IDisposable
 @inject ILanguageService Lang
 
-<PageTitle>Chambre d'Appel (Collector) - Open de France</PageTitle>
+<PageTitle>@Lang["CollectorPageTitle"]</PageTitle>
 
 <div class="container-fluid py-3">
     <!-- En-tête Chambre d'Appel -->
     <div class="p-3 p-md-4 mb-3 text-white shadow collector-hero-banner">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <h2 class="mb-0 fw-bold fs-4">🏃 Collector</h2>
+                <h2 class="mb-0 fw-bold fs-4">@Lang["CollectorTitle"]</h2>
                 <span class="badge rounded-pill bg-danger">🚨 @NextUpCount</span>
                 <span class="badge rounded-pill bg-primary">⏳ @UpcomingCount</span>
                 <span class="badge rounded-pill bg-success">✅ @checkedKeys.Count</span>
@@ -22,13 +22,13 @@
                 @if (checkedKeys.Count > 0)
                 {
                     <button class="btn btn-sm btn-outline-light rounded-pill px-3" @onclick="ClearCheckedKeys">
-                        🔄 Réinitialiser
+                        @Lang["ResetShort"]
                     </button>
                 }
                 <button class="btn btn-sm btn-outline-light rounded-pill px-3" @onclick="RefreshData">
-                    🔄 Actualiser
+                    🔄 @Lang["Refresh"]
                 </button>
-                <button class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" @onclick="OpenInfo" title="Résumé">
+                <button class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" @onclick="OpenInfo" title="@Lang["Summary"]">
                     ℹ️ Info
                 </button>
                 <button class="btn btn-sm rounded-pill px-3 fw-semibold @(selectedTatamiId == 0 && selectedDayFilter == 0 && selectedUrgencyFilter == "all" && selectedCornerFilter == "all" && searchTerm == string.Empty ? "btn-outline-light" : "btn-warning text-dark")" @onclick="OpenFilter">
@@ -43,8 +43,8 @@
     {
         <div class="card p-5 text-center bg-light border-0 shadow-sm my-4">
             <div class="display-4 text-muted mb-2">🥋</div>
-            <h5 class="text-secondary">Aucun compétiteur à appeler actuellement</h5>
-            <p class="text-muted small">Tous les compétiteurs des prochains combats sont en place ou aucun combat n'est programmé selon les filtres.</p>
+            <h5 class="text-secondary">@Lang["NoCompetitorToCall"]</h5>
+            <p class="text-muted small">@Lang["AllCompetitorsInPlace"]</p>
         </div>
     }
     else
@@ -103,11 +103,11 @@
                                         </span>
                                         @if (item.CompetitorStatus == CompetitorStatus.Absent)
                                         {
-                                            <span class="badge rounded-pill bg-danger text-white">🔴 Absent</span>
+                                            <span class="badge rounded-pill bg-danger text-white">🔴 @Lang["Absent"]</span>
                                         }
                                         else if (item.CompetitorStatus == CompetitorStatus.Eliminated)
                                         {
-                                            <span class="badge rounded-pill bg-secondary text-white">⚫ Éliminé</span>
+                                            <span class="badge rounded-pill bg-secondary text-white">⚫ @Lang["Eliminated"]</span>
                                         }
                                     </div>
                                     <div class="auto-scroll-container" title="@item.FullName">
@@ -118,8 +118,8 @@
                                 <!-- Bouton interactif pour pointer l'athlète -->
                                 <button class="btn btn-sm rounded-pill @(isChecked ? "btn-success" : "btn-outline-success") fw-bold px-3 py-2 flex-shrink-0"
                                         @onclick="() => ToggleChecked(item.Key)"
-                                        title="@(isChecked ? "Marqué comme présent" : "Cliquer pour marquer comme présent")">
-                                    @(isChecked ? "✅ En place" : "🔘 Valider")
+                                        title="@(isChecked ? Lang["MarkedPresent"] : Lang["ClickToMarkPresent"])">
+                                    @(isChecked ? Lang["InPlaceBadge"] : Lang["ValidateBadge"])
                                 </button>
                             </div>
 
@@ -148,7 +148,7 @@
                             @if (!string.IsNullOrWhiteSpace(item.KataName))
                             {
                                 <div class="mt-2">
-                                    <span class="badge rounded-pill bg-warning text-dark">Kata imposé : @item.KataName</span>
+                                    <span class="badge rounded-pill bg-warning text-dark">@Lang["MandatoryKata"] @item.KataName</span>
                                 </div>
                             }
                         </div>
@@ -244,12 +244,12 @@
 
                         <!-- Filtre Coin (AKA / SHIRO) -->
                         <div class="mb-3">
-                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">🥊 Coin</label>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">@Lang["Corner"]</label>
                             <div class="btn-group btn-group-sm w-100">
                                 <button type="button"
                                         class="btn @(selectedCornerFilter == "all" ? "btn-warning text-dark fw-bold" : "btn-outline-light")"
                                         @onclick='() => selectedCornerFilter = "all"'>
-                                    Tout
+                                    @Lang["All"]
                                 </button>
                                 <button type="button"
                                         class="btn @(selectedCornerFilter == "aka" ? "btn-danger text-white fw-bold" : "btn-outline-light")"
@@ -266,22 +266,22 @@
 
                         <!-- Filtre Urgence -->
                         <div>
-                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">👁️ Vue</label>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">@Lang["View"]</label>
                             <div class="btn-group btn-group-sm w-100">
                                 <button type="button"
                                         class="btn @(selectedUrgencyFilter == "all" ? "btn-warning text-dark fw-bold" : "btn-outline-light")"
                                         @onclick='() => selectedUrgencyFilter = "all"'>
-                                    Tout
+                                    @Lang["All"]
                                 </button>
                                 <button type="button"
                                         class="btn @(selectedUrgencyFilter == "next" ? "btn-danger text-white fw-bold" : "btn-outline-light")"
                                         @onclick='() => selectedUrgencyFilter = "next"'>
-                                    🚨 Prochains
+                                    @Lang["NextUpFilter"]
                                 </button>
                                 <button type="button"
                                         class="btn @(selectedUrgencyFilter == "upcoming" ? "btn-primary text-white fw-bold" : "btn-outline-light")"
                                         @onclick='() => selectedUrgencyFilter = "upcoming"'>
-                                    ⏳ À venir
+                                    ⏳ @Lang["Coming"]
                                 </button>
                             </div>
                         </div>
@@ -292,7 +292,7 @@
                         <button type="button"
                                 class="btn btn-sm btn-outline-danger rounded-pill px-3"
                                 @onclick='() => { selectedTatamiId = 0; selectedDayFilter = 0; selectedUrgencyFilter = "all"; selectedCornerFilter = "all"; searchTerm = string.Empty; }'>
-                            ✕ Réinitialiser
+                            ✕ @Lang["ResetFilter"]
                         </button>
                         <button type="button"
                                 class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4"
@@ -323,15 +323,15 @@
                     <!-- Corps -->
                     <div class="modal-body p-4 d-flex flex-column gap-2">
                         <div class="p-3 rounded-3 bg-danger text-white text-center shadow-sm">
-                            <div class="small fw-bold text-uppercase">🚨 À Placer Immédiatement</div>
+                            <div class="small fw-bold text-uppercase">@Lang["PlaceImmediately"]</div>
                             <div class="fs-3 fw-bold">@NextUpCount</div>
                         </div>
                         <div class="p-3 rounded-3 bg-primary text-white text-center shadow-sm">
-                            <div class="small fw-bold text-uppercase">⏳ En Préparation</div>
+                            <div class="small fw-bold text-uppercase">@Lang["InPreparation"]</div>
                             <div class="fs-3 fw-bold">@UpcomingCount</div>
                         </div>
                         <div class="p-3 rounded-3 bg-success text-white text-center shadow-sm">
-                            <div class="small fw-bold text-uppercase">✅ En place</div>
+                            <div class="small fw-bold text-uppercase">@Lang["InPlaceBadge"]</div>
                             <div class="fs-3 fw-bold">@checkedKeys.Count</div>
                         </div>
                     </div>

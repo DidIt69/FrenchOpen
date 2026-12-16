@@ -16,7 +16,7 @@
     <main>
         <div class="top-row px-2 px-md-3 d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-secondary toggle-sidebar-btn d-flex align-items-center gap-1" @onclick="ToggleSidebar" title="Menu">
+                <button type="button" class="btn btn-sm btn-outline-secondary toggle-sidebar-btn d-flex align-items-center gap-1" @onclick="ToggleSidebar" title="@Lang["Menu"]">
                     <span class="fs-6">☰</span>
                     <span class="fw-bold d-none d-md-inline">@(isSidebarCollapsedDesktop ? Lang["ShowMenu"] : Lang["HideMenu"])</span>
                 </button>
@@ -30,8 +30,8 @@
                         <div class="d-flex align-items-center gap-1 gap-md-2">
                             <span class="badge bg-secondary d-none d-lg-inline">👤 @context.User.Identity?.Name</span>
                             <span class="badge bg-primary d-none d-sm-inline">@context.User.FindFirst(ClaimTypes.Role)?.Value</span>
-                            <a href="login?logout=true" class="btn btn-sm btn-outline-danger py-0 px-2" title="Se déconnecter">
-                                🚪<span class="d-none d-md-inline ms-1">Déconnexion</span>
+                            <a href="login?logout=true" class="btn btn-sm btn-outline-danger py-0 px-2" title="@Lang["Logout"]">
+                                🚪<span class="d-none d-md-inline ms-1">@Lang["Logout"]</span>
                             </a>
                         </div>
                     </Authorized>
@@ -51,31 +51,31 @@
         <div class="modal-dialog modal-dialog-centered mx-3" @onclick:stopPropagation="true">
             <div class="modal-content bg-dark text-light border-warning shadow-lg">
                 <div class="modal-header border-secondary py-2">
-                    <h6 class="modal-title fw-bold text-warning mb-0">📲 Installer l'application</h6>
-                    <button type="button" class="btn-close btn-close-white" @onclick="() => showInstallGuideModal = false" aria-label="Fermer"></button>
+                    <h6 class="modal-title fw-bold text-warning mb-0">@Lang["InstallAppTitle"]</h6>
+                    <button type="button" class="btn-close btn-close-white" @onclick="() => showInstallGuideModal = false" aria-label="@Lang["Close"]"></button>
                 </div>
                 <div class="modal-body small">
                     @if (installPlatform == "ios")
                     {
-                        <p class="mb-2">Pour ajouter <strong>Open de France</strong> sur votre écran d'accueil iPhone / iPad :</p>
+                        <p class="mb-2">@Lang["InstallIosIntro"]</p>
                         <ol class="ps-3 mb-0">
-                            <li class="mb-2">Appuyez sur le bouton <strong>Partager</strong> <span class="badge bg-secondary">⬆️</span> dans la barre de Safari.</li>
-                            <li class="mb-2">Faites défiler vers le bas et appuyez sur <strong>« Sur l'écran d'accueil »</strong> <span class="badge bg-secondary">➕</span>.</li>
-                            <li>Appuyez sur <strong>Ajouter</strong> en haut à droite.</li>
+                            <li class="mb-2">@Lang["InstallIosStep1"]</li>
+                            <li class="mb-2">@Lang["InstallIosStep2"]</li>
+                            <li>@Lang["InstallIosStep3"]</li>
                         </ol>
                     }
                     else
                     {
-                        <p class="mb-2">Pour créer une icône d'application sur votre écran d'accueil :</p>
+                        <p class="mb-2">@Lang["InstallOtherIntro"]</p>
                         <ol class="ps-3 mb-0">
-                            <li class="mb-2">Ouvrez le menu de votre navigateur (<span class="badge bg-secondary">⋮</span> ou <span class="badge bg-secondary">⋯</span>).</li>
-                            <li class="mb-2">Sélectionnez <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>.</li>
-                            <li>Validez pour créer le raccourci sur votre téléphone.</li>
+                            <li class="mb-2">@Lang["InstallOtherStep1"]</li>
+                            <li class="mb-2">@Lang["InstallOtherStep2"]</li>
+                            <li>@Lang["InstallOtherStep3"]</li>
                         </ol>
                     }
                 </div>
                 <div class="modal-footer border-secondary py-2">
-                    <button type="button" class="btn btn-sm btn-warning fw-bold" @onclick="() => showInstallGuideModal = false">Compris</button>
+                    <button type="button" class="btn btn-sm btn-warning fw-bold" @onclick="() => showInstallGuideModal = false">@Lang["GotIt"]</button>
                 </div>
             </div>
         </div>
@@ -83,8 +83,8 @@
 }
 
 <div id="blazor-error-ui" data-nosnippet>
-    Une erreur est survenue.
-    <a href="." class="reload">Recharger</a>
+    @Lang["ErrorOccurred"]
+    <a href="." class="reload">@Lang["Reload"]</a>
     <span class="dismiss">🗙</span>
 </div>
 

@@ -58,7 +58,7 @@
         <div class="card brackets-countdown-card border-0 shadow-lg text-white text-center mb-4 overflow-hidden">
             <div class="card-body p-4 p-md-5">
                 <div class="badge rounded-pill bg-warning text-dark fw-bold px-3 py-2 mb-3">
-                    ⏳ DÉBUT DE LA COMPÉTITION
+                    ⏳ @Lang["StartOfCompetition"]
                 </div>
                 <h2 class="fw-bold mb-1">@tournamentName</h2>
                 <p class="text-white-50 mb-4">
@@ -68,7 +68,7 @@
                 @if (remaining == TimeSpan.Zero)
                 {
                     <div class="display-6 fw-bold text-warning py-3">
-                        🥋 Coup d'envoi imminent !
+                        🥋 @Lang["KickOffSoon"]
                     </div>
                 }
                 else
@@ -83,19 +83,19 @@
                         <div class="col-4 col-sm-3">
                             <div class="brackets-countdown-box p-2 p-md-3 rounded-4">
                                 <div class="brackets-countdown-num">@remaining.Hours.ToString("00")</div>
-                                <div class="brackets-countdown-label">Heures</div>
+                                <div class="brackets-countdown-label">@Lang["Hours"]</div>
                             </div>
                         </div>
                         <div class="col-4 col-sm-3">
                             <div class="brackets-countdown-box p-2 p-md-3 rounded-4">
                                 <div class="brackets-countdown-num">@remaining.Minutes.ToString("00")</div>
-                                <div class="brackets-countdown-label">Minutes</div>
+                                <div class="brackets-countdown-label">@Lang["Minutes"]</div>
                             </div>
                         </div>
                         <div class="col-sm-3 d-none d-sm-block">
                             <div class="brackets-countdown-box p-2 p-md-3 rounded-4">
                                 <div class="brackets-countdown-num text-warning">@remaining.Seconds.ToString("00")</div>
-                                <div class="brackets-countdown-label">Secondes</div>
+                                <div class="brackets-countdown-label">@Lang["Seconds"]</div>
                             </div>
                         </div>
                     </div>
@@ -131,7 +131,7 @@
                             }
                             else
                             {
-                                <span class="badge bg-secondary text-white border fw-bold">🚫 Aucun tatami (Non affiché)</span>
+                                <span class="badge bg-secondary text-white border fw-bold">@Lang["NoTatamiHidden"]</span>
                             }
 
                             <span class="badge @(selectedCategory.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")">
@@ -156,36 +156,36 @@
                     @if (isAdmin)
                     {
                         <div class="d-flex align-items-center gap-1 bg-secondary-subtle text-dark px-2 py-1 rounded">
-                            <small class="fw-bold">Jour :</small>
+                            <small class="fw-bold">@Lang["DayFull"] :</small>
                             <select class="form-select form-select-sm py-0 px-1 border-primary fw-bold" style="width: auto; height: 26px;"
                                     value="@selectedCategory.CompetitionDay"
                                     @onchange="(e) => ChangeCategoryDay(selectedCategory.Id, e)">
-                                <option value="1">Jour 1</option>
-                                <option value="2">Jour 2</option>
-                                <option value="3">Jour 3</option>
-                                <option value="4">Jour 4</option>
+                                <option value="1">@Lang["DayFull"] 1</option>
+                                <option value="2">@Lang["DayFull"] 2</option>
+                                <option value="3">@Lang["DayFull"] 3</option>
+                                <option value="4">@Lang["DayFull"] 4</option>
                             </select>
                         </div>
 
                         @if (selectedCategory.Type == CompetitionType.Kata)
                         {
                             <div class="d-flex align-items-center gap-1 bg-secondary-subtle text-dark px-2 py-1 rounded">
-                                <small class="fw-bold">Qualifiés T2 :</small>
+                                <small class="fw-bold">@Lang["QualifiersT2"]</small>
                                 <input type="number" class="form-control form-control-sm text-center py-0 px-1 border-primary fw-bold"
                                        style="width: 55px; height: 26px;"
                                        min="1" max="32"
                                        value="@selectedCategory.KataQualifiersCount"
                                        @onchange="(e) => ChangeKataQualifiersCount(selectedCategory.Id, e)"
-                                       title="Nombre de qualifiés pour la finale (Tour 2)" />
+                                       title="@Lang["QualifiersT2Tooltip"]" />
                             </div>
                         }
 
                         <div class="d-flex align-items-center gap-1 bg-secondary-subtle text-dark px-2 py-1 rounded">
-                            <small class="fw-bold">Tatami :</small>
+                            <small class="fw-bold">@Lang["Tatami"] :</small>
                             <select class="form-select form-select-sm py-0 px-1 border-primary" style="width: auto; height: 26px;"
                                     value="@(selectedCategory.AssignedTatamiId ?? 0)"
                                     @onchange="(e) => BulkAssignTatami(selectedCategory.Id, e)">
-                                <option value="0">🚫 Aucun tatami (Non affiché)</option>
+                                <option value="0">@Lang["NoTatamiHidden"]</option>
                                 @foreach (var t in tatamis)
                                 {
                                     <option value="@t.Id">@t.Name</option>
@@ -203,13 +203,13 @@
                     if (matches.Count == 0)
                     {
                         <div class="alert alert-warning text-center">
-                            Aucun match généré pour cette catégorie. Rendez-vous dans <strong>Administration</strong> pour générer les tirages.
+                            @Lang["NoMatchGenerated"]
                         </div>
                     }
                     else
                     {
                         <div class="d-md-none text-muted small text-center mb-2 py-1 bg-light rounded border">
-                            ↔️ Faites défiler horizontalement pour explorer tout l'arbre
+                            @Lang["ScrollHorizontallyHint"]
                         </div>
                         int maxRound = matches.Max(m => m.BracketRound);
 
@@ -832,7 +832,7 @@
                                 <div class="card-header bg-warning text-dark py-2 d-flex justify-content-between align-items-center">
                                     <div>
                                         <h5 class="mb-0 fw-bold">@Lang["SecondTurn"] (@selectedCategory.KataRound2MandatoryKata)</h5>
-                                        <small>Ordre de passage</small>
+                                        <small>@Lang["PerformanceOrder"]</small>
                                     </div>
                                 </div>
                                 @{
@@ -850,7 +850,7 @@
                                 @if (tour2OrderList.Count == 0)
                                 {
                                     <div class="p-4 text-center text-muted">
-                                        <em>Le 1er tour n'a pas encore été validé.</em>
+                                        <em>@Lang["Round1NotValidated"]</em>
                                     </div>
                                 }
                                 else
@@ -868,19 +868,19 @@
                                                         <span class="badge bg-warning text-dark fw-bold">#@p.PerformanceOrder</span>
                                                         @if (p.RankInRound.HasValue)
                                                         {
-                                                            <span class="badge bg-dark">Rang @p.RankInRound</span>
+                                                            <span class="badge bg-dark">@Lang["Rank"] @p.RankInRound</span>
                                                         }
                                                         @if (isInProgress)
                                                         {
-                                                            <span class="badge bg-primary">En cours</span>
+                                                            <span class="badge bg-primary">@Lang["InProgress"]</span>
                                                         }
                                                         else if (isFinished)
                                                         {
-                                                            <span class="badge bg-success">Terminé</span>
+                                                            <span class="badge bg-success">@Lang["Finished"]</span>
                                                         }
                                                         else
                                                         {
-                                                            <span class="badge bg-secondary">À venir</span>
+                                                            <span class="badge bg-secondary">@Lang["Coming"]</span>
                                                         }
                                                     </div>
                                                     @if (p.FinalScore > 0)
@@ -953,15 +953,15 @@
                             <div class="card border-success shadow-sm">
                                 <div class="card-header bg-success text-white py-2 d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h5 class="mb-0 fw-bold">🏆 Résultats</h5>
-                                        <small>Podium</small>
+                                        <h5 class="mb-0 fw-bold">@Lang["ResultsTitle"]</h5>
+                                        <small>@Lang["Podium"]</small>
                                     </div>
                                 </div>
 
                                 @if (tour2ResultsList.Count == 0)
                                 {
                                     <div class="p-4 text-center text-muted">
-                                        <em>Les résultats apparaîtront une fois les passages du 2e tour terminés.</em>
+                                        <em>@Lang["ResultsAfterRound2"]</em>
                                     </div>
                                 }
                                 else
@@ -1119,13 +1119,13 @@
         {
             if (feederMatch.MatchNumber > 0)
             {
-                return $"Vainqueur du combat #{feederMatch.MatchNumber}";
+                return $"{Lang["WinnerOfMatch"]}{feederMatch.MatchNumber}";
             }
             if (feederMatch.WinnerCompetitor != null)
             {
                 return feederMatch.WinnerCompetitor.FullName;
             }
-            return "Vainqueur du tour précédent";
+            return Lang["WinnerOfPreviousRound"];
         }
 
         if (match.IsBronzeMatch)
@@ -1134,12 +1134,12 @@
             if (semiFeeder != null)
             {
                 return semiFeeder.MatchNumber > 0
-                    ? $"Perdant du combat #{semiFeeder.MatchNumber}"
-                    : "Perdant du tour précédent";
+                    ? $"{Lang["LoserOfMatch"]}{semiFeeder.MatchNumber}"
+                    : Lang["LoserOfPreviousRound"];
             }
         }
 
-        return "Vainqueur du tour précédent";
+        return Lang["WinnerOfPreviousRound"];
     }
 
     [CascadingParameter]

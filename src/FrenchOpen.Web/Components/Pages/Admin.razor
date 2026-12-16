@@ -18,17 +18,17 @@
                     <h2 class="fw-bold mb-0 text-white">⚙️ @Lang["AdminTitle"]</h2>
                 </div>
                 <div class="d-flex flex-wrap gap-2 mt-2">
-                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">🥋 @tatamis.Count tatami(s)</span>
-                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">📂 @categories.Count catégorie(s)</span>
-                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">👥 @competitors.Count compétiteur(s)</span>
+                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">🥋 @tatamis.Count @Lang["TatamiUnit"]</span>
+                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">📂 @categories.Count @Lang["CategoryUnit"]</span>
+                    <span class="badge rounded-pill bg-light bg-opacity-10 border border-light border-opacity-25 px-3 py-1">👥 @competitors.Count @Lang["CompetitorUnit"]</span>
                 </div>
             </div>
             <div class="d-flex gap-2 flex-wrap align-items-center">
                 <a href="/api/tournament/excel-template" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-semibold">
-                    📥 Modèle Excel (.xlsx)
+                    @Lang["ExcelTemplateBtn"]
                 </a>
                 <button class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" @onclick="ResetData">
-                    🗑️ Réinitialiser
+                    🗑️ @Lang["ResetShort"].Replace("🔄 ", "")
                 </button>
             </div>
         </div>
@@ -45,47 +45,47 @@
     <!-- Barre Paramètres Globaux : Jour Actif -->
     <div class="card admin-settings-card shadow-sm border-0 mb-3">
         <div class="card-body py-2 px-3 d-flex align-items-center flex-wrap gap-3">
-            <span class="fw-bold text-warning-emphasis small text-nowrap">🗓️ Jour actif (filtre Home) :</span>
+            <span class="fw-bold text-warning-emphasis small text-nowrap">@Lang["ActiveDayFilter"]</span>
             <div class="btn-group btn-group-sm">
                 <button class="btn @(tournamentActiveDay == 0 ? "btn-danger text-white fw-bold" : "btn-outline-danger")"
                         @onclick="() => SetActiveDayAdmin(0)"
-                        title="Afficher le compte à rebours avant le début de la compétition">
-                    ⏳ Aucun jour
+                        title="@Lang["NoDayTooltip"]">
+                    @Lang["NoDayBtn"]
                 </button>
                 <button class="btn @(tournamentActiveDay == null ? "btn-warning fw-bold" : "btn-outline-secondary")"
                         @onclick="() => SetActiveDayAdmin(null)">
-                    Tous les jours
+                    @Lang["AllDays"]
                 </button>
                 @for (int d = 1; d <= tournamentDaysCount; d++)
                 {
                     int dayNum = d;
                     <button class="btn @(tournamentActiveDay == dayNum ? "btn-warning fw-bold" : "btn-outline-warning")"
                             @onclick="() => SetActiveDayAdmin(dayNum)">
-                        📅 Jour @(dayNum)
+                        📅 @Lang["DayFull"] @(dayNum)
                     </button>
                 }
             </div>
             @if (tournamentActiveDay == 0)
             {
                 <span class="badge rounded-pill bg-danger text-white px-3 py-2">
-                    ⏳ Compte à rebours affiché sur Home
+                    @Lang["CountdownOnHome"]
                 </span>
             }
             else if (tournamentActiveDay.HasValue)
             {
                 <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
-                    ✅ Affichage Home filtré sur le Jour @tournamentActiveDay
+                    @Lang["HomeFilteredOnDay"] @tournamentActiveDay
                 </span>
             }
             else
             {
                 <span class="badge rounded-pill bg-secondary px-3 py-2">
-                    Aucun filtre — tous les jours visibles sur Home
+                    @Lang["NoFilterAllDaysHome"]
                 </span>
             }
             <div class="ms-auto d-flex align-items-center flex-wrap gap-3">
                 <span class="text-muted small d-flex align-items-center gap-1">
-                    <span>📍 Lieu :</span>
+                    <span>@Lang["LocationLabel"]</span>
                     <input type="text"
                            class="form-control form-control-sm d-inline-block py-0 px-2 rounded-pill"
                            style="width: 170px;"
@@ -96,11 +96,11 @@
                 <button type="button"
                         class="btn btn-sm rounded-pill px-3 fw-bold @(tournamentShowDraws ? "btn-success" : "btn-outline-danger")"
                         @onclick="ToggleShowDrawsAdmin"
-                        title="Afficher ou masquer la page publique des tirages (/brackets)">
-                    @(tournamentShowDraws ? "🏆 Tirages : Affichés" : "🔒 Tirages : Masqués")
+                        title="@Lang["ToggleDrawsTooltip"]">
+                    @(tournamentShowDraws ? Lang["DrawsShown"] : Lang["DrawsHidden"])
                 </button>
                 <span class="text-muted small d-flex align-items-center gap-1">
-                    <span>🗓️ Début :</span>
+                    <span>@Lang["StartLabel"]</span>
                     <input type="datetime-local"
                            class="form-control form-control-sm d-inline-block py-0 rounded-pill"
                            style="width: auto;"
@@ -108,7 +108,7 @@
                            @onchange="HandleChangeTournamentStartDate" />
                 </span>
                 <span class="text-muted small d-flex align-items-center gap-1">
-                    <span>⏱️ Délai affichage résultats :</span>
+                    <span>@Lang["ScoreDelayLabel"]</span>
                     <input type="number"
                            min="0"
                            max="60"
@@ -118,14 +118,14 @@
                            @onchange="HandleChangeScoreDisplayDelay" />
                     <span>s</span>
                 </span>
-                <span class="text-muted small">Durée totale :
+                <span class="text-muted small">@Lang["TotalDurationLabel"]
                     <select class="form-select form-select-sm d-inline-block py-0 ms-1 rounded-pill" style="width: auto;"
                             value="@tournamentDaysCount"
                             @onchange="HandleChangeTournamentDaysCount">
-                        <option value="1">1 Jour</option>
-                        <option value="2">2 Jours</option>
-                        <option value="3">3 Jours</option>
-                        <option value="4">4 Jours</option>
+                        <option value="1">1 @Lang["DayFull"]</option>
+                        <option value="2">2 @Lang["Days"]</option>
+                        <option value="3">3 @Lang["Days"]</option>
+                        <option value="4">4 @Lang["Days"]</option>
                     </select>
                 </span>
             </div>
@@ -156,7 +156,7 @@
         </li>
         <li class="nav-item">
             <button class="nav-link rounded-pill fw-bold text-nowrap @(activeTab == "ads" ? "active" : "")" @onclick='() => activeTab = "ads"'>
-                📢 Publicités
+                @Lang["TabAds"]
             </button>
         </li>
     </ul>

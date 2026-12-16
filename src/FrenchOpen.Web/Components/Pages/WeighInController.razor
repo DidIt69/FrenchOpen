@@ -8,7 +8,7 @@
 @inject NavigationManager Navigation
 @implements IDisposable
 
-<PageTitle>Contrôle de la Pesée - Open de France</PageTitle>
+<PageTitle>@Lang["WeighInPageTitle"]</PageTitle>
 
 <div class="weighin-mobile-container pb-5 px-2 px-md-3 pt-2">
     <!-- Bannière Supérieure Mobile / Desktop (Poste & Navigation) -->
@@ -18,10 +18,10 @@
                 <span class="fs-3">⚖️</span>
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h1 class="fs-5 fw-bold mb-0 text-white">Pesée Officielle</h1>
+                        <h1 class="fs-5 fw-bold mb-0 text-white">@Lang["OfficialWeighIn"]</h1>
                         <span class="badge rounded-pill bg-success">@validatedCount / @allCompetitors.Count (@progressPercent%)</span>
                     </div>
-                    <small class="text-white-50 d-none d-sm-inline">Contrôle et validation des compétiteurs</small>
+                    <small class="text-white-50 d-none d-sm-inline">@Lang["WeighInSubtitle"]</small>
                 </div>
             </div>
 
@@ -163,15 +163,15 @@
                     <div>
                         @if (currentStation.IsValidated || comp.IsWeighInValidated)
                         {
-                            <span class="badge rounded-pill bg-success fs-6 px-3 py-2">✅ VALIDÉ</span>
+                            <span class="badge rounded-pill bg-success fs-6 px-3 py-2">@Lang["ValidatedUpper"]</span>
                         }
                         else if (currentStation.IsRejected)
                         {
-                            <span class="badge rounded-pill bg-danger fs-6 px-3 py-2">⚠️ HORS POIDS</span>
+                            <span class="badge rounded-pill bg-danger fs-6 px-3 py-2">@Lang["OverweightUpper"]</span>
                         }
                         else
                         {
-                            <span class="badge rounded-pill bg-warning text-dark fs-6 px-3 py-2">⏳ EN COURS</span>
+                            <span class="badge rounded-pill bg-warning text-dark fs-6 px-3 py-2">@Lang["InProgressUpper"]</span>
                         }
                     </div>
                 </div>
@@ -187,16 +187,16 @@
                     <!-- BLOC PRÉSENCE KATA UNIQUEMENT (PAS DE PESÉE) -->
                     <div class="p-3 rounded-4 mb-3 border bg-light border-primary border-opacity-50">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-uppercase fw-bold text-primary small">🥋 Contrôle de Présence (Kata uniquement)</span>
+                            <span class="text-uppercase fw-bold text-primary small">@Lang["PresenceCheckKataOnly"]</span>
                             <span class="badge rounded-pill @(comp.Status == CompetitorStatus.Present ? "bg-success" : "bg-danger") px-3 py-1">
-                                @(comp.Status == CompetitorStatus.Present ? "🟢 Présent" : "🔴 Absent")
+                                @(comp.Status == CompetitorStatus.Present ? $"🟢 {Lang["Present"]}" : $"🔴 {Lang["Absent"]}")
                             </span>
                         </div>
 
                         <div class="alert alert-info py-2 mb-3 small d-flex align-items-center gap-2 rounded-3">
                             <span class="fs-5">ℹ️</span>
                             <div>
-                                <strong>Aucune pesée requise</strong> pour les compétiteurs inscrits uniquement en Kata. Validez simplement la présence du compétiteur.
+                                @Lang["NoWeighInRequiredKata"]
                             </div>
                         </div>
 
@@ -204,20 +204,20 @@
                             <button class="btn btn-success btn-lg rounded-pill fw-bold py-3 fs-5 shadow-sm touch-btn d-flex align-items-center justify-content-center gap-2"
                                     @onclick="ConfirmValidation">
                                 <span>✅</span>
-                                <span>VALIDER LA PRÉSENCE</span>
+                                <span>@Lang["ValidatePresenceUpper"]</span>
                             </button>
 
                             <div class="row g-2">
                                 <div class="col-6">
                                     <button class="btn btn-outline-danger rounded-pill w-100 py-2 fw-bold"
                                             @onclick="MarkKataAbsent">
-                                        🔴 Marquer Absent
+                                        @Lang["MarkAbsent"]
                                     </button>
                                 </div>
                                 <div class="col-6">
                                     <button class="btn btn-outline-secondary rounded-pill w-100 py-2 fw-bold"
                                             @onclick="ResetCurrentStation">
-                                        🔄 Suivant
+                                        @Lang["Next"]
                                     </button>
                                 </div>
                             </div>
@@ -328,30 +328,30 @@
                 <!-- DÉTAILS SECONDAIRES (Catégories, Âge, Grade) -->
                 <div class="p-3 rounded bg-light border">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold text-secondary small text-uppercase">📋 Détails de l'Inscription</span>
+                        <span class="fw-bold text-secondary small text-uppercase">@Lang["RegistrationDetails"]</span>
                         <span class="badge bg-secondary-subtle text-dark border">@comp.GradeName</span>
                     </div>
 
                     @if (currentStation.KumiteCategory != null)
                     {
                         <div class="mb-2">
-                            <div class="small text-muted">Kumité :</div>
-                            <div class="fw-bold text-primary">🥋 @currentStation.KumiteCategory.Name</div>
-                            <div class="small text-muted">Limite : <strong class="text-dark">@currentStation.KumiteCategory.WeightLimitDisplay</strong></div>
+                            <div class="small text-muted">@Lang["Kumite"] :</div>
+                            <div class="fw-bold text-primary">🥋 @Lang[currentStation.KumiteCategory.Name]</div>
+                            <div class="small text-muted">@Lang["LimitLabel"] <strong class="text-dark">@currentStation.KumiteCategory.WeightLimitDisplay</strong></div>
                         </div>
                     }
 
                     @if (currentStation.KataCategory != null)
                     {
                         <div class="mb-2">
-                            <div class="small text-muted">Kata :</div>
-                            <div class="fw-bold text-success">🥋 @currentStation.KataCategory.Name</div>
+                            <div class="small text-muted">@Lang["Kata"] :</div>
+                            <div class="fw-bold text-success">🥋 @Lang[currentStation.KataCategory.Name]</div>
                         </div>
                     }
 
                     <div class="d-flex justify-content-between small text-muted pt-2 border-top">
-                        <span>Poids déclaré : <strong>@comp.Weight.ToString("F1") kg</strong></span>
-                        <span>Âge : <strong>@comp.Age ans</strong></span>
+                        <span>@Lang["DeclaredWeight"] : <strong>@comp.Weight.ToString("F1") kg</strong></span>
+                        <span>@Lang["AgeLabel"] <strong>@comp.Age @Lang["YearsOld"]</strong></span>
                     </div>
                 </div>
             </div>
@@ -363,13 +363,13 @@
         <div class="card weighin-card border-0 shadow-sm text-center p-4 bg-light mb-3">
             <div class="py-4">
                 <div class="display-3 mb-2">⚖️</div>
-                <h3 class="fw-bold text-dark fs-4">Poste @currentStationId Prêt</h3>
+                <h3 class="fw-bold text-dark fs-4">@Lang["WeighInStation"] @currentStationId — @Lang["StationReady"]</h3>
                 <p class="text-muted small mb-4">
-                    Appuyez sur <strong>Scanner</strong> pour ouvrir la caméra ou tapez le numéro de dossard.
+                    @Lang["ScanOrTypeBibHint"]
                 </p>
                 <button class="btn btn-primary btn-lg rounded-pill fw-bold px-4 py-3 shadow-sm touch-btn"
                         @onclick="ToggleCameraScanner">
-                    📷 OUVRIR LA CAMÉRA
+                    @Lang["OpenCameraUpper"]
                 </button>
             </div>
         </div>
@@ -382,7 +382,7 @@
              style="cursor: pointer;">
             <div class="d-flex align-items-center gap-2">
                 <span>📊</span>
-                <span class="fw-bold small">Avancement : @validatedCount / @allCompetitors.Count validés (@progressPercent%)</span>
+                <span class="fw-bold small">@Lang["ProgressLabel"] @validatedCount / @allCompetitors.Count @Lang["ValidatedCountLabel"] (@progressPercent%)</span>
             </div>
             <span class="text-muted">@(isStatsOpen ? "▲" : "▼")</span>
         </div>
@@ -395,15 +395,15 @@
                 </div>
 
                 <div class="d-flex justify-content-between small text-muted mb-3">
-                    <span>🟢 Validés : <strong>@validatedCount</strong></span>
-                    <span>🔴 En Attente : <strong>@pendingCount</strong></span>
+                    <span>@Lang["ValidatedShort"] <strong>@validatedCount</strong></span>
+                    <span>@Lang["PendingShort"] <strong>@pendingCount</strong></span>
                 </div>
 
                 <!-- Dernières Pesées Validées -->
-                <h6 class="fw-bold text-secondary mb-2 small text-uppercase">🕒 Dernières Pesées Validées</h6>
+                <h6 class="fw-bold text-secondary mb-2 small text-uppercase">🕒 @Lang["RecentWeighIns"]</h6>
                 @if (recentWeighed.Count == 0)
                 {
-                    <div class="text-muted small text-center py-2">Aucune pesée validée pour le moment.</div>
+                    <div class="text-muted small text-center py-2">@Lang["NoRecentWeighIn"]</div>
                 }
                 else
                 {

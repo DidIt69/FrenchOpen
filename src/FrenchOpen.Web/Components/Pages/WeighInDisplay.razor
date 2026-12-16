@@ -6,7 +6,7 @@
 @inject ILanguageService Lang
 @implements IDisposable
 
-<PageTitle>Écran Pesée Poste @currentStationId - Open de France</PageTitle>
+<PageTitle>@Lang["WeighInDisplayPageTitle"] @currentStationId - @Lang["AppTitle"]</PageTitle>
 
 <div class="weighin-display-container">
     <!-- Barre Supérieure (Header TV) -->
@@ -22,7 +22,7 @@
         <div class="d-flex align-items-center gap-3">
             <div class="station-badge">
                 <span class="station-icon">⚖️</span>
-                <span>POSTE @currentStationId</span>
+                <span>@Lang["StationUpper"] @currentStationId</span>
             </div>
             <div class="weighin-clock">
                 @currentTimeString
@@ -43,14 +43,14 @@
                     <div class="idle-icon">⚖️</div>
                 </div>
 
-                <h2 class="idle-heading">BIENVENUE À LA PESÉE</h2>
+                <h2 class="idle-heading">@Lang["WelcomeWeighInUpper"]</h2>
                 <p class="idle-lead">
-                    Veuillez monter sur la balance et présenter votre <strong>QR Code</strong> ou votre <strong>Dossard</strong> au vérificateur.
+                    @Lang["StepOnScalePrompt"]
                 </p>
 
                 <div class="idle-footer-box">
                     <div class="d-flex align-items-center justify-content-center gap-3">
-                        <span class="badge bg-success px-3 py-2 fs-5">Poste @currentStationId Prêt</span>
+                        <span class="badge bg-success px-3 py-2 fs-5">@Lang["WeighInStation"] @currentStationId — @Lang["StationReady"]</span>
                         <span class="text-white-50 fs-5">|</span>
                         <span class="text-white-50 fs-5">🥋 Kyokushin Karate</span>
                     </div>
@@ -67,7 +67,7 @@
             <div class="validated-screen animate-scale-up text-center">
                 <div class="validated-banner mb-3">
                     <span class="validated-check">✅</span>
-                    <h2 class="validated-title mb-0">@(isKataOnlyValidated ? "PRÉSENCE VALIDÉE !" : "PESÉE VALIDÉE !")</h2>
+                    <h2 class="validated-title mb-0">@(isKataOnlyValidated ? Lang["PresenceValidatedUpper"] : Lang["WeighInValidatedUpper"])</h2>
                 </div>
 
                 <div class="athlete-validated-card">
@@ -76,7 +76,7 @@
                         {
                             <img src="@comp.FlagImageUrl" alt="@comp.Country" class="validated-flag" />
                         }
-                        <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
+                        <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"{Lang["BibUpper"]} #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
                     </div>
 
                     <div class="auto-scroll-container validated-name">
@@ -90,31 +90,31 @@
                         <div class="spec-box">
                             @if (isKataOnlyValidated)
                             {
-                                <div class="spec-label">DISCIPLINE</div>
-                                <div class="spec-value text-info">🥋 KATA <span class="spec-unit">(Sans pesée)</span></div>
+                                <div class="spec-label">@Lang["Discipline"]</div>
+                                <div class="spec-value text-info">🥋 KATA <span class="spec-unit">@Lang["NoWeighInParen"]</span></div>
                             }
                             else
                             {
-                                <div class="spec-label">POIDS OFFICIEL RETENU</div>
+                                <div class="spec-label">@Lang["OfficialWeightUpper"]</div>
                                 <div class="spec-value text-success">@((stationState.WeighedWeight ?? comp.ActualWeight ?? comp.Weight).ToString("F1")) <span class="spec-unit">kg</span></div>
                             }
                         </div>
 
                         <div class="spec-box">
-                            <div class="spec-label">CATÉGORIE CONFIRMÉE</div>
-                            <div class="spec-value text-white">@(stationState.KumiteCategory?.Name ?? stationState.KataCategory?.Name ?? "Épreuve")</div>
+                            <div class="spec-label">@Lang["ConfirmedCategoryUpper"]</div>
+                            <div class="spec-value text-white">@(stationState.KumiteCategory?.Name ?? stationState.KataCategory?.Name ?? Lang["Category"])</div>
                         </div>
 
                         <div class="spec-box">
-                            <div class="spec-label">STATUT EN DIRECT</div>
-                            <div class="spec-value text-success">🟢 PRÉSENT</div>
+                            <div class="spec-label">@Lang["LiveStatusUpper"]</div>
+                            <div class="spec-value text-success">@Lang["PresentUpper"]</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="validated-footer mt-4">
                     <div class="alert alert-success fs-4 py-3 fw-bold shadow-lg">
-                        🥋 Bienvenue dans la compétition !
+                        @Lang["WelcomeToCompetition"]
                     </div>
                 </div>
             </div>
@@ -128,7 +128,7 @@
             <div class="rejected-screen animate-shake text-center">
                 <div class="rejected-banner mb-3">
                     <span class="rejected-icon">⚠️</span>
-                    <h2 class="rejected-title mb-0">POIDS NON CONFORME</h2>
+                    <h2 class="rejected-title mb-0">@Lang["WeightNotCompliantUpper"]</h2>
                 </div>
 
                 <div class="athlete-rejected-card">
@@ -137,7 +137,7 @@
                         {
                             <img src="@comp.FlagImageUrl" alt="@comp.Country" class="validated-flag" />
                         }
-                        <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
+                        <span class="badge rounded-pill bg-dark border border-light border-opacity-25 fs-3 px-4 py-2">@(comp.BibNumber.HasValue ? $"{Lang["BibUpper"]} #{comp.BibNumber}" : $"ID #{comp.Id}")</span>
                     </div>
 
                     <div class="auto-scroll-container validated-name text-white">
@@ -149,19 +149,19 @@
 
                     <div class="rejected-specs-grid mt-4">
                         <div class="spec-box border-danger">
-                            <div class="spec-label text-danger">POIDS MESURÉ</div>
+                            <div class="spec-label text-danger">@Lang["MeasuredWeightUpper"]</div>
                             <div class="spec-value text-danger">@((stationState.WeighedWeight ?? comp.Weight).ToString("F1")) <span class="spec-unit">kg</span></div>
                         </div>
 
                         <div class="spec-box">
-                            <div class="spec-label">LIMITE CATÉGORIE</div>
-                            <div class="spec-value text-warning">@(stationState.KumiteCategory?.WeightLimitDisplay ?? "Sans limite")</div>
+                            <div class="spec-label">@Lang["CategoryLimitUpper"]</div>
+                            <div class="spec-value text-warning">@(stationState.KumiteCategory?.WeightLimitDisplay ?? Lang["NoLimit"])</div>
                         </div>
 
                         @if (stationState.WeightDifference.HasValue && stationState.WeightDifference.Value > 0)
                         {
                             <div class="spec-box border-danger">
-                                <div class="spec-label text-danger">SURCHARGE DÉTECTÉE</div>
+                                <div class="spec-label text-danger">@Lang["OverweightDetectedUpper"]</div>
                                 <div class="spec-value text-danger">+@stationState.WeightDifference.Value.ToString("F1") <span class="spec-unit">kg</span></div>
                             </div>
                         }
@@ -194,10 +194,10 @@
                             <div style="min-width: 0; flex: 1;">
                                 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
                                     <span class="badge rounded-pill bg-primary fs-5 px-3 py-2">
-                                        @(comp.BibNumber.HasValue ? $"DOSSARD #{comp.BibNumber}" : $"ID #{comp.Id}")
+                                        @(comp.BibNumber.HasValue ? $"{Lang["BibUpper"]} #{comp.BibNumber}" : $"ID #{comp.Id}")
                                     </span>
                                     <span class="badge rounded-pill bg-secondary fs-6 px-3 py-2">@comp.GradeName</span>
-                                    <span class="badge rounded-pill bg-dark border border-secondary fs-6 px-3 py-2">@comp.Age ans</span>
+                                    <span class="badge rounded-pill bg-dark border border-secondary fs-6 px-3 py-2">@comp.Age @Lang["YearsOld"]</span>
                                 </div>
                                 <div class="auto-scroll-container athlete-name-display mb-1">
                                     <span class="auto-scroll-content">@comp.FullName</span>
@@ -210,7 +210,7 @@
 
                         <div class="pulse-indicator">
                             <span class="pulse-dot"></span>
-                            <span class="fw-bold text-warning text-uppercase">@(isKataOnlyChecking ? "Contrôle présence" : "Pesée en cours")</span>
+                            <span class="fw-bold text-warning text-uppercase">@(isKataOnlyChecking ? Lang["PresenceCheck"] : Lang["WeighInOngoing"])</span>
                         </div>
                     </div>
                 </div>
@@ -222,23 +222,23 @@
                         {
                             <div class="weight-display-card compliant h-100 d-flex flex-column justify-content-between">
                                 <div class="weight-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <span class="weight-title">CONTRÔLE PRÉSENCE KATA</span>
+                                    <span class="weight-title">@Lang["KataPresenceCheckUpper"]</span>
                                     <span class="badge rounded-pill bg-info text-dark fs-5 px-3 py-2">
-                                        🥋 SANS PESÉE
+                                        @Lang["NoWeighInUpper"]
                                     </span>
                                 </div>
 
                                 <div class="text-center my-4">
                                     <div class="display-1 mb-2">🥋</div>
-                                    <div class="fs-2 fw-bold text-white">Aucune pesée requise</div>
-                                    <div class="fs-5 text-white-50">Validation de présence uniquement</div>
+                                    <div class="fs-2 fw-bold text-white">@Lang["NoWeighInRequiredShort"]</div>
+                                    <div class="fs-5 text-white-50">@Lang["PresenceValidationOnly"]</div>
                                 </div>
 
                                 <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div>
-                                        <span class="text-white-50">Statut actuel :</span>
+                                        <span class="text-white-50">@Lang["CurrentStatusLabel"]</span>
                                         <strong class="ms-1 fs-5 @(comp.Status == CompetitorStatus.Present ? "text-success" : "text-warning")">
-                                            @(comp.Status == CompetitorStatus.Present ? "🟢 Présent" : "🔴 En attente")
+                                            @(comp.Status == CompetitorStatus.Present ? $"🟢 {Lang["Present"]}" : $"🔴 {Lang["Pending"]}")
                                         </strong>
                                     </div>
                                 </div>
@@ -248,9 +248,9 @@
                         {
                             <div class="weight-display-card h-100 d-flex flex-column justify-content-between @(stationState.IsWeightValid ? "compliant" : "non-compliant")">
                                 <div class="weight-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <span class="weight-title">POIDS SUR LA BALANCE</span>
+                                    <span class="weight-title">@Lang["WeightOnScaleUpper"]</span>
                                     <span class="badge rounded-pill @(stationState.IsWeightValid ? "bg-success" : "bg-danger") fs-5 px-3 py-2">
-                                        @(stationState.IsWeightValid ? "✅ CONFORME" : "⚠️ NON CONFORME")
+                                        @(stationState.IsWeightValid ? Lang["CompliantUpper"] : Lang["NonCompliantUpper"])
                                     </span>
                                 </div>
 
@@ -261,13 +261,13 @@
 
                                 <div class="weight-footer-details d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div>
-                                        <span class="text-white-50">Poids déclaré :</span>
+                                        <span class="text-white-50">@Lang["DeclaredWeight"] :</span>
                                         <strong class="text-white ms-1 fs-5">@comp.Weight.ToString("F1") kg</strong>
                                     </div>
                                     @if (stationState.KumiteCategory != null)
                                     {
                                         <div>
-                                            <span class="text-white-50">Limite catégorie :</span>
+                                            <span class="text-white-50">@Lang["WeightLimit"] :</span>
                                             <strong class="text-warning ms-1 fs-5">@stationState.KumiteCategory.WeightLimitDisplay</strong>
                                         </div>
                                     }
@@ -279,7 +279,7 @@
                     <div class="col-12 col-lg-5">
                         <div class="category-display-card h-100 d-flex flex-column justify-content-between">
                             <div>
-                                <h3 class="category-card-title mb-3">🥋 CATÉGORIES</h3>
+                                <h3 class="category-card-title mb-3">@Lang["CategoriesUpper"]</h3>
 
                                 <div class="event-item mb-3 p-3 rounded-3 bg-white bg-opacity-5">
                                     <div class="event-type text-info mb-1">KUMITE</div>
