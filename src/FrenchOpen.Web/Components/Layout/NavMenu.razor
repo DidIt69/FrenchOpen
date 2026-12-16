@@ -143,6 +143,18 @@
             </Authorized>
         </AuthorizeView>
 
+        @if (ShowInstallButton)
+        {
+            <div class="nav-item px-3 mt-3 d-md-none">
+                <button type="button"
+                        class="btn btn-warning btn-sm w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2"
+                        @onclick="HandleInstallClick">
+                    <span>📲</span>
+                    <span>Installer l'application</span>
+                </button>
+            </div>
+        }
+
         <!-- Authentification & Session -->
         <div class="nav-item px-3 mt-4 pt-3 border-top border-secondary">
             <AuthorizeView>
@@ -172,6 +184,12 @@
     [Parameter]
     public EventCallback OnNavigate { get; set; }
 
+    [Parameter]
+    public bool ShowInstallButton { get; set; }
+
+    [Parameter]
+    public EventCallback OnInstallApp { get; set; }
+
     private List<Tatami> tatamis = new();
 
     protected override void OnInitialized()
@@ -186,6 +204,15 @@
         if (OnNavigate.HasDelegate)
         {
             await OnNavigate.InvokeAsync();
+        }
+    }
+
+    private async Task HandleInstallClick()
+    {
+        await HandleNavClick();
+        if (OnInstallApp.HasDelegate)
+        {
+            await OnInstallApp.InvokeAsync();
         }
     }
 

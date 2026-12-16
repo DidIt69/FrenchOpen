@@ -10,6 +10,7 @@ public class Tournament
     public string Location { get; set; } = "Lyon, France";
     public int TatamisCount { get; set; } = 3;
     public int ScoreDisplayDelaySeconds { get; set; } = 5;
+    public bool ShowDraws { get; set; } = true;
 
     public List<Tatami> Tatamis { get; set; } = new();
     public List<Category> Categories { get; set; } = new();

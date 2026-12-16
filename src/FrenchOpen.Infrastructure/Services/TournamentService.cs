@@ -1079,6 +1079,16 @@ public class TournamentService : ITournamentService, IHostedService
         }
     }
 
+    public void SetShowDraws(bool showDraws)
+    {
+        lock (_lock)
+        {
+            _tournament.ShowDraws = showDraws;
+            SaveAllToDatabase();
+            NotifyChange();
+        }
+    }
+
     public void SetScoreDisplayDelaySeconds(int seconds)
     {
         lock (_lock)
@@ -2875,6 +2885,7 @@ public class TournamentService : ITournamentService, IHostedService
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'KumiteSemiFinalDurationSeconds') ALTER TABLE [Categories] ADD [KumiteSemiFinalDurationSeconds] INT NULL;"); } catch { }
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Categories') AND name = 'KumiteFinalDurationSeconds') ALTER TABLE [Categories] ADD [KumiteFinalDurationSeconds] INT NULL;"); } catch { }
                         try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Tournaments') AND name = 'ScoreDisplayDelaySeconds') ALTER TABLE [Tournaments] ADD [ScoreDisplayDelaySeconds] INT NOT NULL DEFAULT 5;"); } catch { }
+                        try { db.Database.ExecuteSqlRaw("IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Tournaments') AND name = 'ShowDraws') ALTER TABLE [Tournaments] ADD [ShowDraws] BIT NOT NULL DEFAULT 1;"); } catch { }
 
                         // Créer la table Advertisements si elle n'existe pas (SQL Server)
                         try
@@ -2938,6 +2949,8 @@ public class TournamentService : ITournamentService, IHostedService
                             db.Database.ExecuteSqlRaw("ALTER TABLE Categories ADD COLUMN KumiteFinalDurationSeconds INTEGER NULL;");
                         if (!SqliteColumnExists(db, "Tournaments", "ScoreDisplayDelaySeconds"))
                             db.Database.ExecuteSqlRaw("ALTER TABLE Tournaments ADD COLUMN ScoreDisplayDelaySeconds INTEGER NOT NULL DEFAULT 5;");
+                        if (!SqliteColumnExists(db, "Tournaments", "ShowDraws"))
+                            db.Database.ExecuteSqlRaw("ALTER TABLE Tournaments ADD COLUMN ShowDraws INTEGER NOT NULL DEFAULT 1;");
 
                         // Créer la table Advertisements si elle n'existe pas (SQLite)
                         try
@@ -2985,6 +2998,7 @@ public class TournamentService : ITournamentService, IHostedService
                             _tournament.Location = dbTournament.Location;
                             _tournament.TatamisCount = dbTournament.TatamisCount;
                             _tournament.ScoreDisplayDelaySeconds = Math.Clamp(dbTournament.ScoreDisplayDelaySeconds, 0, 60);
+                            _tournament.ShowDraws = dbTournament.ShowDraws;
                         }
 
                         _competitors = db.Competitors.AsNoTracking().ToList();
@@ -3190,7 +3204,8 @@ public class TournamentService : ITournamentService, IHostedService
                     ActiveDay = _tournament.ActiveDay,
                     Location = _tournament.Location,
                     TatamisCount = _tournament.TatamisCount,
-                    ScoreDisplayDelaySeconds = _tournament.ScoreDisplayDelaySeconds
+                    ScoreDisplayDelaySeconds = _tournament.ScoreDisplayDelaySeconds,
+                    ShowDraws = _tournament.ShowDraws
                 });
                 db.SaveChanges();
             });

@@ -93,6 +93,12 @@
                            value="@tournamentLocation"
                            @onchange="HandleChangeTournamentLocation" />
                 </span>
+                <button type="button"
+                        class="btn btn-sm rounded-pill px-3 fw-bold @(tournamentShowDraws ? "btn-success" : "btn-outline-danger")"
+                        @onclick="ToggleShowDrawsAdmin"
+                        title="Afficher ou masquer la page publique des tirages (/brackets)">
+                    @(tournamentShowDraws ? "🏆 Tirages : Affichés" : "🔒 Tirages : Masqués")
+                </button>
                 <span class="text-muted small d-flex align-items-center gap-1">
                     <span>🗓️ Début :</span>
                     <input type="datetime-local"
@@ -1996,6 +2002,7 @@
     private int? tournamentActiveDay = null; // Jour actif défini par l'admin (0 = aucun / compte à rebours)
     private DateTime tournamentStartDate = DateTime.Today.AddHours(9);
     private string tournamentLocation = "Paris, France";
+    private bool tournamentShowDraws = true;
     private int scoreDisplayDelaySeconds = 5;
 
     // Tatami Management Form
@@ -2029,6 +2036,7 @@
             tournamentActiveDay = tournament.ActiveDay;
             tournamentStartDate = tournament.Date;
             tournamentLocation = tournament.Location;
+            tournamentShowDraws = tournament.ShowDraws;
             scoreDisplayDelaySeconds = Math.Clamp(tournament.ScoreDisplayDelaySeconds, 0, 60);
         }
 
@@ -2252,6 +2260,16 @@
         tournamentLocation = string.IsNullOrWhiteSpace(loc) ? "Paris, France" : loc;
         TournamentService.SetTournamentLocation(tournamentLocation);
         statusMessage = $"Lieu de la compétition défini sur : {tournamentLocation}.";
+        isError = false;
+    }
+
+    private void ToggleShowDrawsAdmin()
+    {
+        tournamentShowDraws = !tournamentShowDraws;
+        TournamentService.SetShowDraws(tournamentShowDraws);
+        statusMessage = tournamentShowDraws
+            ? "Les tirages sont maintenant affichés sur la page publique (/brackets)."
+            : "Les tirages sont maintenant masqués sur la page publique (/brackets).";
         isError = false;
     }
 
