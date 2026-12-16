@@ -144,7 +144,7 @@ public class LanguageService : ILanguageService
         ["Turn1"] = new() { ["fr"] = "Tour 1", ["en"] = "Turn 1" },
         ["Turn2"] = new() { ["fr"] = "Tour 2", ["en"] = "Turn 2" },
         ["Turn2Final"] = new() { ["fr"] = "Tour 2 (finale)", ["en"] = "Turn 2 (final)" },
-        ["Grade"] = new() {["fr"] = "Grade", ["en"] = "Grade" },
+        ["Grade"] = new() { ["fr"] = "Grade", ["en"] = "Grade" },
         ["Kata"] = new() { ["fr"] = "Kata", ["en"] = "Kata" },
         ["Kumite"] = new() { ["fr"] = "Kumité", ["en"] = "Kumite" },
         ["Katas"] = new() { ["fr"] = "Katas", ["en"] = "Katas" },
@@ -171,7 +171,7 @@ public class LanguageService : ILanguageService
         ["NextFight"] = new() { ["fr"] = "⏭️ Prochains combats", ["en"] = "⏭️ Next fights" },
         ["NoOtherPassagesPending"] = new() { ["fr"] = "Aucun autre passage en attente.", ["en"] = "No other passages pending." },
         ["NoOtherFightPending"] = new() { ["fr"] = "Aucun autre combat programmé pour le moment.", ["en"] = "No other fight scheduled at the moment." },
-        ["Program"] = new() { ["fr"] = "📋 Programme", ["en"] = "📋 Program"},
+        ["Program"] = new() { ["fr"] = "📋 Programme", ["en"] = "📋 Program" },
         ["All"] = new() { ["fr"] = "Tous", ["en"] = "All" },
         ["Search"] = new() { ["fr"] = "Rechercher...", ["en"] = "Search..." },
         ["FilterByTatami"] = new() { ["fr"] = "Filtrer par Tatami :", ["en"] = "Filter by Tatami:" },
@@ -199,7 +199,7 @@ public class LanguageService : ILanguageService
         ["HasLittleFinal"] = new() { ["fr"] = "🥉 Petite finale", ["en"] = "🥉 Little final (3rd place)" },
         ["WithoutLittleFinal"] = new() { ["fr"] = "Sans petite finale", ["en"] = "Without little final" },
         ["FirstTurn"] = new() { ["fr"] = "1er Tour - Éliminatoire", ["en"] = "1st Turn - Qualifying Round" },
-        ["QualifiedFinal"] = new() { ["fr"] = "✅ Qualifié Finale", ["en"] = "✅ Qualified for the final"},
+        ["QualifiedFinal"] = new() { ["fr"] = "✅ Qualifié Finale", ["en"] = "✅ Qualified for the final" },
         ["Eliminated"] = new() { ["fr"] = "Éliminé", ["en"] = "Eliminated" },
         ["OnlyNFirst"] = new() { ["fr"] = "premiers sont qualifiés pour la finale", ["en"] = "first ones qualify for the final" },
         ["Only"] = new() { ["fr"] = "Seulement les", ["en"] = "Only the" },
@@ -300,6 +300,13 @@ public class LanguageService : ILanguageService
         ["Days"] = new() { ["fr"] = "Jours", ["en"] = "Days" },
         ["Hours"] = new() { ["fr"] = "Heures", ["en"] = "Hours" },
         ["Minutes"] = new() { ["fr"] = "Minutes", ["en"] = "Minutes" },
-        ["Seconds"] = new() { ["fr"] = "Secondes", ["en"] = "Seconds" }
+        ["Seconds"] = new() { ["fr"] = "Secondes", ["en"] = "Seconds" },
+        ["Soon"] = new() { ["fr"] = "BIENTÔT", ["en"] = "SOON" },
+        ["StartOfCompetition"] = new() { ["fr"] = "DÉBUT DE LA COMPÉTITION", ["en"] = "START OF COMPETITION" },
+        ["KickOffSoon"] = new() { ["fr"] = "Coup d'envoi imminent !", ["en"] = "Kick-off soon !" },
+        ["NoSelectedOrAvailableTatami"] = new() { ["fr"] = "Aucun tatami sélectionné ou disponible.", ["en"] = "No tatami selected or available." },
+        ["PauseAd"] = new() { ["fr"] = "PAUSE / PUB", ["en"] = "PAUSE / AD" },
+        ["PauseInProgress"] = new() { ["fr"] = "PAUSE EN COURS", ["en"] = "PAUSE IN PROGRESS" },
+        ["AdvertisementsOnTV"] = new() { ["fr"] = "Publicités diffusées sur l'écran TV", ["en"] = "Advertisements shown on the TV screen" }
     };
 }
