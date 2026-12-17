@@ -16,129 +16,167 @@
                 <p class="text-white-50 mb-0 small">@Lang["ResultsPageSubtitle"]</p>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2 results-filters-bar">
-                <!-- Filtre par jour -->
-                <div class="d-flex align-items-center gap-1">
-                    <span class="fw-bold text-warning">📅</span>
-                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold"
-                            @bind="selectedDay">
-                        <option value="0">@Lang["AllDays"]</option>
-                        @foreach (var day in availableDays)
-                        {
-                            <option value="@day">@Lang["DayFull"] @day</option>
-                        }
-                    </select>
-                </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm rounded-pill px-3 fw-semibold @(HasActiveFilters ? "btn-warning text-dark" : "btn-outline-light")"
+                        @onclick="() => isFilterOpen = true">
+                    🔍 @Lang["Filter"]
+                </button>
+            </div>
+        </div>
+    </div>
 
-                <!-- Filtre par discipline -->
-                <div class="btn-group btn-group-sm" role="group">
-                    <button type="button"
-                            class="btn rounded-start-pill px-3 fw-semibold @(selectedDiscipline == "all" ? "btn-warning text-dark" : "btn-outline-light")"
-                            @onclick='() => selectedDiscipline = "all"'>
-                        @Lang["All"]
-                    </button>
-                    <button type="button"
-                            class="btn px-3 fw-semibold @(selectedDiscipline == "kumite" ? "btn-danger text-white" : "btn-outline-light")"
-                            @onclick='() => selectedDiscipline = "kumite"'>
-                        🥊 @Lang["Kumite"]
-                    </button>
-                    <button type="button"
-                            class="btn rounded-end-pill px-3 fw-semibold @(selectedDiscipline == "kata" ? "btn-info text-dark" : "btn-outline-light")"
-                            @onclick='() => selectedDiscipline = "kata"'>
-                        🥋 @Lang["Kata"]
-                    </button>
-                </div>
+    <!-- Barre d'état -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <span class="badge rounded-pill bg-secondary px-3 py-2">
+            🏆 @FilteredCategoryResults.Count @Lang["CategoriesWithResults"]
+        </span>
+        @if (HasActiveFilters)
+        {
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" @onclick="ResetFilters">
+                ✕ @Lang["ResetFilter"]
+            </button>
+        }
+    </div>
 
-                <!-- Filtre par catégorie (multi-sélection) -->
-                <div class="dropdown position-relative">
-                    <button class="btn btn-sm rounded-pill px-3 fw-semibold dropdown-toggle d-flex align-items-center gap-1 @(selectedCategoryIds.Count > 0 ? "btn-warning text-dark" : "btn-outline-light")"
-                            type="button"
-                            @onclick="() => isCategoryDropdownOpen = !isCategoryDropdownOpen">
-                        <span>📂 @(selectedCategoryIds.Count == 0 ? Lang["AllCategories"] : $"{selectedCategoryIds.Count} {Lang["CategoriesFiltered"]}")</span>
-                    </button>
+    @if (isFilterOpen)
+    {
+        <div class="modal-backdrop fade show" @onclick="() => isFilterOpen = false"></div>
+        <div class="modal fade show d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+                <div class="modal-content bg-dark text-white border-secondary shadow-lg">
+                    <div class="modal-header border-secondary px-4 py-3">
+                        <h5 class="modal-title fw-bold mb-0">🔍 @Lang["Filter"]</h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="() => isFilterOpen = false" aria-label="@Lang["Close"]"></button>
+                    </div>
 
-                    @if (isCategoryDropdownOpen)
-                    {
-                        <div class="dropdown-menu show shadow-lg p-2 border results-category-dropdown-menu">
-                            <div class="d-flex justify-content-between align-items-center mb-2 px-1">
-                                <span class="fw-bold text-dark small">📂 @Lang["FilterByCategory"]</span>
-                                <button type="button" class="btn-close" style="font-size: 0.65rem;" @onclick="() => isCategoryDropdownOpen = false" aria-label="@Lang["Close"]"></button>
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <!-- Recherche -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">🔎 @Lang["Search"]</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                       class="form-control bg-dark text-white border-secondary"
+                                       placeholder="@Lang["SearchCategoryOrAthlete"]"
+                                       @bind="searchTerm"
+                                       @bind:event="oninput" />
+                                @if (!string.IsNullOrEmpty(searchTerm))
+                                {
+                                    <button class="btn btn-outline-secondary" type="button" @onclick="() => searchTerm = string.Empty">✕</button>
+                                }
                             </div>
+                        </div>
 
-                            <div class="p-1 mb-2 border-bottom">
-                                <input type="text" class="form-control form-control-sm mb-2"
+                        <!-- Filtre par jour -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">📅 @Lang["DayFull"]</label>
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary"
+                                    @bind="selectedDay">
+                                <option value="0">@Lang["AllDays"]</option>
+                                @foreach (var day in availableDays)
+                                {
+                                    <option value="@day">@Lang["DayFull"] @day</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Filtre par discipline -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">🥋 @Lang["Discipline"]</label>
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <button type="button"
+                                        class="btn @(selectedDiscipline == "all" ? "btn-warning text-dark fw-bold" : "btn-outline-light")"
+                                        @onclick='() => selectedDiscipline = "all"'>
+                                    @Lang["All"]
+                                </button>
+                                <button type="button"
+                                        class="btn @(selectedDiscipline == "kumite" ? "btn-danger text-white fw-bold" : "btn-outline-light")"
+                                        @onclick='() => selectedDiscipline = "kumite"'>
+                                    🥊 @Lang["Kumite"]
+                                </button>
+                                <button type="button"
+                                        class="btn @(selectedDiscipline == "kata" ? "btn-info text-dark fw-bold" : "btn-outline-light")"
+                                        @onclick='() => selectedDiscipline = "kata"'>
+                                    🥋 @Lang["Kata"]
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filtre par catégorie (multi-sélection) -->
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">
+                                📂 @Lang["FilterByCategory"]
+                                @if (selectedCategoryIds.Count > 0)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">@selectedCategoryIds.Count</span>
+                                }
+                            </label>
+                            <div class="border border-secondary rounded p-2 bg-black bg-opacity-25">
+                                <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary mb-2"
                                        placeholder="@Lang["Search"]"
                                        @bind="categorySearchTerm" @bind:event="oninput" />
 
-                                <div class="d-flex justify-content-between align-items-center gap-1">
+                                <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
                                     <button type="button"
-                                            class="btn btn-xs btn-outline-primary py-0 px-2"
+                                            class="btn btn-xs btn-outline-info py-0 px-2"
                                             style="font-size: 0.75rem;"
                                             @onclick="SelectAllCategories">
                                         ✓ @Lang["SelectAll"]
                                     </button>
                                     <button type="button"
-                                            class="btn btn-xs btn-outline-secondary py-0 px-2"
+                                            class="btn btn-xs btn-outline-light py-0 px-2"
                                             style="font-size: 0.75rem;"
                                             @onclick="() => selectedCategoryIds.Clear()">
                                         ✕ @Lang["DeselectAll"]
                                     </button>
                                 </div>
-                            </div>
 
-                            <div class="list-group list-group-flush small" style="max-height: 260px; overflow-y: auto;">
-                                @foreach (var item in FilteredCategoryChoices)
-                                {
-                                    bool isChecked = selectedCategoryIds.Contains(item.Category.Id);
-                                    <label class="list-group-item list-group-item-action py-1 px-2 border-0 d-flex align-items-center gap-2 rounded user-select-none"
-                                           style="cursor: pointer;">
-                                        <input class="form-check-input m-0 flex-shrink-0"
-                                               type="checkbox"
-                                               checked="@isChecked"
-                                               @onchange="() => ToggleCategorySelection(item.Category.Id)" />
-                                        <span class="badge flex-shrink-0 @(item.Category.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")" style="font-size: 0.65rem;">
-                                            @(item.Category.Type == CompetitionType.Kumite ? "🥊" : "🥋")
-                                        </span>
-                                        <span class="badge bg-light text-dark border flex-shrink-0" style="font-size: 0.65rem;">@Lang["Day"]@(item.Category.CompetitionDay)</span>
-                                        <span class="text-break" title="@Lang[item.Category.Name]">@Lang[item.Category.Name]</span>
-                                    </label>
-                                }
+                                <div class="list-group list-group-flush small" style="max-height: 200px; overflow-y: auto;">
+                                    @foreach (var item in FilteredCategoryChoices)
+                                    {
+                                        bool isChecked = selectedCategoryIds.Contains(item.Category.Id);
+                                        <label class="list-group-item list-group-item-action bg-transparent text-white py-1 px-2 border-0 d-flex align-items-center gap-2 rounded user-select-none"
+                                               style="cursor: pointer;">
+                                            <input class="form-check-input m-0 flex-shrink-0"
+                                                   type="checkbox"
+                                                   checked="@isChecked"
+                                                   @onchange="() => ToggleCategorySelection(item.Category.Id)" />
+                                            <span class="badge flex-shrink-0 @(item.Category.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")" style="font-size: 0.65rem;">
+                                                @(item.Category.Type == CompetitionType.Kumite ? "🥊" : "🥋")
+                                            </span>
+                                            <span class="badge bg-secondary flex-shrink-0" style="font-size: 0.65rem;">@Lang["Day"]@(item.Category.CompetitionDay)</span>
+                                            <span class="text-break">@Lang[item.Category.Name]</span>
+                                        </label>
+                                    }
 
-                                @if (!FilteredCategoryChoices.Any())
-                                {
-                                    <div class="text-muted text-center py-2 small">
-                                        <em>@Lang["NoCategory"]</em>
-                                    </div>
-                                }
+                                    @if (!FilteredCategoryChoices.Any())
+                                    {
+                                        <div class="text-white-50 text-center py-2 small">
+                                            <em>@Lang["NoCategory"]</em>
+                                        </div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    }
-                </div>
 
-                <!-- Recherche -->
-                <div class="input-group input-group-sm" style="width: 240px;">
-                    <span class="input-group-text bg-dark text-warning border-secondary rounded-start-pill">🔍</span>
-                    <input type="text"
-                           class="form-control bg-dark text-white border-secondary rounded-end-pill"
-                           placeholder="@Lang["SearchCategoryOrAthlete"]"
-                           @bind="searchTerm"
-                           @bind:event="oninput" />
+                        <!-- Terminées uniquement -->
+                        <div class="form-check form-switch pt-1">
+                            <input class="form-check-input" type="checkbox" role="switch" id="finishedOnlySwitch" @bind="finishedOnly" />
+                            <label class="form-check-label small fw-semibold" for="finishedOnlySwitch">@Lang["FinishedOnly"]</label>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-secondary px-4 py-3 d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" @onclick="ResetFilters">
+                            ✕ @Lang["ResetFilter"]
+                        </button>
+                        <button type="button" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4" @onclick="() => isFilterOpen = false">
+                            ✓ OK
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Barre d'état et option "Terminées uniquement" -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <span class="badge rounded-pill bg-secondary px-3 py-2">
-            🏆 @FilteredCategoryResults.Count @Lang["CategoriesWithResults"]
-        </span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="finishedOnlySwitch" @bind="finishedOnly" />
-            <label class="form-check-label small fw-semibold" for="finishedOnlySwitch">@Lang["FinishedOnly"]</label>
-        </div>
-    </div>
+    }
 
     @if (FilteredCategoryResults.Count == 0)
     {
@@ -278,8 +316,24 @@
     private string searchTerm = string.Empty;
     private bool finishedOnly = false;
     private HashSet<int> selectedCategoryIds = new();
-    private bool isCategoryDropdownOpen = false;
+    private bool isFilterOpen = false;
     private string categorySearchTerm = string.Empty;
+
+    private bool HasActiveFilters => selectedDay != 0
+        || selectedDiscipline != "all"
+        || selectedCategoryIds.Count > 0
+        || !string.IsNullOrWhiteSpace(searchTerm)
+        || finishedOnly;
+
+    private void ResetFilters()
+    {
+        selectedDay = 0;
+        selectedDiscipline = "all";
+        selectedCategoryIds.Clear();
+        searchTerm = string.Empty;
+        categorySearchTerm = string.Empty;
+        finishedOnly = false;
+    }
 
     private IEnumerable<CategoryResultCard> FilteredCategoryChoices => allCategoryResults
         .Where(c => selectedDay == 0 || c.Category.CompetitionDay == selectedDay)

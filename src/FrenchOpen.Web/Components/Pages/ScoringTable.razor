@@ -274,24 +274,15 @@
             <!-- Liste des combats assignés sur ce tatami -->
             <div class="card controller-card border-0 overflow-hidden">
                 <div class="card-header controller-dark-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0 fw-bold">Combats Tatami @tatami.Number</h5>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="small fw-bold text-white-50">Jour :</span>
-                        <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill" style="width: auto;" @bind="selectedDayFilter">
-                            <option value="0">Tous les jours</option>
-                            @for (int d = 1; d <= tournamentDaysCount; d++)
-                            {
-                                <option value="@d">📅 Jour @d</option>
-                            }
-                        </select>
-                        <button class="btn btn-sm rounded-pill @(hideFinished ? "btn-warning text-dark fw-bold" : "btn-outline-light") d-flex align-items-center gap-1"
-                                @onclick="() => hideFinished = !hideFinished"
-                                type="button"
-                                title="@(hideFinished ? Lang["ShowFinished"] : Lang["HideFinished"])">
-                            <span>@(hideFinished ? $"👁️ {Lang["ShowFinished"]}" : $"👁️‍🗨️ {Lang["HideFinished"]}")</span>
-                        </button>
-                        <span class="badge rounded-pill bg-secondary">@FilteredKumiteMatches.Count() combat(s)</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="mb-0 fw-bold">Combats Tatami @tatami.Number</h5>
+                        <span class="badge rounded-pill bg-secondary">@FilteredKumiteMatches.Count()</span>
                     </div>
+                    <button type="button"
+                            class="btn btn-sm rounded-pill px-3 fw-semibold @(HasActiveFilters ? "btn-warning text-dark" : "btn-outline-light")"
+                            @onclick="() => isFilterOpen = true">
+                        🔍 @Lang["Filter"]
+                    </button>
                 </div>
                 <div class="p-3 d-flex flex-column gap-2">
                     @foreach (var m in FilteredKumiteMatches)
@@ -495,28 +486,15 @@
             <!-- Liste des passages Kata -->
             <div class="card controller-card border-0 overflow-hidden">
                 <div class="card-header controller-kata-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <h5 class="mb-0 fw-bold">Liste des passages</h5>
-                        <div class="d-flex align-items-center gap-1">
-                            <span class="small fw-bold text-white-50">Jour :</span>
-                            <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill" style="width: auto;" @bind="selectedDayFilter">
-                                <option value="0">Tous les jours</option>
-                                @for (int d = 1; d <= tournamentDaysCount; d++)
-                                {
-                                    <option value="@d">📅 Jour @d</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-sm rounded-pill @(hideFinished ? "btn-warning text-dark fw-bold" : "btn-outline-light") d-flex align-items-center gap-1"
-                                @onclick="() => hideFinished = !hideFinished"
-                                type="button"
-                                title="@(hideFinished ? Lang["ShowFinished"] : Lang["HideFinished"])">
-                            <span>@(hideFinished ? $"👁️ {Lang["ShowFinished"]}" : $"👁️‍🗨️ {Lang["HideFinished"]}")</span>
-                        </button>
-                        <span class="badge rounded-pill bg-dark">@FilteredKataPerformances.Count() passage(s)</span>
+                        <h5 class="mb-0 fw-bold">Liste des passages</h5>
+                        <span class="badge rounded-pill bg-dark">@FilteredKataPerformances.Count()</span>
                     </div>
+                    <button type="button"
+                            class="btn btn-sm rounded-pill px-3 fw-semibold @(HasActiveFilters ? "btn-warning text-dark" : "btn-outline-light")"
+                            @onclick="() => isFilterOpen = true">
+                        🔍 @Lang["Filter"]
+                    </button>
                 </div>
                 <div class="p-3 d-flex flex-column gap-2">
                     @foreach (var p in FilteredKataPerformances)
@@ -616,6 +594,48 @@
             </div>
         }
     }
+
+    @if (isFilterOpen)
+    {
+        <div class="modal-backdrop fade show" @onclick="() => isFilterOpen = false"></div>
+        <div class="modal fade show d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content bg-dark text-white border-secondary shadow-lg">
+                    <div class="modal-header border-secondary px-4 py-3">
+                        <h5 class="modal-title fw-bold mb-0">🔍 @Lang["Filter"]</h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="() => isFilterOpen = false" aria-label="@Lang["Close"]"></button>
+                    </div>
+
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">📅 @Lang["DayFull"]</label>
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary" @bind="selectedDayFilter">
+                                <option value="0">@Lang["AllDays"]</option>
+                                @for (int d = 1; d <= tournamentDaysCount; d++)
+                                {
+                                    <option value="@d">📅 @Lang["DayFull"] @d</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-check form-switch pt-1">
+                            <input class="form-check-input" type="checkbox" role="switch" id="scoringHideFinishedSwitch" @bind="hideFinished" />
+                            <label class="form-check-label small fw-semibold" for="scoringHideFinishedSwitch">@Lang["HideFinished"]</label>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-secondary px-4 py-3 d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" @onclick="ResetFilters">
+                            ✕ @Lang["ResetFilter"]
+                        </button>
+                        <button type="button" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4" @onclick="() => isFilterOpen = false">
+                            ✓ OK
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -633,6 +653,15 @@
     private int scoreDisplayDelaySeconds = 5;
     private bool _hasInitializedDayFilter = false;
     private string pauseMessage = "";
+    private bool isFilterOpen = false;
+
+    private bool HasActiveFilters => selectedDayFilter != 0 || hideFinished;
+
+    private void ResetFilters()
+    {
+        selectedDayFilter = 0;
+        hideFinished = false;
+    }
 
     private int TargetDay => selectedDayFilter > 0 ? selectedDayFilter : (activeDay ?? 0);
 

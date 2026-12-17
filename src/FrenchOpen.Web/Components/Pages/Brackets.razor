@@ -17,38 +17,86 @@
 
             @if (showDraws)
             {
-                <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 w-100 w-lg-auto brackets-filters-bar">
-                    @* Filtre par jour *@
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="form-label mb-0 fw-bold text-warning flex-shrink-0">📅</span>
-                        <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold brackets-day-select"
-                                @bind="SelectedDayStr" @bind:after="OnDayChanged">
-                            <option value="">@Lang["AllDays"]</option>
-                            @foreach (var day in AvailableDays)
-                            {
-                                <option value="@day">@Lang["DayFull"] @(day)</option>
-                            }
-                        </select>
-                    </div>
-
-                    @* Filtre par catégorie *@
-                    <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 0;">
-                        <span class="form-label mb-0 fw-bold text-warning small d-none d-sm-inline flex-shrink-0" style="white-space:nowrap;">@Lang["Category"] :</span>
-                        <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold brackets-category-select"
-                                @bind="selectedCategoryId" @bind:after="OnCategoryChanged">
-                            @foreach (var cat in categories.OrderBy(c => c.CompetitionDay).ThenBy(c => c.OrderIndex).ThenBy(c => c.Name))
-                            {
-                                bool finished = IsCategoryFinished(cat);
-                                <option value="@cat.Id">
-                                    @(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋")) J@(cat.CompetitionDay) • @Lang[cat.Name]
-                                </option>
-                            }
-                        </select>
-                    </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm rounded-pill px-3 fw-semibold @(selectedDay.HasValue ? "btn-warning text-dark" : "btn-outline-light")"
+                            @onclick="() => isFilterOpen = true">
+                        🔍 @Lang["Filter"]
+                    </button>
                 </div>
             }
         </div>
     </div>
+
+    @if (showDraws && isFilterOpen)
+    {
+        <div class="modal-backdrop fade show" @onclick="() => isFilterOpen = false"></div>
+        <div class="modal fade show d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+                <div class="modal-content bg-dark text-white border-secondary shadow-lg">
+                    <div class="modal-header border-secondary px-4 py-3">
+                        <h5 class="modal-title fw-bold mb-0">🔍 @Lang["Filter"]</h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="() => isFilterOpen = false" aria-label="@Lang["Close"]"></button>
+                    </div>
+
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">📅 @Lang["DayFull"]</label>
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary fw-semibold"
+                                    @bind="SelectedDayStr" @bind:after="OnDayChanged">
+                                <option value="">@Lang["AllDays"]</option>
+                                @foreach (var day in AvailableDays)
+                                {
+                                    <option value="@day">@Lang["DayFull"] @(day)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label small text-uppercase text-white-50 fw-bold mb-1">📂 @Lang["Category"]</label>
+                            <input type="text"
+                                   class="form-control form-control-sm bg-dark text-white border-secondary mb-2"
+                                   placeholder="@Lang["Search"]"
+                                   @bind="categorySearchTerm"
+                                   @bind:event="oninput" />
+
+                            <div class="list-group list-group-flush small border border-secondary rounded" style="max-height: 280px; overflow-y: auto;">
+                                @foreach (var cat in FilteredCategoryOptions)
+                                {
+                                    bool finished = IsCategoryFinished(cat);
+                                    bool isSelected = cat.Id == selectedCategoryId;
+                                    <button type="button"
+                                            class="list-group-item list-group-item-action py-2 px-3 border-0 d-flex align-items-center justify-content-between gap-2 @(isSelected ? "bg-warning text-dark fw-bold" : "bg-transparent text-white")"
+                                            @onclick="() => SelectCategoryFromModal(cat.Id)">
+                                        <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                                            <span class="flex-shrink-0">@(finished ? "✅" : (cat.Type == CompetitionType.Kumite ? "🥊" : "🥋"))</span>
+                                            <span class="badge bg-secondary flex-shrink-0">@Lang["Day"]@(cat.CompetitionDay)</span>
+                                            <span class="text-break text-start">@Lang[cat.Name]</span>
+                                        </div>
+                                    </button>
+                                }
+
+                                @if (!FilteredCategoryOptions.Any())
+                                {
+                                    <div class="text-white-50 text-center py-3 small">
+                                        <em>@Lang["NoCategory"]</em>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-secondary px-4 py-3 d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" @onclick="ResetBracketsFilter">
+                            ✕ @Lang["ResetFilter"]
+                        </button>
+                        <button type="button" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4" @onclick="() => isFilterOpen = false">
+                            ✓ OK
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
     @if (!showDraws)
     {
@@ -1152,6 +1200,30 @@
     private Category? selectedCategory;
     private int selectedCategoryId;
     private int? selectedDay = null; // null = tous les jours
+    private bool isFilterOpen = false;
+    private string categorySearchTerm = string.Empty;
+
+    private IEnumerable<Category> FilteredCategoryOptions => categories
+        .OrderBy(c => c.CompetitionDay)
+        .ThenBy(c => c.OrderIndex)
+        .ThenBy(c => c.Name)
+        .Where(c => string.IsNullOrWhiteSpace(categorySearchTerm)
+            || c.Name.Contains(categorySearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
+            || Lang[c.Name].Contains(categorySearchTerm.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private void SelectCategoryFromModal(int catId)
+    {
+        selectedCategoryId = catId;
+        OnCategoryChanged();
+        isFilterOpen = false;
+    }
+
+    private void ResetBracketsFilter()
+    {
+        selectedDay = null;
+        categorySearchTerm = string.Empty;
+        OnDayChanged();
+    }
 
     private string SelectedDayStr
     {
