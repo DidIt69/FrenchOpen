@@ -28,6 +28,12 @@
             </NavLink>
         </div>
 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="results" @onclick="HandleNavClick">
+                <span class="bi bi-trophy me-2"></span> @Lang["NavResults"]
+            </NavLink>
+        </div>
+
         <!-- Rôle Table de Marque & Admin -->
         <AuthorizeView Roles="Admin,Table">
             <Authorized>

@@ -1,0 +1,508 @@
+@page "/results"
+@rendermode InteractiveServer
+@inject ITournamentService TournamentService
+@inject IJSRuntime JS
+@inject ILanguageService Lang
+@implements IDisposable
+
+<PageTitle>@Lang["ResultsPageTitle"] - @Lang["AppTitle"]</PageTitle>
+
+<div class="container-fluid py-3">
+    <!-- Bannière Résultats -->
+    <div class="p-3 p-md-4 mb-4 text-white shadow results-hero-banner">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1 fs-4">🥇 @Lang["ResultsPageTitle"]</h2>
+                <p class="text-white-50 mb-0 small">@Lang["ResultsPageSubtitle"]</p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 results-filters-bar">
+                <!-- Filtre par jour -->
+                <div class="d-flex align-items-center gap-1">
+                    <span class="fw-bold text-warning">📅</span>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3 fw-semibold"
+                            @bind="selectedDay">
+                        <option value="0">@Lang["AllDays"]</option>
+                        @foreach (var day in availableDays)
+                        {
+                            <option value="@day">@Lang["DayFull"] @day</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Filtre par discipline -->
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button"
+                            class="btn rounded-start-pill px-3 fw-semibold @(selectedDiscipline == "all" ? "btn-warning text-dark" : "btn-outline-light")"
+                            @onclick='() => selectedDiscipline = "all"'>
+                        @Lang["All"]
+                    </button>
+                    <button type="button"
+                            class="btn px-3 fw-semibold @(selectedDiscipline == "kumite" ? "btn-danger text-white" : "btn-outline-light")"
+                            @onclick='() => selectedDiscipline = "kumite"'>
+                        🥊 @Lang["Kumite"]
+                    </button>
+                    <button type="button"
+                            class="btn rounded-end-pill px-3 fw-semibold @(selectedDiscipline == "kata" ? "btn-info text-dark" : "btn-outline-light")"
+                            @onclick='() => selectedDiscipline = "kata"'>
+                        🥋 @Lang["Kata"]
+                    </button>
+                </div>
+
+                <!-- Filtre par catégorie (multi-sélection) -->
+                <div class="dropdown position-relative">
+                    <button class="btn btn-sm rounded-pill px-3 fw-semibold dropdown-toggle d-flex align-items-center gap-1 @(selectedCategoryIds.Count > 0 ? "btn-warning text-dark" : "btn-outline-light")"
+                            type="button"
+                            @onclick="() => isCategoryDropdownOpen = !isCategoryDropdownOpen">
+                        <span>📂 @(selectedCategoryIds.Count == 0 ? Lang["AllCategories"] : $"{selectedCategoryIds.Count} {Lang["CategoriesFiltered"]}")</span>
+                    </button>
+
+                    @if (isCategoryDropdownOpen)
+                    {
+                        <div class="dropdown-menu show shadow-lg p-2 border results-category-dropdown-menu">
+                            <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                                <span class="fw-bold text-dark small">📂 @Lang["FilterByCategory"]</span>
+                                <button type="button" class="btn-close" style="font-size: 0.65rem;" @onclick="() => isCategoryDropdownOpen = false" aria-label="@Lang["Close"]"></button>
+                            </div>
+
+                            <div class="p-1 mb-2 border-bottom">
+                                <input type="text" class="form-control form-control-sm mb-2"
+                                       placeholder="@Lang["Search"]"
+                                       @bind="categorySearchTerm" @bind:event="oninput" />
+
+                                <div class="d-flex justify-content-between align-items-center gap-1">
+                                    <button type="button"
+                                            class="btn btn-xs btn-outline-primary py-0 px-2"
+                                            style="font-size: 0.75rem;"
+                                            @onclick="SelectAllCategories">
+                                        ✓ @Lang["SelectAll"]
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-xs btn-outline-secondary py-0 px-2"
+                                            style="font-size: 0.75rem;"
+                                            @onclick="() => selectedCategoryIds.Clear()">
+                                        ✕ @Lang["DeselectAll"]
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="list-group list-group-flush small" style="max-height: 260px; overflow-y: auto;">
+                                @foreach (var item in FilteredCategoryChoices)
+                                {
+                                    bool isChecked = selectedCategoryIds.Contains(item.Category.Id);
+                                    <label class="list-group-item list-group-item-action py-1 px-2 border-0 d-flex align-items-center gap-2 rounded user-select-none"
+                                           style="cursor: pointer;">
+                                        <input class="form-check-input m-0 flex-shrink-0"
+                                               type="checkbox"
+                                               checked="@isChecked"
+                                               @onchange="() => ToggleCategorySelection(item.Category.Id)" />
+                                        <span class="badge flex-shrink-0 @(item.Category.Type == CompetitionType.Kumite ? "bg-danger" : "bg-primary")" style="font-size: 0.65rem;">
+                                            @(item.Category.Type == CompetitionType.Kumite ? "🥊" : "🥋")
+                                        </span>
+                                        <span class="badge bg-light text-dark border flex-shrink-0" style="font-size: 0.65rem;">@Lang["Day"]@(item.Category.CompetitionDay)</span>
+                                        <span class="text-break" title="@Lang[item.Category.Name]">@Lang[item.Category.Name]</span>
+                                    </label>
+                                }
+
+                                @if (!FilteredCategoryChoices.Any())
+                                {
+                                    <div class="text-muted text-center py-2 small">
+                                        <em>@Lang["NoCategory"]</em>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Recherche -->
+                <div class="input-group input-group-sm" style="width: 240px;">
+                    <span class="input-group-text bg-dark text-warning border-secondary rounded-start-pill">🔍</span>
+                    <input type="text"
+                           class="form-control bg-dark text-white border-secondary rounded-end-pill"
+                           placeholder="@Lang["SearchCategoryOrAthlete"]"
+                           @bind="searchTerm"
+                           @bind:event="oninput" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barre d'état et option "Terminées uniquement" -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <span class="badge rounded-pill bg-secondary px-3 py-2">
+            🏆 @FilteredCategoryResults.Count @Lang["CategoriesWithResults"]
+        </span>
+
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="finishedOnlySwitch" @bind="finishedOnly" />
+            <label class="form-check-label small fw-semibold" for="finishedOnlySwitch">@Lang["FinishedOnly"]</label>
+        </div>
+    </div>
+
+    @if (FilteredCategoryResults.Count == 0)
+    {
+        <div class="card border-0 shadow-sm p-5 text-center bg-light my-4">
+            <div class="display-4 mb-2">🥇</div>
+            <h5 class="text-secondary fw-bold mb-1">@Lang["NoResultsAvailable"]</h5>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 g-md-4">
+            @foreach (var item in FilteredCategoryResults)
+            {
+                <div class="col-12 col-lg-6 col-xl-4">
+                    <div class="card h-100 border-0 shadow-sm results-category-card overflow-hidden">
+                        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center gap-2 @(item.Category.Type == CompetitionType.Kumite ? "results-header-kumite text-white" : "results-header-kata text-white")">
+                            <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 0;">
+                                <span class="badge bg-dark bg-opacity-50 rounded-pill flex-shrink-0">
+                                    @(item.Category.Type == CompetitionType.Kumite ? "🥊" : "🥋") @Lang["Day"]@item.Category.CompetitionDay
+                                </span>
+                                <div class="auto-scroll-container fw-bold" title="@Lang[item.Category.Name]">
+                                    <span class="auto-scroll-content">@Lang[item.Category.Name]</span>
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill flex-shrink-0 @(item.IsFinished ? "bg-success" : "bg-warning text-dark")">
+                                @(item.IsFinished ? $"✅ {Lang["Finished"]}" : $"⏳ {Lang["InProgress"]}")
+                            </span>
+                        </div>
+
+                        <ul class="list-group list-group-flush">
+                            @foreach (var entry in item.Entries)
+                            {
+                                string badgeClass = entry.Rank switch
+                                {
+                                    1 => "bg-warning text-dark",
+                                    2 => "bg-secondary text-white",
+                                    3 => "bg-danger text-white",
+                                    4 => "bg-dark text-white",
+                                    _ => "bg-light text-dark border"
+                                };
+                                string rankLabel = entry.Rank switch
+                                {
+                                    1 => $"🥇 {Lang["FirstPlace"]}",
+                                    2 => $"🥈 {Lang["SecondPlace"]}",
+                                    3 => $"🥉 {Lang["ThirdPlace"]}",
+                                    4 => Lang["FourthPlace"],
+                                    _ => $"#{entry.Rank}"
+                                };
+
+                                <li class="list-group-item px-3 py-2 @(entry.Rank == 1 ? "border-start border-4 border-warning bg-warning bg-opacity-10" : "")">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 0; overflow: hidden;">
+                                            <span class="badge rounded-pill @badgeClass px-2 py-1 flex-shrink-0" style="min-width: 58px;">
+                                                @rankLabel
+                                            </span>
+
+                                            @if (!string.IsNullOrEmpty(entry.FlagImageUrl))
+                                            {
+                                                <img src="@entry.FlagImageUrl"
+                                                     alt="@entry.Country"
+                                                     title="@entry.Country"
+                                                     class="border rounded-1 flex-shrink-0"
+                                                     style="width: 22px; height: 15px; object-fit: cover;" />
+                                            }
+
+                                            <div class="flex-grow-1" style="min-width: 0; overflow: hidden;">
+                                                <div class="auto-scroll-container fw-bold" title="@entry.FullName">
+                                                    <span class="auto-scroll-content">@entry.FullName</span>
+                                                </div>
+                                                @if (!string.IsNullOrWhiteSpace(entry.Meta))
+                                                {
+                                                    <div class="auto-scroll-container text-muted" style="font-size: 0.78rem;" title="@entry.Meta">
+                                                        <small class="auto-scroll-content">@entry.Meta</small>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        @if (entry.Score.HasValue && entry.Score.Value > 0)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success flex-shrink-0 fs-6">
+                                                @entry.Score.Value.ToString("0")
+                                            </span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .results-hero-banner {
+        background: linear-gradient(135deg, #111827 0%, #1e293b 60%, #78350f 100%);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 193, 7, 0.25);
+    }
+
+    .results-category-card {
+        border-radius: 14px;
+        border: 1px solid #e5e7eb !important;
+    }
+
+    .results-header-kumite {
+        background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+    }
+
+    .results-header-kata {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .results-category-dropdown-menu {
+        min-width: 290px;
+        max-width: min(360px, 92vw);
+        z-index: 1050;
+        right: 0;
+        left: auto;
+    }
+
+    @@media (max-width: 575.98px) {
+        .results-category-dropdown-menu {
+            left: 0;
+            right: auto;
+        }
+    }
+</style>
+
+@code {
+    private List<CategoryResultCard> allCategoryResults = new();
+    private List<int> availableDays = new();
+    private int selectedDay = 0;
+    private string selectedDiscipline = "all";
+    private string searchTerm = string.Empty;
+    private bool finishedOnly = false;
+    private HashSet<int> selectedCategoryIds = new();
+    private bool isCategoryDropdownOpen = false;
+    private string categorySearchTerm = string.Empty;
+
+    private IEnumerable<CategoryResultCard> FilteredCategoryChoices => allCategoryResults
+        .Where(c => selectedDay == 0 || c.Category.CompetitionDay == selectedDay)
+        .Where(c => selectedDiscipline == "all"
+            || (selectedDiscipline == "kumite" && c.Category.Type == CompetitionType.Kumite)
+            || (selectedDiscipline == "kata" && c.Category.Type == CompetitionType.Kata))
+        .Where(c => string.IsNullOrWhiteSpace(categorySearchTerm)
+            || c.Category.Name.Contains(categorySearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
+            || Lang[c.Category.Name].Contains(categorySearchTerm.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private List<CategoryResultCard> FilteredCategoryResults => allCategoryResults
+        .Where(c => selectedDay == 0 || c.Category.CompetitionDay == selectedDay)
+        .Where(c => selectedDiscipline == "all"
+            || (selectedDiscipline == "kumite" && c.Category.Type == CompetitionType.Kumite)
+            || (selectedDiscipline == "kata" && c.Category.Type == CompetitionType.Kata))
+        .Where(c => selectedCategoryIds.Count == 0 || selectedCategoryIds.Contains(c.Category.Id))
+        .Where(c => !finishedOnly || c.IsFinished)
+        .Where(c => MatchesSearch(c))
+        .ToList();
+
+    private void ToggleCategorySelection(int categoryId)
+    {
+        if (!selectedCategoryIds.Remove(categoryId))
+        {
+            selectedCategoryIds.Add(categoryId);
+        }
+    }
+
+    private void SelectAllCategories()
+    {
+        foreach (var item in FilteredCategoryChoices)
+        {
+            selectedCategoryIds.Add(item.Category.Id);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        RefreshData();
+        TournamentService.OnStateChanged += HandleStateChanged;
+        Lang.OnLanguageChanged += HandleLanguageChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("updateAutoScroll");
+        }
+        catch
+        {
+            // Ignore JS interop errors if disconnected
+        }
+    }
+
+    private bool MatchesSearch(CategoryResultCard card)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm)) return true;
+        string term = searchTerm.Trim();
+        if (card.Category.Name.Contains(term, StringComparison.OrdinalIgnoreCase)) return true;
+        if (Lang[card.Category.Name].Contains(term, StringComparison.OrdinalIgnoreCase)) return true;
+        return card.Entries.Any(e =>
+            e.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || e.Meta.Contains(term, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void RefreshData()
+    {
+        var categories = TournamentService.GetCategories()
+            .OrderBy(c => c.CompetitionDay)
+            .ThenBy(c => c.OrderIndex)
+            .ThenBy(c => c.Name)
+            .ToList();
+
+        var allMatches = TournamentService.GetMatches();
+        var allKatas = TournamentService.GetKataPerformances();
+
+        availableDays = categories
+            .Select(c => c.CompetitionDay)
+            .Distinct()
+            .OrderBy(d => d)
+            .ToList();
+
+        var cards = new List<CategoryResultCard>();
+
+        foreach (var cat in categories)
+        {
+            if (cat.Type == CompetitionType.Kumite)
+            {
+                var catMatches = allMatches.Where(m => m.CategoryId == cat.Id && !m.IsBye).ToList();
+                if (catMatches.Count == 0) continue;
+
+                var entries = BuildKumitePodium(cat, catMatches);
+                if (entries.Count == 0) continue;
+
+                bool isFinished = catMatches.All(m => m.Status == MatchStatus.Finished);
+                cards.Add(new CategoryResultCard(cat, isFinished, entries));
+            }
+            else
+            {
+                var catKatas = allKatas.Where(k => k.CategoryId == cat.Id).ToList();
+                if (catKatas.Count == 0) continue;
+
+                var entries = BuildKataPodium(catKatas);
+                if (entries.Count == 0) continue;
+
+                bool isFinished = catKatas.All(k => k.Status == MatchStatus.Finished);
+                cards.Add(new CategoryResultCard(cat, isFinished, entries));
+            }
+        }
+
+        allCategoryResults = cards;
+    }
+
+    private static List<PodiumEntry> BuildKumitePodium(Category cat, List<KumiteMatch> catMatches)
+    {
+        var entries = new List<PodiumEntry>();
+        var mainMatches = catMatches.Where(m => !m.IsBronzeMatch).ToList();
+        if (mainMatches.Count == 0) return entries;
+
+        int maxRound = mainMatches.Max(m => m.BracketRound);
+        var finalMatch = mainMatches.FirstOrDefault(m => m.BracketRound == maxRound);
+
+        if (finalMatch != null && finalMatch.Status == MatchStatus.Finished && finalMatch.WinnerCompetitor != null)
+        {
+            entries.Add(FromCompetitor(1, finalMatch.WinnerCompetitor, null));
+
+            var finalistLoser = finalMatch.WinnerCompetitorId == finalMatch.AkaCompetitorId
+                ? finalMatch.ShiroCompetitor
+                : finalMatch.AkaCompetitor;
+            if (finalistLoser != null)
+            {
+                entries.Add(FromCompetitor(2, finalistLoser, null));
+            }
+        }
+
+        if (cat.HasBronzeMatch)
+        {
+            var bronzeMatch = catMatches.FirstOrDefault(m => m.IsBronzeMatch && m.Status == MatchStatus.Finished);
+            if (bronzeMatch?.WinnerCompetitor != null)
+            {
+                entries.Add(FromCompetitor(3, bronzeMatch.WinnerCompetitor, null));
+
+                var fourth = bronzeMatch.WinnerCompetitorId == bronzeMatch.AkaCompetitorId
+                    ? bronzeMatch.ShiroCompetitor
+                    : bronzeMatch.AkaCompetitor;
+                if (fourth != null)
+                {
+                    entries.Add(FromCompetitor(4, fourth, null));
+                }
+            }
+        }
+        else if (maxRound >= 2)
+        {
+            var semiFinals = mainMatches
+                .Where(m => m.BracketRound == maxRound - 1 && m.Status == MatchStatus.Finished && m.WinnerCompetitorId.HasValue)
+                .ToList();
+
+            foreach (var semi in semiFinals)
+            {
+                var loser = semi.WinnerCompetitorId == semi.AkaCompetitorId
+                    ? semi.ShiroCompetitor
+                    : semi.AkaCompetitor;
+                if (loser != null)
+                {
+                    entries.Add(FromCompetitor(3, loser, null));
+                }
+            }
+        }
+
+        return entries;
+    }
+
+    private static List<PodiumEntry> BuildKataPodium(List<KataPerformance> catKatas)
+    {
+        var results = catKatas
+            .Where(k => k.Round == KataRound.Turn2 && (k.Status == MatchStatus.Finished || k.RankInRound.HasValue))
+            .OrderBy(k => k.RankInRound ?? 999)
+            .ThenByDescending(k => k.FinalScore)
+            .ThenBy(k => k.PerformanceOrder)
+            .ToList();
+
+        var entries = new List<PodiumEntry>();
+        int fallbackRank = 1;
+        foreach (var p in results)
+        {
+            int rank = p.RankInRound ?? fallbackRank;
+            if (p.Competitor != null)
+            {
+                entries.Add(FromCompetitor(rank, p.Competitor, p.FinalScore));
+            }
+            else
+            {
+                entries.Add(new PodiumEntry(rank, p.CompetitorDisplayName, string.Empty, string.Empty, string.Empty, p.FinalScore));
+            }
+            fallbackRank++;
+        }
+        return entries;
+    }
+
+    private static PodiumEntry FromCompetitor(int rank, Competitor c, double? score)
+    {
+        string meta = string.IsNullOrWhiteSpace(c.GradeName) ? c.Club : $"{c.Club} • {c.GradeName}";
+        return new PodiumEntry(rank, c.FullName, meta, c.FlagImageUrl, c.Country, score);
+    }
+
+    private async void HandleStateChanged()
+    {
+        RefreshData();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async void HandleLanguageChanged()
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        TournamentService.OnStateChanged -= HandleStateChanged;
+        Lang.OnLanguageChanged -= HandleLanguageChanged;
+    }
+
+    private record CategoryResultCard(Category Category, bool IsFinished, List<PodiumEntry> Entries);
+    private record PodiumEntry(int Rank, string FullName, string Meta, string FlagImageUrl, string Country, double? Score);
+}

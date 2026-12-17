@@ -509,6 +509,19 @@ public class LanguageService : ILanguageService
         ["TabAds"] = new() { ["fr"] = "📢 Publicités", ["en"] = "📢 Ads" },
         ["TatamiUnit"] = new() { ["fr"] = "tatami(s)", ["en"] = "tatami(s)" },
         ["CategoryUnit"] = new() { ["fr"] = "catégorie(s)", ["en"] = "category(ies)" },
-        ["CompetitorUnit"] = new() { ["fr"] = "compétiteur(s)", ["en"] = "competitor(s)" }
+        ["CompetitorUnit"] = new() { ["fr"] = "compétiteur(s)", ["en"] = "competitor(s)" },
+
+        // Public Results page
+        ["NavResults"] = new() { ["fr"] = "🥇 Résultats", ["en"] = "🥇 Results" },
+        ["ResultsPageTitle"] = new() { ["fr"] = "Résultats & Podiums", ["en"] = "Results & Podiums" },
+        ["ResultsPageSubtitle"] = new() { ["fr"] = "Classements officiels des catégories Kumité et Kata", ["en"] = "Official rankings for Kumite and Kata categories" },
+        ["SearchCategoryOrAthlete"] = new() { ["fr"] = "Rechercher catégorie, athlète, club...", ["en"] = "Search category, athlete, club..." },
+        ["FinishedOnly"] = new() { ["fr"] = "Catégories terminées uniquement", ["en"] = "Finished categories only" },
+        ["NoResultsAvailable"] = new() { ["fr"] = "Aucun résultat disponible pour le moment.", ["en"] = "No results available yet." },
+        ["CategoriesWithResults"] = new() { ["fr"] = "catégorie(s) affichée(s)", ["en"] = "category(ies) displayed" },
+        ["FirstPlace"] = new() { ["fr"] = "1er", ["en"] = "1st" },
+        ["SecondPlace"] = new() { ["fr"] = "2e", ["en"] = "2nd" },
+        ["ThirdPlace"] = new() { ["fr"] = "3e", ["en"] = "3rd" },
+        ["FourthPlace"] = new() { ["fr"] = "4e", ["en"] = "4th" }
     };
 }
