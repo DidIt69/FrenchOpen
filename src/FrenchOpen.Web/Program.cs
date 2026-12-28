@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using FrenchOpen.Core.Enums;
 using FrenchOpen.Core.Services;
@@ -31,6 +32,15 @@ builder.Services.AddSignalR(options =>
     options.KeepAliveInterval = TimeSpan.FromSeconds(15);
 });
 
+// Reverse proxy (Azure App Service) : lit X-Forwarded-Proto et X-Forwarded-For
+// pour que Request.IsHttps reflète correctement HTTPS derrière le load balancer Azure.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // Authentication & Authorization Services (Cookie Scheme for HTTP & Cascading State)
 builder.Services.AddAuthentication(options =>
 {
@@ -45,27 +55,20 @@ builder.Services.AddAuthentication(options =>
     options.AccessDeniedPath = "/login";
     options.ExpireTimeSpan = TimeSpan.FromHours(12);
     options.SlidingExpiration = true;
-    // Safari (ITP) exige SameSite=None + Secure pour accepter les cookies
-    // lors des connexions WebSocket/SignalR cross-context.
-    // En développement on laisse Lax pour éviter de forcer HTTPS.
-    options.Cookie.SameSite = builder.Environment.IsDevelopment()
-        ? SameSiteMode.Lax
-        : SameSiteMode.None;
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    // SameSite=Lax est recommandé pour les cookies d'authentification first-party
+    // (évite le blocage par Safari ITP / Protection contre le pistage Edge/Chrome).
+    // SecurePolicy=SameAsRequest devient automatiquement Secure sur HTTPS grâce à UseForwardedHeaders().
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 
-// Antiforgery : SameSite=None+Secure en production pour que les cookies soient
-// envoyés dans les requêtes POST de SignalR LongPolling sur Safari (ITP strict).
+// Antiforgery : SameSite=Lax + SameAsRequest (cohérent avec le cookie d'authentification)
 builder.Services.AddAntiforgery(options =>
 {
-    options.Cookie.SameSite = builder.Environment.IsDevelopment()
-        ? SameSiteMode.Lax
-        : SameSiteMode.None;
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 
 builder.Services.AddAuthorization();
@@ -143,6 +146,9 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<TournamentService>
 
 var app = builder.Build();
 
+// Doit être le tout premier middleware pour interpréter X-Forwarded-Proto (Azure App Service)
+app.UseForwardedHeaders();
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -152,9 +158,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
-app.UseAntiforgery();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 
 app.MapStaticAssets();
 
@@ -484,8 +490,10 @@ app.MapMethods("/api/auth/login", ["GET", "POST"], async (HttpContext httpContex
 #endif
 
     var session = authService.Authenticate(username, password);
+    var forwardedProto = httpContext.Request.Headers["X-Forwarded-Proto"].ToString();
     if (session == null)
     {
+        Console.Error.WriteLine($"[AUTH] Échec login user='{username}' hasForm={httpContext.Request.HasFormContentType} isHttps={httpContext.Request.IsHttps} xfp='{forwardedProto}' contentType='{httpContext.Request.ContentType}'");
         var errUrl = $"/login?error=invalid&returnUrl={Uri.EscapeDataString(returnUrl)}";
         return Results.Redirect(errUrl);
     }
@@ -497,12 +505,25 @@ app.MapMethods("/api/auth/login", ["GET", "POST"], async (HttpContext httpContex
         new("DisplayName", session.DisplayName)
     };
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-    await httpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+    await httpContext.SignInAsync(
+        CookieAuthenticationDefaults.AuthenticationScheme,
+        new ClaimsPrincipal(identity),
+        new AuthenticationProperties
+        {
+            IsPersistent = true,
+            ExpiresUtc = DateTimeOffset.UtcNow.AddHours(12)
+        });
 
-    var target = !string.IsNullOrWhiteSpace(returnUrl) && !returnUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) && !returnUrl.StartsWith("//")
+    var safeReturn = !string.IsNullOrWhiteSpace(returnUrl)
+        && !returnUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+        && !returnUrl.StartsWith("//")
+        && !returnUrl.TrimStart('/').StartsWith("login", StringComparison.OrdinalIgnoreCase);
+
+    var target = safeReturn
         ? (returnUrl.StartsWith("/") ? returnUrl : $"/{returnUrl}")
         : (session.Role == "Admin" ? "/admin" : (session.Role == "Table" ? "/tatami/1/controller" : (session.Role == "Streamer" ? "/tatami/1/streamer" : (session.Role == "Collector" ? "/collector" : (session.Role == "WeighIn" ? "/weighin/controller" : "/tatami/1/tv")))));
 
+    Console.Error.WriteLine($"[AUTH] Login OK user='{session.Username}' role='{session.Role}' isHttps={httpContext.Request.IsHttps} xfp='{forwardedProto}' -> '{target}'");
     return Results.Redirect(target);
 }).DisableAntiforgery();
 
