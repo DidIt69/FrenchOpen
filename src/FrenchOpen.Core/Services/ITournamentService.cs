@@ -57,6 +57,7 @@ public interface ITournamentService
     void SetTournamentDate(DateTime startDate);
     void SetTournamentLocation(string location);
     void SetShowDraws(bool showDraws);
+    void SetShowResults(bool showResults);
     void SetScoreDisplayDelaySeconds(int seconds);
     void SetCategoryDayAndTatami(int categoryId, int dayNumber, int tatamiId);
     void SetMatchDay(int matchId, int dayNumber);

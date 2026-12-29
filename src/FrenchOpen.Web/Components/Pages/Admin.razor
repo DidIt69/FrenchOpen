@@ -99,6 +99,12 @@
                         title="@Lang["ToggleDrawsTooltip"]">
                     @(tournamentShowDraws ? Lang["DrawsShown"] : Lang["DrawsHidden"])
                 </button>
+                <button type="button"
+                        class="btn btn-sm rounded-pill px-3 fw-bold @(tournamentShowResults ? "btn-success" : "btn-outline-danger")"
+                        @onclick="ToggleShowResultsAdmin"
+                        title="@Lang["ToggleResultsTooltip"]">
+                    @(tournamentShowResults ? Lang["ResultsShown"] : Lang["ResultsHidden"])
+                </button>
                 <span class="text-muted small d-flex align-items-center gap-1">
                     <span>@Lang["StartLabel"]</span>
                     <input type="datetime-local"
@@ -2003,6 +2009,7 @@
     private DateTime tournamentStartDate = DateTime.Today.AddHours(9);
     private string tournamentLocation = "Paris, France";
     private bool tournamentShowDraws = true;
+    private bool tournamentShowResults = true;
     private int scoreDisplayDelaySeconds = 5;
 
     // Tatami Management Form
@@ -2037,6 +2044,7 @@
             tournamentStartDate = tournament.Date;
             tournamentLocation = tournament.Location;
             tournamentShowDraws = tournament.ShowDraws;
+            tournamentShowResults = tournament.ShowResults;
             scoreDisplayDelaySeconds = Math.Clamp(tournament.ScoreDisplayDelaySeconds, 0, 60);
         }
 
@@ -2270,6 +2278,16 @@
         statusMessage = tournamentShowDraws
             ? "Les tirages sont maintenant affichés sur la page publique (/brackets)."
             : "Les tirages sont maintenant masqués sur la page publique (/brackets).";
+        isError = false;
+    }
+
+    private void ToggleShowResultsAdmin()
+    {
+        tournamentShowResults = !tournamentShowResults;
+        TournamentService.SetShowResults(tournamentShowResults);
+        statusMessage = tournamentShowResults
+            ? "Les résultats sont maintenant affichés sur la page publique (/results)."
+            : "Les résultats sont maintenant masqués sur la page publique (/results).";
         isError = false;
     }
 

@@ -16,15 +16,73 @@
                 <p class="text-white-50 mb-0 small">@Lang["ResultsPageSubtitle"]</p>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-sm rounded-pill px-3 fw-semibold @(HasActiveFilters ? "btn-warning text-dark" : "btn-outline-light")"
-                        @onclick="() => isFilterOpen = true">
-                    🔍 @Lang["Filter"]
-                </button>
-            </div>
+            @if (showResults)
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm rounded-pill px-3 fw-semibold @(HasActiveFilters ? "btn-warning text-dark" : "btn-outline-light")"
+                            @onclick="() => isFilterOpen = true">
+                        🔍 @Lang["Filter"]
+                    </button>
+                </div>
+            }
         </div>
     </div>
 
+    @if (!showResults)
+    {
+        var remaining = tournamentStartDate - DateTime.Now;
+        if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
+
+        <div class="card results-countdown-card border-0 shadow-lg text-white text-center mb-4 overflow-hidden">
+            <div class="card-body p-4 p-md-5">
+                @if (remaining > TimeSpan.Zero)
+                {
+                    <div class="badge rounded-pill bg-warning text-dark fw-bold px-3 py-2 mb-3">
+                        ⏳ @Lang["StartOfCompetition"]
+                    </div>
+                    <h2 class="fw-bold mb-1">@tournamentName</h2>
+                    <p class="text-white-50 mb-4">
+                        📍 @tournamentLocation • 🗓️ @tournamentStartDate.ToString("dd/MM/yyyy HH:mm")
+                    </p>
+
+                    <div class="row g-2 g-md-3 justify-content-center" style="max-width: 680px; margin: 0 auto;">
+                        <div class="col-4 col-sm-3">
+                            <div class="results-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="results-countdown-num">@((int)remaining.TotalDays)</div>
+                                <div class="results-countdown-label">@Lang["Days"]</div>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-3">
+                            <div class="results-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="results-countdown-num">@remaining.Hours.ToString("00")</div>
+                                <div class="results-countdown-label">@Lang["Hours"]</div>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-3">
+                            <div class="results-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="results-countdown-num">@remaining.Minutes.ToString("00")</div>
+                                <div class="results-countdown-label">@Lang["Minutes"]</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 d-none d-sm-block">
+                            <div class="results-countdown-box p-2 p-md-3 rounded-4">
+                                <div class="results-countdown-num text-warning">@remaining.Seconds.ToString("00")</div>
+                                <div class="results-countdown-label">@Lang["Seconds"]</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="display-4 mb-3">🔒</div>
+                    <h3 class="fw-bold mb-2">@Lang["ResultsHiddenNotice"]</h3>
+                    <p class="text-white-50 mb-0">@tournamentName</p>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
     <!-- Barre d'état -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <span class="badge rounded-pill bg-secondary px-3 py-2">
@@ -270,6 +328,7 @@
             }
         </div>
     }
+    }
 </div>
 
 <style>
@@ -290,6 +349,33 @@
 
     .results-header-kata {
         background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .results-countdown-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border: 1px solid rgba(255, 193, 7, 0.35) !important;
+        border-radius: 20px;
+    }
+
+    .results-countdown-box {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .results-countdown-num {
+        font-family: 'Courier New', Courier, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(1.8rem, 5vw, 3.2rem);
+        font-weight: 900;
+        line-height: 1.05;
+    }
+
+    .results-countdown-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 0.25rem;
     }
 
     .results-category-dropdown-menu {
@@ -318,6 +404,11 @@
     private HashSet<int> selectedCategoryIds = new();
     private bool isFilterOpen = false;
     private string categorySearchTerm = string.Empty;
+    private bool showResults = true;
+    private DateTime tournamentStartDate = DateTime.Today.AddHours(9);
+    private string tournamentName = "Open de France de Karaté Kyokushinkai";
+    private string tournamentLocation = "Paris, France";
+    private System.Threading.Timer? _countdownTimer;
 
     private bool HasActiveFilters => selectedDay != 0
         || selectedDiscipline != "all"
@@ -375,6 +466,14 @@
         RefreshData();
         TournamentService.OnStateChanged += HandleStateChanged;
         Lang.OnLanguageChanged += HandleLanguageChanged;
+
+        _countdownTimer = new System.Threading.Timer(_ =>
+        {
+            if (!showResults && tournamentStartDate > DateTime.Now)
+            {
+                InvokeAsync(StateHasChanged);
+            }
+        }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -402,6 +501,12 @@
 
     private void RefreshData()
     {
+        var tournament = TournamentService.GetTournament();
+        showResults = tournament.ShowResults;
+        tournamentStartDate = tournament.Date;
+        tournamentName = tournament.Name;
+        tournamentLocation = tournament.Location;
+
         var categories = TournamentService.GetCategories()
             .OrderBy(c => c.CompetitionDay)
             .ThenBy(c => c.OrderIndex)
@@ -553,6 +658,7 @@
 
     public void Dispose()
     {
+        _countdownTimer?.Dispose();
         TournamentService.OnStateChanged -= HandleStateChanged;
         Lang.OnLanguageChanged -= HandleLanguageChanged;
     }
