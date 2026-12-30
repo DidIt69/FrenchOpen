@@ -522,6 +522,8 @@ public class LanguageService : ILanguageService
         ["FinishedOnly"] = new() { ["fr"] = "Catégories terminées uniquement", ["en"] = "Finished categories only" },
         ["NoResultsAvailable"] = new() { ["fr"] = "Aucun résultat disponible pour le moment.", ["en"] = "No results available yet." },
         ["ResultsHiddenNotice"] = new() { ["fr"] = "Les résultats ne sont pas encore affichés.", ["en"] = "Results are not displayed yet." },
+        ["BracketsFilterRequiredTitle"] = new() { ["fr"] = "Sélectionnez un filtre pour afficher les tirages", ["en"] = "Select a filter to display the draws" },
+        ["BracketsFilterRequiredMessage"] = new() { ["fr"] = "Utilisez le bouton Filtrer pour choisir un jour ou une catégorie.", ["en"] = "Use the Filter button to choose a day or a category." },
         ["CategoriesWithResults"] = new() { ["fr"] = "catégorie(s) affichée(s)", ["en"] = "category(ies) displayed" },
         ["FirstPlace"] = new() { ["fr"] = "1er", ["en"] = "1st" },
         ["SecondPlace"] = new() { ["fr"] = "2e", ["en"] = "2nd" },

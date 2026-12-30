@@ -3,6 +3,7 @@
 @inject ITournamentService TournamentService
 @inject IJSRuntime JS
 @inject ILanguageService Lang
+@inject UserPreferencesService Preferences
 @implements IDisposable
 
 <PageTitle>@Lang["BracketsTitle"]</PageTitle>
@@ -18,7 +19,7 @@
             @if (showDraws)
             {
                 <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm rounded-pill px-3 fw-semibold @(selectedDay.HasValue ? "btn-warning text-dark" : "btn-outline-light")"
+                    <button class="btn btn-sm rounded-pill px-3 fw-semibold @(hasUserFiltered ? "btn-warning text-dark" : "btn-outline-light")"
                             @onclick="() => isFilterOpen = true">
                         🔍 @Lang["Filter"]
                     </button>
@@ -162,7 +163,22 @@
         </div>
     }
 
-    @if (selectedCategory != null)
+    @if (!hasUserFiltered)
+    {
+        <div class="card border-0 shadow-sm p-4 p-md-5 text-center bg-light my-4">
+            <div class="display-4 mb-2">🔍</div>
+            <h4 class="fw-bold text-dark mb-2">@Lang["BracketsFilterRequiredTitle"]</h4>
+            <p class="text-muted mb-4">@Lang["BracketsFilterRequiredMessage"]</p>
+            <div>
+                <button type="button"
+                        class="btn btn-warning text-dark fw-bold rounded-pill px-4 py-2 shadow-sm"
+                        @onclick="() => isFilterOpen = true">
+                    🔍 @Lang["Filter"]
+                </button>
+            </div>
+        </div>
+    }
+    else if (selectedCategory != null)
     {
         <div class="card brackets-main-card border-0 mb-4 overflow-hidden">
             <div class="card-header brackets-card-header text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1211,18 +1227,26 @@
             || c.Name.Contains(categorySearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
             || Lang[c.Name].Contains(categorySearchTerm.Trim(), StringComparison.OrdinalIgnoreCase));
 
+    private bool hasUserFiltered = false;
+
     private void SelectCategoryFromModal(int catId)
     {
+        hasUserFiltered = true;
         selectedCategoryId = catId;
         OnCategoryChanged();
+        _ = SaveFilterPreferencesAsync();
         isFilterOpen = false;
     }
 
     private void ResetBracketsFilter()
     {
+        hasUserFiltered = false;
         selectedDay = null;
+        selectedCategoryId = 0;
+        selectedCategory = null;
         categorySearchTerm = string.Empty;
-        OnDayChanged();
+        RefreshData();
+        _ = SaveFilterPreferencesAsync();
     }
 
     private string SelectedDayStr
@@ -1262,6 +1286,13 @@
             isAdmin = authState.User.IsInRole("Admin");
         }
 
+        if (Preferences.HasBracketsFilter)
+        {
+            hasUserFiltered = true;
+            selectedDay = Preferences.BracketsSelectedDay;
+            selectedCategoryId = Preferences.BracketsSelectedCategoryId ?? 0;
+        }
+
         RefreshData();
         TournamentService.OnStateChanged += HandleStateChanged;
         Lang.OnLanguageChanged += HandleLanguageChanged;
@@ -1277,9 +1308,58 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender && !hasUserFiltered)
+        {
+            try
+            {
+                var savedDay = await JS.InvokeAsync<string?>("localStorage.getItem", "frenchopen.bracketsDay");
+                var savedCat = await JS.InvokeAsync<string?>("localStorage.getItem", "frenchopen.bracketsCategoryId");
+                var savedFlag = await JS.InvokeAsync<string?>("localStorage.getItem", "frenchopen.bracketsFiltered");
+
+                if (savedFlag == "1")
+                {
+                    hasUserFiltered = true;
+                    selectedDay = int.TryParse(savedDay, out int d) ? d : null;
+                    selectedCategoryId = int.TryParse(savedCat, out int c) ? c : 0;
+
+                    Preferences.HasBracketsFilter = true;
+                    Preferences.BracketsSelectedDay = selectedDay;
+                    Preferences.BracketsSelectedCategoryId = selectedCategoryId > 0 ? selectedCategoryId : null;
+
+                    RefreshData();
+                    StateHasChanged();
+                }
+            }
+            catch { }
+        }
+
         try
         {
             await JS.InvokeVoidAsync("autoScrollManager.update");
+        }
+        catch { }
+    }
+
+    private async Task SaveFilterPreferencesAsync()
+    {
+        Preferences.HasBracketsFilter = hasUserFiltered;
+        Preferences.BracketsSelectedDay = selectedDay;
+        Preferences.BracketsSelectedCategoryId = selectedCategoryId > 0 ? selectedCategoryId : null;
+
+        try
+        {
+            if (hasUserFiltered)
+            {
+                await JS.InvokeVoidAsync("localStorage.setItem", "frenchopen.bracketsFiltered", "1");
+                await JS.InvokeVoidAsync("localStorage.setItem", "frenchopen.bracketsDay", selectedDay?.ToString() ?? "");
+                await JS.InvokeVoidAsync("localStorage.setItem", "frenchopen.bracketsCategoryId", selectedCategoryId.ToString());
+            }
+            else
+            {
+                await JS.InvokeVoidAsync("localStorage.removeItem", "frenchopen.bracketsFiltered");
+                await JS.InvokeVoidAsync("localStorage.removeItem", "frenchopen.bracketsDay");
+                await JS.InvokeVoidAsync("localStorage.removeItem", "frenchopen.bracketsCategoryId");
+            }
         }
         catch { }
     }
@@ -1321,20 +1401,21 @@
             ? allCategoriesWithCompetitors.Where(c => c.CompetitionDay == selectedDay.Value).ToList()
             : allCategoriesWithCompetitors;
 
-        // Si la catégorie sélectionnée n'est plus dans le filtre, réinitialiser
-        if (categories.Count > 0 && selectedCategory == null)
+        if (!hasUserFiltered)
+        {
+            selectedCategory = null;
+            selectedCategoryId = 0;
+            categoryMatches = new();
+            categoryKataPerformances = new();
+            return;
+        }
+
+        // Si la catégorie sélectionnée n'est plus dans le filtre, sélectionner la première disponible
+        selectedCategory = categories.FirstOrDefault(c => c.Id == selectedCategoryId);
+        if (selectedCategory == null && categories.Count > 0)
         {
             selectedCategoryId = categories[0].Id;
             selectedCategory = categories[0];
-        }
-        else if (selectedCategory != null)
-        {
-            selectedCategory = categories.FirstOrDefault(c => c.Id == selectedCategoryId);
-            if (selectedCategory == null && categories.Count > 0)
-            {
-                selectedCategoryId = categories[0].Id;
-                selectedCategory = categories[0];
-            }
         }
 
         if (selectedCategory != null)
@@ -1342,19 +1423,28 @@
             categoryMatches = TournamentService.GetMatches().Where(m => m.CategoryId == selectedCategoryId).ToList();
             categoryKataPerformances = TournamentService.GetKataPerformances().Where(p => p.CategoryId == selectedCategoryId).ToList();
         }
+        else
+        {
+            categoryMatches = new();
+            categoryKataPerformances = new();
+        }
     }
 
     private void OnCategoryChanged()
     {
+        hasUserFiltered = true;
         selectedCategory = categories.FirstOrDefault(c => c.Id == selectedCategoryId);
         RefreshData();
+        _ = SaveFilterPreferencesAsync();
     }
 
     private void OnDayChanged()
     {
-        // La catégorie sélectionnée sera réinitialisée si elle n'est plus dans le filtre
+        hasUserFiltered = true;
         selectedCategory = null;
+        selectedCategoryId = 0;
         RefreshData();
+        _ = SaveFilterPreferencesAsync();
     }
 
     private bool IsCategoryFinished(Category cat)
